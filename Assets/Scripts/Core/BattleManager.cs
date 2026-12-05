@@ -1,0 +1,186 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public enum BattleState
+{
+    PlayerTurn,
+    EnemyTurn,
+    Victory,
+    Defeat
+}
+
+public class BattleManager : MonoBehaviour
+{
+    [Header("Combatants")]
+    [SerializeField] private UnitCombat playerUnit;
+    [SerializeField] private UnitCombat enemyUnit;
+    [SerializeField] private EnemyAIController enemyAI;
+
+    [Header("Player Controls")]
+    [SerializeField] private DiceTray diceTray;
+    [SerializeField] private Button endTurnButton;
+
+    [Header("Multi-Use Action Slots")]
+    [SerializeField] private MultiActionSlot physicalAttackSlot;
+    [SerializeField] private MultiActionSlot defenseSlot;
+
+    [Header("Single-Use Action Slots")]
+    [SerializeField] private SingleActionSlot magicSlot;
+    [SerializeField] private SingleActionSlot healSlot;
+    [SerializeField] private SingleActionSlot burnSlot;
+    [SerializeField] private SingleActionSlot poisonSlot;
+    [SerializeField] private SingleActionSlot bleedSlot;
+
+    public BattleState CurrentState { get; private set; }
+    public event Action<BattleState> OnBattleStateChanged;
+
+    private void Awake()
+    {
+        if (endTurnButton != null)
+        {
+            endTurnButton.onClick.AddListener(OnEndTurnClicked);
+        }
+
+        if (playerUnit != null) playerUnit.OnUnitDied += HandleUnitDied;
+        if (enemyUnit != null) enemyUnit.OnUnitDied += HandleUnitDied;
+    }
+
+    private void Start()
+    {
+        StartBattle();
+    }
+
+    public void StartBattle()
+    {
+        playerUnit.Initialize("Player Gladiator", 40);
+        enemyUnit.Initialize("Arena Champion", 30);
+        enemyAI.ResetRotation();
+
+        StartPlayerTurn();
+    }
+
+    private void StartPlayerTurn()
+    {
+        if (playerUnit.IsDead || enemyUnit.IsDead) return;
+
+        CurrentState = BattleState.PlayerTurn;
+        OnBattleStateChanged?.Invoke(CurrentState);
+
+        // Reset pancerza gracza i aplikacja Burn/Poison na początku jego tury
+        playerUnit.OnTurnStart();
+        if (playerUnit.IsDead) return;
+
+        ResetAllActionSlots();
+        diceTray.RollNewTurn();
+
+        if (endTurnButton != null) endTurnButton.interactable = true;
+    }
+
+    private void OnEndTurnClicked()
+    {
+        if (CurrentState != BattleState.PlayerTurn) return;
+
+        if (endTurnButton != null) endTurnButton.interactable = false;
+        ResolvePlayerActions();
+
+        if (!enemyUnit.IsDead && !playerUnit.IsDead)
+        {
+            StartCoroutine(EnemyTurnRoutine());
+        }
+    }
+
+    private void ResolvePlayerActions()
+    {
+        // 1. Obrona (Armor)
+        if (defenseSlot != null && defenseSlot.CurrentTotalValue > 0)
+        {
+            playerUnit.AddArmor(defenseSlot.CurrentTotalValue);
+        }
+
+        // 2. Leczenie (uwzględnia -25% od Burn wewnątrz UnitCombat.Heal)
+        if (healSlot != null && healSlot.IsOccupied)
+        {
+            playerUnit.Heal(healSlot.GetCalculatedEffectAmount());
+        }
+
+        // 3. Nakładanie statusów (Burn, Poison, Bleed)
+        if (burnSlot != null && burnSlot.IsOccupied)
+        {
+            enemyUnit.Statuses.AddBurn(burnSlot.GetCalculatedEffectAmount());
+        }
+        if (poisonSlot != null && poisonSlot.IsOccupied)
+        {
+            enemyUnit.Statuses.AddPoison(poisonSlot.GetCalculatedEffectAmount());
+        }
+        if (bleedSlot != null && bleedSlot.IsOccupied)
+        {
+            enemyUnit.Statuses.AddBleed(bleedSlot.GetCalculatedEffectAmount());
+        }
+
+        // 4. Atak Fizyczny i Magiczny
+        int rawPhys = physicalAttackSlot != null ? physicalAttackSlot.CurrentTotalValue : 0;
+        int rawMagic = (magicSlot != null && magicSlot.IsOccupied) ? magicSlot.GetCalculatedEffectAmount() : 0;
+        bool performedActiveAttack = rawPhys > 0 || rawMagic > 0;
+
+        if (performedActiveAttack)
+        {
+            // Detonacja Bleed na graczu przed wykonaniem ataku
+            playerUnit.Statuses.TriggerBleedOnAttack(playerUnit);
+            if (playerUnit.IsDead) return;
+
+            if (rawPhys > 0)
+            {
+                int finalPhys = playerUnit.Statuses.ModifyOutgoingDamage(rawPhys);
+                enemyUnit.TakePhysicalDamage(finalPhys);
+            }
+
+            if (rawMagic > 0 && !enemyUnit.IsDead)
+            {
+                int finalMagic = playerUnit.Statuses.ModifyOutgoingDamage(rawMagic);
+                enemyUnit.TakeTrueDamage(finalMagic);
+            }
+        }
+    }
+
+    private IEnumerator EnemyTurnRoutine()
+    {
+        CurrentState = BattleState.EnemyTurn;
+        OnBattleStateChanged?.Invoke(CurrentState);
+
+        // Reset pancerza wroga i tik Burn/Poison na początku tury wroga
+        enemyUnit.OnTurnStart();
+        if (enemyUnit.IsDead) yield break;
+
+        yield return new WaitForSeconds(0.8f);
+
+        enemyAI.ExecuteCurrentIntent(playerUnit);
+        if (playerUnit.IsDead || enemyUnit.IsDead) yield break;
+
+        yield return new WaitForSeconds(0.5f);
+
+        enemyAI.PrepareNextIntent();
+        StartPlayerTurn();
+    }
+
+    private void ResetAllActionSlots()
+    {
+        if (physicalAttackSlot != null) physicalAttackSlot.ResetSlot();
+        if (defenseSlot != null) defenseSlot.ResetSlot();
+        if (magicSlot != null) magicSlot.ResetSlot();
+        if (healSlot != null) healSlot.ResetSlot();
+        if (burnSlot != null) burnSlot.ResetSlot();
+        if (poisonSlot != null) poisonSlot.ResetSlot();
+        if (bleedSlot != null) bleedSlot.ResetSlot();
+    }
+
+    private void HandleUnitDied(UnitCombat deadUnit)
+    {
+        if (CurrentState == BattleState.Victory || CurrentState == BattleState.Defeat) return;
+
+        if (endTurnButton != null) endTurnButton.interactable = false;
+        CurrentState = (deadUnit == enemyUnit) ? BattleState.Victory : BattleState.Defeat;
+        OnBattleStateChanged?.Invoke(CurrentState);
+    }
+}
