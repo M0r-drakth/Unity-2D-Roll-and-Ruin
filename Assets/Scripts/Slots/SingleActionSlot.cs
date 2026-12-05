@@ -25,9 +25,9 @@ public class SingleActionSlot : BaseActionSlot
         {
             SingleSlotType.Magic => dieValue >= 4,
             SingleSlotType.Heal => dieValue >= 4,
-            SingleSlotType.Burn => dieValue % 2 == 1, // 1, 3, 5
+            SingleSlotType.Burn => dieValue % 2 == 1,
             SingleSlotType.Poison => dieValue == 1 || dieValue == 2,
-            SingleSlotType.Bleed => dieValue % 2 == 0, // 2, 4, 6
+            SingleSlotType.Bleed => dieValue % 2 == 0,
             _ => false
         };
     }
@@ -45,7 +45,7 @@ public class SingleActionSlot : BaseActionSlot
 
         return slotType switch
         {
-            SingleSlotType.Magic => PlacedDieValue, // 4, 5 lub 6 DMG
+            SingleSlotType.Magic => PlacedDieValue,
             SingleSlotType.Heal => PlacedDieValue == 4 ? 6 : (PlacedDieValue == 5 ? 9 : 12),
             SingleSlotType.Burn => PlacedDieValue == 1 ? 1 : (PlacedDieValue == 3 ? 2 : 3),
             SingleSlotType.Poison => PlacedDieValue == 1 ? 1 : 3,

@@ -1,9 +1,10 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(Button))]
-public abstract class BaseActionSlot : MonoBehaviour
+public abstract class BaseActionSlot : MonoBehaviour, IDropHandler
 {
     [Header("References")]
     [SerializeField] protected DiceTray diceTray;
@@ -14,7 +15,7 @@ public abstract class BaseActionSlot : MonoBehaviour
     protected virtual void Awake()
     {
         slotButton = GetComponent<Button>();
-        slotButton.onClick.AddListener(HandleSlotClicked);
+        slotButton.onClick.AddListener(TryPlaceSelectedDice);
     }
 
     protected virtual void Start()
@@ -22,15 +23,38 @@ public abstract class BaseActionSlot : MonoBehaviour
         ResetSlot();
     }
 
-    private void HandleSlotClicked()
+    public void OnDrop(PointerEventData eventData)
+    {
+        if (eventData.pointerDrag == null) return;
+
+        DiceInstance draggedDie = eventData.pointerDrag.GetComponent<DiceInstance>();
+        if (draggedDie == null || draggedDie.IsUsed) return;
+
+        TryPlaceSpecificDice(draggedDie);
+    }
+
+    private void TryPlaceSelectedDice()
     {
         if (diceTray == null || diceTray.SelectedDice == null) return;
+        TryPlaceSpecificDice(diceTray.SelectedDice);
+    }
 
-        int dieValue = diceTray.SelectedDice.Value;
+    private void TryPlaceSpecificDice(DiceInstance die)
+    {
+        int dieValue = die.Value;
         if (!CanAcceptDice(dieValue)) return;
 
         OnDiceAccepted(dieValue);
-        diceTray.ConsumeSelectedDice();
+
+        if (diceTray != null && diceTray.SelectedDice == die)
+        {
+            diceTray.ConsumeSelectedDice();
+        }
+        else
+        {
+            die.Consume();
+        }
+
         UpdatePreview();
     }
 
