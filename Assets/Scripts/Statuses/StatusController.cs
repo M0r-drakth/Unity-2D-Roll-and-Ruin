@@ -13,24 +13,35 @@ public class StatusController : MonoBehaviour
 
     public event Action OnStatusesChanged;
 
+    private string OwnerName => GetComponent<UnitCombat>() != null ? GetComponent<UnitCombat>().UnitName : gameObject.name;
+
     public void AddBurn(int stacks)
     {
         if (stacks <= 0) return;
+        int prev = BurnStacks;
         BurnStacks = Mathf.Min(MaxBurnStacks, BurnStacks + stacks);
+        int applied = BurnStacks - prev;
+        CombatLog.Add($"<color=#FF6B35>{OwnerName} gained +{applied} Burn ({BurnStacks}/{MaxBurnStacks}).</color>");
         OnStatusesChanged?.Invoke();
     }
 
     public void AddPoison(int stacks)
     {
         if (stacks <= 0) return;
+        int prev = PoisonStacks;
         PoisonStacks = Mathf.Min(MaxPoisonStacks, PoisonStacks + stacks);
+        int applied = PoisonStacks - prev;
+        CombatLog.Add($"<color=#6BCB77>{OwnerName} gained +{applied} Poison ({PoisonStacks}/{MaxPoisonStacks}).</color>");
         OnStatusesChanged?.Invoke();
     }
 
     public void AddBleed(int stacks)
     {
         if (stacks <= 0) return;
+        int prev = BleedStacks;
         BleedStacks = Mathf.Min(MaxBleedStacks, BleedStacks + stacks);
+        int applied = BleedStacks - prev;
+        CombatLog.Add($"<color=#FF4D6D>{OwnerName} gained +{applied} Bleed ({BleedStacks}/{MaxBleedStacks}).</color>");
         OnStatusesChanged?.Invoke();
     }
 
@@ -46,9 +57,24 @@ public class StatusController : MonoBehaviour
     {
         if (amount <= 0) return;
 
-        BurnStacks = Mathf.Max(0, BurnStacks - amount);
-        PoisonStacks = Mathf.Max(0, PoisonStacks - amount);
-        BleedStacks = Mathf.Max(0, BleedStacks - amount);
+        int removedBurn = Mathf.Min(BurnStacks, amount);
+        int removedPoison = Mathf.Min(PoisonStacks, amount);
+        int removedBleed = Mathf.Min(BleedStacks, amount);
+
+        BurnStacks -= removedBurn;
+        PoisonStacks -= removedPoison;
+        BleedStacks -= removedBleed;
+
+        int totalRemoved = removedBurn + removedPoison + removedBleed;
+        if (totalRemoved > 0)
+        {
+            CombatLog.Add($"<color=#90E0EF>{OwnerName} cleansed {totalRemoved} debuff stack(s).</color>");
+        }
+        else
+        {
+            CombatLog.Add($"<color=#90E0EF>{OwnerName} used Cleanse (no active debuffs).</color>");
+        }
+
         OnStatusesChanged?.Invoke();
     }
 
@@ -76,7 +102,7 @@ public class StatusController : MonoBehaviour
             int burnDamage = BurnStacks * 2;
             BurnStacks--;
             changed = true;
-            owner.TakePhysicalDamage(burnDamage);
+            owner.TakePhysicalDamage(burnDamage, "Burn");
         }
 
         if (!owner.IsDead && PoisonStacks > 0)
@@ -84,7 +110,7 @@ public class StatusController : MonoBehaviour
             int poisonDamage = PoisonStacks * 1;
             PoisonStacks--;
             changed = true;
-            owner.TakeTrueDamage(poisonDamage);
+            owner.TakeTrueDamage(poisonDamage, "Poison");
         }
 
         if (changed)
@@ -102,6 +128,6 @@ public class StatusController : MonoBehaviour
         BleedStacks = 0;
         OnStatusesChanged?.Invoke();
 
-        owner.TakeTrueDamage(bleedDamage);
+        owner.TakeTrueDamage(bleedDamage, "Bleed Detonation");
     }
 }

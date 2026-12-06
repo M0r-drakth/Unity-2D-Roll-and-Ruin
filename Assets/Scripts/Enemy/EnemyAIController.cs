@@ -115,7 +115,7 @@ public class EnemyAIController : MonoBehaviour
                 ? selfCombat.Statuses.ModifyOutgoingDamage(CurrentIntent.attackDamage)
                 : CurrentIntent.attackDamage;
 
-            playerTarget.TakePhysicalDamage(finalDamage);
+            playerTarget.TakePhysicalDamage(finalDamage, $"{selfCombat.UnitName}'s {CurrentIntent.description}");
         }
     }
 }

@@ -22,37 +22,61 @@ public class UnitCombat : MonoBehaviour
     private void Awake()
     {
         Statuses = GetComponent<StatusController>();
-        CurrentHP = maxHP;
-        CurrentArmor = 0;
     }
 
-    public void Initialize(string newName, int newMaxHP)
+    public void Initialize(string nameOverride, int startingMaxHP)
     {
-        unitName = newName;
-        maxHP = newMaxHP;
+        unitName = nameOverride;
+        maxHP = startingMaxHP;
         CurrentHP = maxHP;
         CurrentArmor = 0;
-        Statuses.ClearAll();
+
+        if (Statuses != null)
+        {
+            Statuses.ClearAll();
+        }
+
         OnStatsChanged?.Invoke();
     }
 
     public void OnTurnStart()
     {
-        // Temporary Armor resets to 0 at the start of the unit's turn
-        CurrentArmor = 0;
-        Statuses.ProcessTurnStartEffects(this);
-        OnStatsChanged?.Invoke();
+        if (CurrentArmor > 0)
+        {
+            CurrentArmor = 0;
+            CombatLog.Add($"<color=#A8DADC>{unitName}'s temporary Armor expired.</color>");
+            OnStatsChanged?.Invoke();
+        }
+
+        if (Statuses != null)
+        {
+            Statuses.ProcessTurnStartEffects(this);
+        }
     }
 
     public void AddArmor(int amount)
     {
         if (amount <= 0 || IsDead) return;
         CurrentArmor += amount;
+        CombatLog.Add($"<color=#4CC9F0>{unitName} gained +{amount} Armor.</color>");
         OnStatsChanged?.Invoke();
     }
 
-    // Absorbed 1:1 by Armor before reducing HP
-    public void TakePhysicalDamage(int rawDamage)
+    public void Heal(int rawAmount)
+    {
+        if (rawAmount <= 0 || IsDead) return;
+
+        int finalHeal = Statuses != null ? Statuses.ModifyIncomingHeal(rawAmount) : rawAmount;
+        int actualHealed = Mathf.Min(maxHP - CurrentHP, finalHeal);
+        CurrentHP = Mathf.Min(maxHP, CurrentHP + finalHeal);
+
+        string burnNote = (finalHeal < rawAmount) ? " (-25% Burn)" : "";
+        CombatLog.Add($"<color=#6BCB77>{unitName} healed +{actualHealed} HP{burnNote}.</color>");
+
+        OnStatsChanged?.Invoke();
+    }
+
+    public void TakePhysicalDamage(int rawDamage, string sourceLabel = "Physical Attack")
     {
         if (rawDamage <= 0 || IsDead) return;
 
@@ -62,34 +86,42 @@ public class UnitCombat : MonoBehaviour
 
         if (remainingDamage > 0)
         {
-            ApplyHPLoss(remainingDamage);
+            CurrentHP = Mathf.Max(0, CurrentHP - remainingDamage);
+        }
+
+        if (absorbed > 0 && remainingDamage > 0)
+        {
+            CombatLog.Add($"{unitName} took <color=#FF595E>{remainingDamage} DMG</color> from {sourceLabel} (<color=#4CC9F0>{absorbed} absorbed</color>).");
+        }
+        else if (absorbed > 0)
+        {
+            CombatLog.Add($"{unitName}'s Armor <color=#4CC9F0>absorbed all {absorbed} DMG</color> from {sourceLabel}.");
+        }
+        else
+        {
+            CombatLog.Add($"{unitName} took <color=#FF595E>{remainingDamage} DMG</color> from {sourceLabel}.");
         }
 
         OnStatsChanged?.Invoke();
+        CheckDeath();
     }
 
-    // Bypasses Armor (Magic, Poison, Bleed)
-    public void TakeTrueDamage(int damage)
+    public void TakeTrueDamage(int damage, string sourceLabel = "Magic")
     {
         if (damage <= 0 || IsDead) return;
-        ApplyHPLoss(damage);
+
+        CurrentHP = Mathf.Max(0, CurrentHP - damage);
+        CombatLog.Add($"{unitName} took <color=#FF4D6D>{damage} True DMG</color> from {sourceLabel} (ignored Armor).");
+
         OnStatsChanged?.Invoke();
+        CheckDeath();
     }
 
-    public void Heal(int rawHeal)
+    private void CheckDeath()
     {
-        if (rawHeal <= 0 || IsDead) return;
-
-        int finalHeal = Statuses.ModifyIncomingHeal(rawHeal);
-        CurrentHP = Mathf.Min(maxHP, CurrentHP + finalHeal);
-        OnStatsChanged?.Invoke();
-    }
-
-    private void ApplyHPLoss(int amount)
-    {
-        CurrentHP = Mathf.Max(0, CurrentHP - amount);
-        if (CurrentHP == 0)
+        if (CurrentHP <= 0)
         {
+            CombatLog.Add($"<b><color=#FFD166>{unitName} was defeated!</color></b>");
             OnUnitDied?.Invoke(this);
         }
     }

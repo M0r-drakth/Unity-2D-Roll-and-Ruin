@@ -55,6 +55,9 @@ public class BattleManager : MonoBehaviour
 
     public void StartBattle()
     {
+        CombatLog.Clear();
+        CombatLog.Add("<b>--- DUEL STARTED ---</b>");
+
         playerUnit.Initialize("Player Gladiator", 100);
         enemyUnit.Initialize("Arena Champion", 100);
         enemyAI.ResetRotation();
@@ -69,6 +72,7 @@ public class BattleManager : MonoBehaviour
         CurrentState = BattleState.PlayerTurn;
         OnBattleStateChanged?.Invoke(CurrentState);
 
+        CombatLog.Add("<b><color=#FFD166>--- YOUR TURN ---</color></b>");
         playerUnit.OnTurnStart();
         if (playerUnit.IsDead) return;
 
@@ -138,13 +142,13 @@ public class BattleManager : MonoBehaviour
             if (rawPhys > 0)
             {
                 int finalPhys = playerUnit.Statuses.ModifyOutgoingDamage(rawPhys);
-                enemyUnit.TakePhysicalDamage(finalPhys);
+                enemyUnit.TakePhysicalDamage(finalPhys, "Physical Attack");
             }
 
             if (rawMagic > 0 && !enemyUnit.IsDead)
             {
                 int finalMagic = playerUnit.Statuses.ModifyOutgoingDamage(rawMagic);
-                enemyUnit.TakeTrueDamage(finalMagic);
+                enemyUnit.TakeTrueDamage(finalMagic, "Magic Attack");
             }
         }
     }
@@ -154,6 +158,7 @@ public class BattleManager : MonoBehaviour
         CurrentState = BattleState.EnemyTurn;
         OnBattleStateChanged?.Invoke(CurrentState);
 
+        CombatLog.Add("<b><color=#FF8FA3>--- ENEMY TURN ---</color></b>");
         enemyUnit.OnTurnStart();
         if (enemyUnit.IsDead) yield break;
 
