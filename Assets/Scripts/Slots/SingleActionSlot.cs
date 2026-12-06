@@ -6,7 +6,8 @@ public enum SingleSlotType
     Heal,
     Burn,
     Poison,
-    Bleed
+    Bleed,
+    Cleanse
 }
 
 public class SingleActionSlot : BaseActionSlot
@@ -28,6 +29,7 @@ public class SingleActionSlot : BaseActionSlot
             SingleSlotType.Burn => dieValue % 2 == 1,
             SingleSlotType.Poison => dieValue == 1 || dieValue == 2,
             SingleSlotType.Bleed => dieValue % 2 == 0,
+            SingleSlotType.Cleanse => dieValue >= 1 && dieValue <= 6,
             _ => false
         };
     }
@@ -55,6 +57,7 @@ public class SingleActionSlot : BaseActionSlot
             SingleSlotType.Burn => PlacedDieValue == 1 ? 1 : (PlacedDieValue == 3 ? 2 : 3),
             SingleSlotType.Poison => PlacedDieValue == 1 ? 1 : 3,
             SingleSlotType.Bleed => PlacedDieValue == 2 ? 1 : (PlacedDieValue == 4 ? 2 : 3),
+            SingleSlotType.Cleanse => PlacedDieValue <= 2 ? 1 : (PlacedDieValue <= 4 ? 2 : 5),
             _ => 0
         };
     }
@@ -84,6 +87,7 @@ public class SingleActionSlot : BaseActionSlot
         {
             SingleSlotType.Magic => $"{amount} TRUE DMG",
             SingleSlotType.Heal => $"+{amount} HP",
+            SingleSlotType.Cleanse => amount >= 5 ? "FULL CLEANSE" : $"-{amount} ALL STACKS",
             _ => $"+{amount} STACKS"
         };
 
@@ -99,6 +103,7 @@ public class SingleActionSlot : BaseActionSlot
             SingleSlotType.Burn => "BURN",
             SingleSlotType.Poison => "POISON",
             SingleSlotType.Bleed => "BLEED",
+            SingleSlotType.Cleanse => "CLEANSE",
             _ => ""
         };
     }
@@ -112,6 +117,7 @@ public class SingleActionSlot : BaseActionSlot
             SingleSlotType.Burn => "1, 3, 5",
             SingleSlotType.Poison => "1-2",
             SingleSlotType.Bleed => "2, 4, 6",
+            SingleSlotType.Cleanse => "ANY",
             _ => ""
         };
     }

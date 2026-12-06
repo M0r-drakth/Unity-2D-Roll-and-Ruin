@@ -32,6 +32,7 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private SingleActionSlot burnSlot;
     [SerializeField] private SingleActionSlot poisonSlot;
     [SerializeField] private SingleActionSlot bleedSlot;
+    [SerializeField] private SingleActionSlot cleanseSlot;
 
     public BattleState CurrentState { get; private set; }
     public event Action<BattleState> OnBattleStateChanged;
@@ -92,19 +93,19 @@ public class BattleManager : MonoBehaviour
 
     private void ResolvePlayerActions()
     {
-        // 1. Obrona (Armor)
+        // 1. Defense (Armor)
         if (defenseSlot != null && defenseSlot.CurrentTotalValue > 0)
         {
             playerUnit.AddArmor(defenseSlot.CurrentTotalValue);
         }
 
-        // 2. Leczenie
+        // 2. Heal
         if (healSlot != null && healSlot.IsOccupied)
         {
             playerUnit.Heal(healSlot.GetCalculatedEffectAmount());
         }
 
-        // 3. Nakładanie statusów (Burn, Poison, Bleed)
+        // 3. Apply Statuses to Enemy (Burn, Poison, Bleed)
         if (burnSlot != null && burnSlot.IsOccupied)
         {
             enemyUnit.Statuses.AddBurn(burnSlot.GetCalculatedEffectAmount());
@@ -118,7 +119,13 @@ public class BattleManager : MonoBehaviour
             enemyUnit.Statuses.AddBleed(bleedSlot.GetCalculatedEffectAmount());
         }
 
-        // 4. Atak Fizyczny i Magiczny
+        // 4. Cleanse (purges debuffs before active attacks trigger Bleed/Poison penalties)
+        if (cleanseSlot != null && cleanseSlot.IsOccupied)
+        {
+            playerUnit.Statuses.ReduceAllStatuses(cleanseSlot.GetCalculatedEffectAmount());
+        }
+
+        // 5. Physical & Magical Attacks
         int rawPhys = physicalAttackSlot != null ? physicalAttackSlot.CurrentTotalValue : 0;
         int rawMagic = (magicSlot != null && magicSlot.IsOccupied) ? magicSlot.GetCalculatedEffectAmount() : 0;
         bool performedActiveAttack = rawPhys > 0 || rawMagic > 0;
@@ -170,6 +177,7 @@ public class BattleManager : MonoBehaviour
         if (burnSlot != null) burnSlot.ResetSlot();
         if (poisonSlot != null) poisonSlot.ResetSlot();
         if (bleedSlot != null) bleedSlot.ResetSlot();
+        if (cleanseSlot != null) cleanseSlot.ResetSlot();
     }
 
     private void HandleUnitDied(UnitCombat deadUnit)

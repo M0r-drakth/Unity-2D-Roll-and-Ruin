@@ -3,6 +3,10 @@ using UnityEngine;
 
 public class StatusController : MonoBehaviour
 {
+    public const int MaxBurnStacks = 5;
+    public const int MaxPoisonStacks = 5;
+    public const int MaxBleedStacks = 4;
+
     public int BurnStacks { get; private set; }
     public int PoisonStacks { get; private set; }
     public int BleedStacks { get; private set; }
@@ -12,21 +16,21 @@ public class StatusController : MonoBehaviour
     public void AddBurn(int stacks)
     {
         if (stacks <= 0) return;
-        BurnStacks += stacks;
+        BurnStacks = Mathf.Min(MaxBurnStacks, BurnStacks + stacks);
         OnStatusesChanged?.Invoke();
     }
 
     public void AddPoison(int stacks)
     {
         if (stacks <= 0) return;
-        PoisonStacks += stacks;
+        PoisonStacks = Mathf.Min(MaxPoisonStacks, PoisonStacks + stacks);
         OnStatusesChanged?.Invoke();
     }
 
     public void AddBleed(int stacks)
     {
         if (stacks <= 0) return;
-        BleedStacks += stacks;
+        BleedStacks = Mathf.Min(MaxBleedStacks, BleedStacks + stacks);
         OnStatusesChanged?.Invoke();
     }
 
@@ -35,6 +39,16 @@ public class StatusController : MonoBehaviour
         BurnStacks = 0;
         PoisonStacks = 0;
         BleedStacks = 0;
+        OnStatusesChanged?.Invoke();
+    }
+
+    public void ReduceAllStatuses(int amount)
+    {
+        if (amount <= 0) return;
+
+        BurnStacks = Mathf.Max(0, BurnStacks - amount);
+        PoisonStacks = Mathf.Max(0, PoisonStacks - amount);
+        BleedStacks = Mathf.Max(0, BleedStacks - amount);
         OnStatusesChanged?.Invoke();
     }
 
@@ -55,16 +69,27 @@ public class StatusController : MonoBehaviour
     // Triggers at the start of the unit's turn
     public void ProcessTurnStartEffects(UnitCombat owner)
     {
+        bool changed = false;
+
         if (BurnStacks > 0)
         {
-            // Burn deals 2 DMG per stack, absorbed by Armor
-            owner.TakePhysicalDamage(BurnStacks * 2);
+            int burnDamage = BurnStacks * 2;
+            BurnStacks--;
+            changed = true;
+            owner.TakePhysicalDamage(burnDamage);
         }
 
-        if (PoisonStacks > 0)
+        if (!owner.IsDead && PoisonStacks > 0)
         {
-            // Poison deals 1 DMG per stack, bypasses Armor
-            owner.TakeTrueDamage(PoisonStacks * 1);
+            int poisonDamage = PoisonStacks * 1;
+            PoisonStacks--;
+            changed = true;
+            owner.TakeTrueDamage(poisonDamage);
+        }
+
+        if (changed)
+        {
+            OnStatusesChanged?.Invoke();
         }
     }
 
@@ -77,7 +102,6 @@ public class StatusController : MonoBehaviour
         BleedStacks = 0;
         OnStatusesChanged?.Invoke();
 
-        // Bleed deals 5 DMG per stack directly to HP and resets to 0
         owner.TakeTrueDamage(bleedDamage);
     }
 }
