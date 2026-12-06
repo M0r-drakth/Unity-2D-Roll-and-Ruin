@@ -58,7 +58,7 @@ public class UnitCombat : MonoBehaviour
     {
         if (amount <= 0 || IsDead) return;
         CurrentArmor += amount;
-        CombatLog.Add($"<color=#4CC9F0>{unitName} gained +{amount} Armor.</color>");
+        CombatLog.Add($"<color=#4CC9F0>{unitName} gained +{amount} Armor (Armor: {CurrentArmor}).</color>");
         OnStatsChanged?.Invoke();
     }
 
@@ -71,7 +71,7 @@ public class UnitCombat : MonoBehaviour
         CurrentHP = Mathf.Min(maxHP, CurrentHP + finalHeal);
 
         string burnNote = (finalHeal < rawAmount) ? " (-25% Burn)" : "";
-        CombatLog.Add($"<color=#6BCB77>{unitName} healed +{actualHealed} HP{burnNote}.</color>");
+        CombatLog.Add($"<color=#6BCB77>{unitName} healed +{actualHealed} HP{burnNote} (HP: {CurrentHP}/{maxHP}).</color>");
 
         OnStatsChanged?.Invoke();
     }
@@ -91,15 +91,15 @@ public class UnitCombat : MonoBehaviour
 
         if (absorbed > 0 && remainingDamage > 0)
         {
-            CombatLog.Add($"{unitName} took <color=#FF595E>{remainingDamage} DMG</color> from {sourceLabel} (<color=#4CC9F0>{absorbed} absorbed</color>).");
+            CombatLog.Add($"{unitName} took <color=#FF595E>{remainingDamage} DMG</color> from {sourceLabel} (<color=#4CC9F0>{absorbed} absorbed</color>) -> <b>HP: {CurrentHP}/{maxHP}</b>.");
         }
         else if (absorbed > 0)
         {
-            CombatLog.Add($"{unitName}'s Armor <color=#4CC9F0>absorbed all {absorbed} DMG</color> from {sourceLabel}.");
+            CombatLog.Add($"{unitName}'s Armor <color=#4CC9F0>absorbed all {absorbed} DMG</color> from {sourceLabel} (HP: {CurrentHP}/{maxHP}).");
         }
         else
         {
-            CombatLog.Add($"{unitName} took <color=#FF595E>{remainingDamage} DMG</color> from {sourceLabel}.");
+            CombatLog.Add($"{unitName} took <color=#FF595E>{remainingDamage} DMG</color> from {sourceLabel} -> <b>HP: {CurrentHP}/{maxHP}</b>.");
         }
 
         OnStatsChanged?.Invoke();
@@ -111,7 +111,7 @@ public class UnitCombat : MonoBehaviour
         if (damage <= 0 || IsDead) return;
 
         CurrentHP = Mathf.Max(0, CurrentHP - damage);
-        CombatLog.Add($"{unitName} took <color=#FF4D6D>{damage} True DMG</color> from {sourceLabel} (ignored Armor).");
+        CombatLog.Add($"{unitName} took <color=#FF4D6D>{damage} True DMG</color> from {sourceLabel} (ignored Armor) -> <b>HP: {CurrentHP}/{maxHP}</b>.");
 
         OnStatsChanged?.Invoke();
         CheckDeath();
