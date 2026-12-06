@@ -68,7 +68,6 @@ public class BattleManager : MonoBehaviour
         CurrentState = BattleState.PlayerTurn;
         OnBattleStateChanged?.Invoke(CurrentState);
 
-        // Reset pancerza gracza i aplikacja Burn/Poison na początku jego tury
         playerUnit.OnTurnStart();
         if (playerUnit.IsDead) return;
 
@@ -99,7 +98,7 @@ public class BattleManager : MonoBehaviour
             playerUnit.AddArmor(defenseSlot.CurrentTotalValue);
         }
 
-        // 2. Leczenie (uwzględnia -25% od Burn wewnątrz UnitCombat.Heal)
+        // 2. Leczenie
         if (healSlot != null && healSlot.IsOccupied)
         {
             playerUnit.Heal(healSlot.GetCalculatedEffectAmount());
@@ -126,7 +125,6 @@ public class BattleManager : MonoBehaviour
 
         if (performedActiveAttack)
         {
-            // Detonacja Bleed na graczu przed wykonaniem ataku
             playerUnit.Statuses.TriggerBleedOnAttack(playerUnit);
             if (playerUnit.IsDead) return;
 
@@ -149,7 +147,6 @@ public class BattleManager : MonoBehaviour
         CurrentState = BattleState.EnemyTurn;
         OnBattleStateChanged?.Invoke(CurrentState);
 
-        // Reset pancerza wroga i tik Burn/Poison na początku tury wroga
         enemyUnit.OnTurnStart();
         if (enemyUnit.IsDead) yield break;
 

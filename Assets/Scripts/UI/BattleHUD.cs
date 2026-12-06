@@ -13,11 +13,17 @@ public class BattleHUD : MonoBehaviour
     [Header("Player UI")]
     [SerializeField] private TextMeshProUGUI playerStatsText;
     [SerializeField] private TextMeshProUGUI playerStatusesText;
+    [SerializeField] private Slider playerHPBar;
+    [SerializeField] private GameObject playerArmorBadge;
+    [SerializeField] private TextMeshProUGUI playerArmorText;
 
     [Header("Enemy UI")]
     [SerializeField] private TextMeshProUGUI enemyStatsText;
     [SerializeField] private TextMeshProUGUI enemyStatusesText;
     [SerializeField] private TextMeshProUGUI enemyIntentText;
+    [SerializeField] private Slider enemyHPBar;
+    [SerializeField] private GameObject enemyArmorBadge;
+    [SerializeField] private TextMeshProUGUI enemyArmorText;
 
     [Header("Turn & Match Banner")]
     [SerializeField] private TextMeshProUGUI turnBannerText;
@@ -96,7 +102,23 @@ public class BattleHUD : MonoBehaviour
 
         if (playerStatsText != null)
         {
-            playerStatsText.text = $"{playerUnit.UnitName}\nHP: {playerUnit.CurrentHP}/{playerUnit.MaxHP}  |  ARMOR: {playerUnit.CurrentArmor}";
+            playerStatsText.text = $"{playerUnit.UnitName}\nHP: {playerUnit.CurrentHP}/{playerUnit.MaxHP}";
+        }
+
+        if (playerHPBar != null)
+        {
+            playerHPBar.maxValue = playerUnit.MaxHP;
+            playerHPBar.value = playerUnit.CurrentHP;
+        }
+
+        if (playerArmorBadge != null)
+        {
+            playerArmorBadge.SetActive(playerUnit.CurrentArmor > 0);
+        }
+
+        if (playerArmorText != null)
+        {
+            playerArmorText.text = $"ARMOR: {playerUnit.CurrentArmor}";
         }
 
         if (playerStatusesText != null && playerUnit.Statuses != null)
@@ -111,7 +133,23 @@ public class BattleHUD : MonoBehaviour
 
         if (enemyStatsText != null)
         {
-            enemyStatsText.text = $"{enemyUnit.UnitName}\nHP: {enemyUnit.CurrentHP}/{enemyUnit.MaxHP}  |  ARMOR: {enemyUnit.CurrentArmor}";
+            enemyStatsText.text = $"{enemyUnit.UnitName}\nHP: {enemyUnit.CurrentHP}/{enemyUnit.MaxHP}";
+        }
+
+        if (enemyHPBar != null)
+        {
+            enemyHPBar.maxValue = enemyUnit.MaxHP;
+            enemyHPBar.value = enemyUnit.CurrentHP;
+        }
+
+        if (enemyArmorBadge != null)
+        {
+            enemyArmorBadge.SetActive(enemyUnit.CurrentArmor > 0);
+        }
+
+        if (enemyArmorText != null)
+        {
+            enemyArmorText.text = $"ARMOR: {enemyUnit.CurrentArmor}";
         }
 
         if (enemyStatusesText != null && enemyUnit.Statuses != null)
@@ -157,6 +195,6 @@ public class BattleHUD : MonoBehaviour
 
     private string FormatStatuses(StatusController s)
     {
-        return $"Burn: {s.BurnStacks} | Poison: {s.PoisonStacks} | Bleed: {s.BleedStacks}";
+        return $"<color=#FF6B35>Burn: {s.BurnStacks}/5</color>  |  <color=#6BCB77>Poison: {s.PoisonStacks}/5</color>  |  <color=#FF4D6D>Bleed: {s.BleedStacks}/4</color>";
     }
 }

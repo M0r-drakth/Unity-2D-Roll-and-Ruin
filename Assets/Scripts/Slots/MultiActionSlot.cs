@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum MultiSlotType
@@ -15,7 +16,13 @@ public class MultiActionSlot : BaseActionSlot
 
     public override bool CanAcceptDice(int dieValue)
     {
-        return true;
+        if (slotType == MultiSlotType.PhysicalAttack)
+        {
+            return dieValue >= 1 && dieValue <= 6;
+        }
+
+        // Defense akceptuje wyłącznie kości <= 3 (1, 2, 3)
+        return dieValue >= 1 && dieValue <= 3;
     }
 
     protected override void OnDiceAccepted(DiceInstance die)
@@ -30,12 +37,30 @@ public class MultiActionSlot : BaseActionSlot
 
     private void RecalculateTotal()
     {
-        int sum = 0;
-        foreach (var d in assignedDice)
+        if (assignedDice.Count == 0)
         {
-            sum += d.Value;
+            CurrentTotalValue = 0;
+            return;
         }
-        CurrentTotalValue = sum * assignedDice.Count;
+
+        if (slotType == MultiSlotType.PhysicalAttack)
+        {
+            int sum = 0;
+            foreach (var d in assignedDice)
+            {
+                sum += d.Value;
+            }
+            CurrentTotalValue = sum;
+        }
+        else
+        {
+            int product = 1;
+            foreach (var d in assignedDice)
+            {
+                product *= d.Value;
+            }
+            CurrentTotalValue = product;
+        }
     }
 
     public override void ResetSlot()
@@ -49,19 +74,35 @@ public class MultiActionSlot : BaseActionSlot
     {
         if (previewText == null) return;
 
-        string title = slotType == MultiSlotType.PhysicalAttack ? "ATTACK" : "DEFEND";
-        string unit = slotType == MultiSlotType.PhysicalAttack ? "DMG" : "ARMOR";
-
-        if (assignedDice.Count == 0)
+        if (slotType == MultiSlotType.PhysicalAttack)
         {
-            previewText.text = $"<b>{title}</b>\n0 {unit} (ANY)";
-            return;
-        }
+            if (assignedDice.Count == 0)
+            {
+                previewText.text = "<b>ATTACK</b>\n0 DMG (ANY)";
+                return;
+            }
 
-        int sum = 0;
-        foreach (var d in assignedDice) sum += d.Value;
-        previewText.text = assignedDice.Count == 1
-            ? $"<b>{title}</b>\n{CurrentTotalValue} {unit}"
-            : $"<b>{title}</b>\n{sum}x{assignedDice.Count} = {CurrentTotalValue} {unit}";
+            List<int> vals = new List<int>();
+            foreach (var d in assignedDice) vals.Add(d.Value);
+
+            previewText.text = assignedDice.Count == 1
+                ? $"<b>ATTACK</b>\n{CurrentTotalValue} DMG"
+                : $"<b>ATTACK</b>\n{string.Join(" + ", vals)} = {CurrentTotalValue} DMG";
+        }
+        else
+        {
+            if (assignedDice.Count == 0)
+            {
+                previewText.text = "<b>DEFEND</b>\n0 ARMOR (1-3)";
+                return;
+            }
+
+            List<int> vals = new List<int>();
+            foreach (var d in assignedDice) vals.Add(d.Value);
+
+            previewText.text = assignedDice.Count == 1
+                ? $"<b>DEFEND</b>\n{CurrentTotalValue} ARMOR"
+                : $"<b>DEFEND</b>\n{string.Join(" x ", vals)} = {CurrentTotalValue} ARMOR";
+        }
     }
 }
