@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public enum MultiSlotType
@@ -90,9 +89,6 @@ public class MultiActionSlot : BaseActionSlot
                 return;
             }
 
-            List<int> vals = new List<int>();
-            foreach (var d in assignedDice) vals.Add(d.Value);
-
             int comboBonus = assignedDice.Count switch
             {
                 2 => 3,
@@ -100,9 +96,9 @@ public class MultiActionSlot : BaseActionSlot
                 _ => 0
             };
 
-            previewText.text = assignedDice.Count == 1
-                ? $"<b>ATTACK</b>\n{CurrentTotalValue} DMG"
-                : $"<b>ATTACK</b>\n{string.Join("+", vals)} (+{comboBonus}) = {CurrentTotalValue}";
+            previewText.text = comboBonus > 0
+                ? $"<b>ATTACK</b>\n{CurrentTotalValue} DMG (+{comboBonus})"
+                : $"<b>ATTACK</b>\n{CurrentTotalValue} DMG";
         }
         else
         {
@@ -112,12 +108,7 @@ public class MultiActionSlot : BaseActionSlot
                 return;
             }
 
-            List<int> vals = new List<int>();
-            foreach (var d in assignedDice) vals.Add(d.Value);
-
-            previewText.text = assignedDice.Count == 1
-                ? $"<b>DEFEND</b>\n{CurrentTotalValue} ARMOR"
-                : $"<b>DEFEND</b>\n{string.Join(" x ", vals)} = {CurrentTotalValue} ARMOR";
+            previewText.text = $"<b>DEFEND</b>\n{CurrentTotalValue} ARMOR";
         }
     }
 }

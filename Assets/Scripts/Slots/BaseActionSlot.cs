@@ -4,102 +4,76 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-[RequireComponent(typeof(Button))]
 public abstract class BaseActionSlot : MonoBehaviour, IDropHandler
 {
-    [Header("References")]
-    [SerializeField] protected DiceTray diceTray;
+    [Header("Slot UI")]
     [SerializeField] protected TextMeshProUGUI previewText;
+    [SerializeField] protected RectTransform placedDiceContainer;
 
-    protected Button slotButton;
     protected readonly List<DiceInstance> assignedDice = new List<DiceInstance>();
-    private RectTransform diceContainer;
 
     protected virtual void Awake()
     {
-        slotButton = GetComponent<Button>();
-        slotButton.onClick.AddListener(HandleSlotClicked);
-        EnsureDiceContainer();
-    }
-
-    protected virtual void Start()
-    {
-        ResetSlot();
-    }
-
-    private void EnsureDiceContainer()
-    {
-        if (diceContainer != null) return;
-
-        GameObject containerObj = new GameObject("PlacedDiceRow", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-        containerObj.transform.SetParent(transform, false);
-
-        diceContainer = containerObj.GetComponent<RectTransform>();
-        diceContainer.anchorMin = new Vector2(0f, 0f);
-        diceContainer.anchorMax = new Vector2(1f, 0.45f);
-        diceContainer.offsetMin = new Vector2(4f, 4f);
-        diceContainer.offsetMax = new Vector2(-4f, 0f);
-
-        HorizontalLayoutGroup layout = containerObj.GetComponent<HorizontalLayoutGroup>();
-        layout.spacing = 4f;
-        layout.childAlignment = TextAnchor.MiddleCenter;
-        layout.childControlWidth = false;
-        layout.childControlHeight = false;
-        layout.childForceExpandWidth = false;
-        layout.childForceExpandHeight = false;
-
-        if (previewText != null)
+        if (placedDiceContainer == null)
         {
-            RectTransform textRect = previewText.rectTransform;
-            textRect.anchorMin = new Vector2(0f, 0.42f);
-            textRect.anchorMax = new Vector2(1f, 1f);
-            textRect.offsetMin = new Vector2(6f, 0f);
-            textRect.offsetMax = new Vector2(-6f, -4f);
+            GameObject containerObj = new GameObject("PlacedDiceContainer", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            containerObj.transform.SetParent(transform, false);
+
+            placedDiceContainer = containerObj.GetComponent<RectTransform>();
+            placedDiceContainer.anchorMin = new Vector2(0f, 0f);
+            placedDiceContainer.anchorMax = new Vector2(1f, 0.55f);
+            placedDiceContainer.offsetMin = new Vector2(4f, 6f);
+            placedDiceContainer.offsetMax = new Vector2(-4f, -2f);
+
+            HorizontalLayoutGroup layout = containerObj.GetComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = 4f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+
+            if (previewText != null)
+            {
+                RectTransform textRect = previewText.GetComponent<RectTransform>();
+                textRect.anchorMin = new Vector2(0f, 0.5f);
+                textRect.anchorMax = new Vector2(1f, 1f);
+                textRect.offsetMin = new Vector2(4f, 0f);
+                textRect.offsetMax = new Vector2(-4f, -4f);
+            }
         }
     }
+
+    public abstract bool CanAcceptDice(int dieValue);
+    protected abstract void OnDiceAccepted(DiceInstance die);
+    protected abstract void OnDiceRemoved(DiceInstance die);
+    protected abstract void UpdatePreview();
 
     public void OnDrop(PointerEventData eventData)
     {
         if (eventData.pointerDrag == null) return;
 
-        DiceInstance draggedDie = eventData.pointerDrag.GetComponent<DiceInstance>();
-        if (draggedDie == null) return;
+        DiceInstance die = eventData.pointerDrag.GetComponent<DiceInstance>();
+        if (die == null || die.CurrentSlot == this) return;
 
-        TryPlaceSpecificDice(draggedDie);
-    }
-
-    private void HandleSlotClicked()
-    {
-        if (diceTray != null && diceTray.SelectedDice != null && CanAcceptDice(diceTray.SelectedDice.Value))
+        if (CanAcceptDice(die.Value))
         {
-            TryPlaceSpecificDice(diceTray.SelectedDice);
-            return;
-        }
+            if (die.CurrentSlot != null)
+            {
+                die.CurrentSlot.DetachDice(die);
+            }
 
-        if (assignedDice.Count > 0)
-        {
-            DiceInstance lastDie = assignedDice[assignedDice.Count - 1];
-            lastDie.ReturnToTray();
-        }
-    }
-
-    private void TryPlaceSpecificDice(DiceInstance die)
-    {
-        if (!CanAcceptDice(die.Value)) return;
-
-        if (!assignedDice.Contains(die))
-        {
             assignedDice.Add(die);
+            die.AttachToSlot(this, placedDiceContainer);
+
+            LayoutElement le = die.GetComponent<LayoutElement>();
+            if (le == null) le = die.gameObject.AddComponent<LayoutElement>();
+            le.preferredWidth = 40f;
+            le.preferredHeight = 40f;
+
             OnDiceAccepted(die);
+            UpdatePreview();
         }
-
-        if (diceTray != null && diceTray.SelectedDice == die)
-        {
-            diceTray.ClearSelection();
-        }
-
-        die.AttachToSlot(this, diceContainer);
-        UpdatePreview();
     }
 
     public void DetachDice(DiceInstance die)
@@ -111,9 +85,9 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler
         }
     }
 
-    public abstract bool CanAcceptDice(int dieValue);
-    protected abstract void OnDiceAccepted(DiceInstance die);
-    protected abstract void OnDiceRemoved(DiceInstance die);
-    public abstract void ResetSlot();
-    protected abstract void UpdatePreview();
+    public virtual void ResetSlot()
+    {
+        assignedDice.Clear();
+        UpdatePreview();
+    }
 }

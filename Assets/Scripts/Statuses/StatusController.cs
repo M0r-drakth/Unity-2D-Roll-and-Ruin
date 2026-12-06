@@ -53,19 +53,25 @@ public class StatusController : MonoBehaviour
         OnStatusesChanged?.Invoke();
     }
 
+    // Removes up to 'amount' total debuff stacks (Bleed -> Poison -> Burn)
     public void ReduceAllStatuses(int amount)
     {
         if (amount <= 0) return;
 
-        int removedBurn = Mathf.Min(BurnStacks, amount);
-        int removedPoison = Mathf.Min(PoisonStacks, amount);
-        int removedBleed = Mathf.Min(BleedStacks, amount);
+        int remaining = amount;
 
-        BurnStacks -= removedBurn;
-        PoisonStacks -= removedPoison;
+        int removedBleed = Mathf.Min(BleedStacks, remaining);
         BleedStacks -= removedBleed;
+        remaining -= removedBleed;
 
-        int totalRemoved = removedBurn + removedPoison + removedBleed;
+        int removedPoison = Mathf.Min(PoisonStacks, remaining);
+        PoisonStacks -= removedPoison;
+        remaining -= removedPoison;
+
+        int removedBurn = Mathf.Min(BurnStacks, remaining);
+        BurnStacks -= removedBurn;
+
+        int totalRemoved = removedBleed + removedPoison + removedBurn;
         if (totalRemoved > 0)
         {
             CombatLog.Add($"<color=#90E0EF>{OwnerName} cleansed {totalRemoved} debuff stack(s).</color>");
