@@ -23,8 +23,8 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     private RectTransform rectTransform;
     private Canvas rootCanvas;
 
-    private Transform originalParent;
-    private int originalSiblingIndex;
+    private Transform trayParent;
+    private int traySiblingIndex;
     private Vector2 originalAnchoredPosition;
 
     public event Action<DiceInstance> OnDiceClicked;
@@ -36,6 +36,9 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         canvasGroup = GetComponent<CanvasGroup>();
         rectTransform = GetComponent<RectTransform>();
         rootCanvas = GetComponentInParent<Canvas>();
+
+        trayParent = transform.parent;
+        traySiblingIndex = transform.GetSiblingIndex();
 
         if (valueText == null)
         {
@@ -64,10 +67,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
             valueText.text = Value.ToString();
         }
 
-        diceImage.color = normalColor;
-        canvasGroup.blocksRaycasts = true;
-        canvasGroup.alpha = 1f;
-        gameObject.SetActive(true);
+        RestoreToTrayVisuals();
     }
 
     public void SetSelected(bool selected)
@@ -83,13 +83,34 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         canvasGroup.blocksRaycasts = true;
         canvasGroup.alpha = 1f;
 
-        if (originalParent != null && transform.parent != originalParent)
+        if (trayParent != null && transform.parent != trayParent)
         {
-            transform.SetParent(originalParent);
-            transform.SetSiblingIndex(originalSiblingIndex);
+            transform.SetParent(trayParent);
+            transform.SetSiblingIndex(traySiblingIndex);
         }
 
         gameObject.SetActive(false);
+    }
+
+    public void ReturnToTray()
+    {
+        IsUsed = false;
+        IsSelected = false;
+        RestoreToTrayVisuals();
+    }
+
+    private void RestoreToTrayVisuals()
+    {
+        if (trayParent != null)
+        {
+            transform.SetParent(trayParent);
+            transform.SetSiblingIndex(traySiblingIndex);
+        }
+
+        diceImage.color = normalColor;
+        canvasGroup.blocksRaycasts = true;
+        canvasGroup.alpha = 1f;
+        gameObject.SetActive(true);
     }
 
     private void HandleClick()
@@ -102,8 +123,6 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     {
         if (IsUsed) return;
 
-        originalParent = transform.parent;
-        originalSiblingIndex = transform.GetSiblingIndex();
         originalAnchoredPosition = rectTransform.anchoredPosition;
 
         if (!IsSelected)
@@ -132,10 +151,10 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         canvasGroup.blocksRaycasts = true;
         canvasGroup.alpha = 1f;
 
-        if (originalParent != null)
+        if (trayParent != null)
         {
-            transform.SetParent(originalParent);
-            transform.SetSiblingIndex(originalSiblingIndex);
+            transform.SetParent(trayParent);
+            transform.SetSiblingIndex(traySiblingIndex);
             rectTransform.anchoredPosition = originalAnchoredPosition;
         }
     }

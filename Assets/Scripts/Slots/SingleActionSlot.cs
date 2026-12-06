@@ -32,11 +32,16 @@ public class SingleActionSlot : BaseActionSlot
         };
     }
 
-    protected override void OnDiceAccepted(int dieValue)
+    protected override void OnDiceAccepted(DiceInstance die)
     {
         IsOccupied = true;
-        PlacedDieValue = dieValue;
-        slotButton.interactable = false;
+        PlacedDieValue = die.Value;
+    }
+
+    protected override void OnDiceRemoved(DiceInstance die)
+    {
+        IsOccupied = false;
+        PlacedDieValue = 0;
     }
 
     public int GetCalculatedEffectAmount()
@@ -56,9 +61,9 @@ public class SingleActionSlot : BaseActionSlot
 
     public override void ResetSlot()
     {
+        assignedDice.Clear();
         IsOccupied = false;
         PlacedDieValue = 0;
-        if (slotButton != null) slotButton.interactable = true;
         UpdatePreview();
     }
 

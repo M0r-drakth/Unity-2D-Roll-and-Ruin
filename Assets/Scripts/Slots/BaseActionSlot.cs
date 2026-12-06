@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,11 +12,12 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler
     [SerializeField] protected TextMeshProUGUI previewText;
 
     protected Button slotButton;
+    protected readonly List<DiceInstance> assignedDice = new List<DiceInstance>();
 
     protected virtual void Awake()
     {
         slotButton = GetComponent<Button>();
-        slotButton.onClick.AddListener(TryPlaceSelectedDice);
+        slotButton.onClick.AddListener(HandleSlotClicked);
     }
 
     protected virtual void Start()
@@ -33,18 +35,28 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler
         TryPlaceSpecificDice(draggedDie);
     }
 
-    private void TryPlaceSelectedDice()
+    private void HandleSlotClicked()
     {
-        if (diceTray == null || diceTray.SelectedDice == null) return;
-        TryPlaceSpecificDice(diceTray.SelectedDice);
+        // 1. Jeśli gracz ma zaznaczoną kość na tacce i pasuje ona do tego slotu -> włóż ją
+        if (diceTray != null && diceTray.SelectedDice != null && CanAcceptDice(diceTray.SelectedDice.Value))
+        {
+            TryPlaceSpecificDice(diceTray.SelectedDice);
+            return;
+        }
+
+        // 2. W przeciwnym razie, jeśli w slocie są kości -> wyjmij ostatnią z powrotem na tackę
+        if (assignedDice.Count > 0)
+        {
+            RemoveLastDice();
+        }
     }
 
     private void TryPlaceSpecificDice(DiceInstance die)
     {
-        int dieValue = die.Value;
-        if (!CanAcceptDice(dieValue)) return;
+        if (!CanAcceptDice(die.Value)) return;
 
-        OnDiceAccepted(dieValue);
+        assignedDice.Add(die);
+        OnDiceAccepted(die);
 
         if (diceTray != null && diceTray.SelectedDice == die)
         {
@@ -58,8 +70,22 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler
         UpdatePreview();
     }
 
+    protected void RemoveLastDice()
+    {
+        if (assignedDice.Count == 0) return;
+
+        int lastIndex = assignedDice.Count - 1;
+        DiceInstance returnedDie = assignedDice[lastIndex];
+        assignedDice.RemoveAt(lastIndex);
+
+        OnDiceRemoved(returnedDie);
+        returnedDie.ReturnToTray();
+        UpdatePreview();
+    }
+
     public abstract bool CanAcceptDice(int dieValue);
-    protected abstract void OnDiceAccepted(int dieValue);
+    protected abstract void OnDiceAccepted(DiceInstance die);
+    protected abstract void OnDiceRemoved(DiceInstance die);
     public abstract void ResetSlot();
     protected abstract void UpdatePreview();
 }

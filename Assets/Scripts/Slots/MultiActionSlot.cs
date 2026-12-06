@@ -17,33 +17,37 @@ public class MultiActionSlot : BaseActionSlot
 
     public override bool CanAcceptDice(int dieValue)
     {
-        if (slotType == MultiSlotType.PhysicalAttack)
-        {
-            return dieValue >= 1 && dieValue <= 6;
-        }
-
-        // Defense akceptuje wyłącznie kości <= 3 (1, 2, 3)
-        return dieValue >= 1 && dieValue <= 3;
+        return true;
     }
 
-    protected override void OnDiceAccepted(int dieValue)
+    protected override void OnDiceAccepted(DiceInstance die)
     {
-        placedDice.Add(dieValue);
+        placedDice.Add(die.Value);
+        RecalculateTotal();
+    }
 
-        if (slotType == MultiSlotType.PhysicalAttack)
+    protected override void OnDiceRemoved(DiceInstance die)
+    {
+        if (placedDice.Count > 0)
         {
-            CurrentTotalValue += dieValue;
+            placedDice.RemoveAt(placedDice.Count - 1);
         }
-        else if (slotType == MultiSlotType.Defense)
+        RecalculateTotal();
+    }
+
+    private void RecalculateTotal()
+    {
+        int sum = 0;
+        foreach (int val in placedDice)
         {
-            CurrentTotalValue = placedDice.Count == 1
-                ? dieValue
-                : CurrentTotalValue * dieValue;
+            sum += val;
         }
+        CurrentTotalValue = sum * placedDice.Count;
     }
 
     public override void ResetSlot()
     {
+        assignedDice.Clear();
         placedDice.Clear();
         CurrentTotalValue = 0;
         UpdatePreview();
@@ -53,15 +57,17 @@ public class MultiActionSlot : BaseActionSlot
     {
         if (previewText == null) return;
 
-        if (slotType == MultiSlotType.PhysicalAttack)
+        string label = slotType == MultiSlotType.PhysicalAttack ? "DAMAGE" : "ARMOR";
+        if (placedDice.Count == 0)
         {
-            previewText.text = $"DAMAGE: {CurrentTotalValue}";
+            previewText.text = $"{label}: 0";
+            return;
         }
-        else
-        {
-            previewText.text = placedDice.Count > 1
-                ? $"{string.Join(" x ", placedDice)} = {CurrentTotalValue} ARMOR"
-                : $"{CurrentTotalValue} ARMOR";
-        }
+
+        int sum = 0;
+        foreach (int v in placedDice) sum += v;
+        previewText.text = placedDice.Count == 1
+            ? $"{label}: {CurrentTotalValue}"
+            : $"{sum} x {placedDice.Count} = {CurrentTotalValue} {label}";
     }
 }
