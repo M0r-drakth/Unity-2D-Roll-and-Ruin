@@ -54,8 +54,8 @@ public class BattleManager : MonoBehaviour
 
     public void StartBattle()
     {
-        playerUnit.Initialize("Player Gladiator", 40);
-        enemyUnit.Initialize("Arena Champion", 30);
+        playerUnit.Initialize("Player Gladiator", 100);
+        enemyUnit.Initialize("Arena Champion", 100);
         enemyAI.ResetRotation();
 
         StartPlayerTurn();

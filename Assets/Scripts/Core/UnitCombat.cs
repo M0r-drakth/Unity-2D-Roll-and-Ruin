@@ -6,7 +6,7 @@ public class UnitCombat : MonoBehaviour
 {
     [Header("Stats")]
     [SerializeField] private string unitName = "Gladiator";
-    [SerializeField] private int maxHP = 40;
+    [SerializeField] private int maxHP = 100;
 
     public string UnitName => unitName;
     public int MaxHP => maxHP;
