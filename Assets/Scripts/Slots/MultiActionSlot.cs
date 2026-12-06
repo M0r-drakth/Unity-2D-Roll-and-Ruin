@@ -49,17 +49,19 @@ public class MultiActionSlot : BaseActionSlot
     {
         if (previewText == null) return;
 
-        string label = slotType == MultiSlotType.PhysicalAttack ? "DAMAGE" : "ARMOR";
+        string title = slotType == MultiSlotType.PhysicalAttack ? "ATTACK" : "DEFEND";
+        string unit = slotType == MultiSlotType.PhysicalAttack ? "DMG" : "ARMOR";
+
         if (assignedDice.Count == 0)
         {
-            previewText.text = $"{label}: 0";
+            previewText.text = $"<b>{title}</b>\n0 {unit} (ANY)";
             return;
         }
 
         int sum = 0;
         foreach (var d in assignedDice) sum += d.Value;
         previewText.text = assignedDice.Count == 1
-            ? $"{label}: {CurrentTotalValue}"
-            : $"{sum} x {assignedDice.Count} = {CurrentTotalValue} {label}";
+            ? $"<b>{title}</b>\n{CurrentTotalValue} {unit}"
+            : $"<b>{title}</b>\n{sum}x{assignedDice.Count} = {CurrentTotalValue} {unit}";
     }
 }

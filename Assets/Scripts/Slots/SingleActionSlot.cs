@@ -71,22 +71,39 @@ public class SingleActionSlot : BaseActionSlot
     {
         if (previewText == null) return;
 
+        string title = GetSlotTitle();
+
         if (!IsOccupied)
         {
-            previewText.text = GetDefaultLabel();
+            previewText.text = $"<b>{title}</b>\n({GetDefaultRequirement()})";
             return;
         }
 
         int amount = GetCalculatedEffectAmount();
-        previewText.text = slotType switch
+        string effectLabel = slotType switch
         {
-            SingleSlotType.Magic => $"{amount} DMG",
+            SingleSlotType.Magic => $"{amount} TRUE DMG",
             SingleSlotType.Heal => $"+{amount} HP",
-            _ => $"{amount} STACKS"
+            _ => $"+{amount} STACKS"
+        };
+
+        previewText.text = $"<b>{title}</b>\n{effectLabel}";
+    }
+
+    private string GetSlotTitle()
+    {
+        return slotType switch
+        {
+            SingleSlotType.Magic => "MAGIC",
+            SingleSlotType.Heal => "HEAL",
+            SingleSlotType.Burn => "BURN",
+            SingleSlotType.Poison => "POISON",
+            SingleSlotType.Bleed => "BLEED",
+            _ => ""
         };
     }
 
-    private string GetDefaultLabel()
+    private string GetDefaultRequirement()
     {
         return slotType switch
         {
