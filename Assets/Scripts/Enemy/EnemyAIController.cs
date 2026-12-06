@@ -1,39 +1,65 @@
 using System;
 using UnityEngine;
 
-public enum EnemyIntentType
-{
-    Attack,
-    DefendAndBleed,
-    HeavyAttack
-}
-
 [Serializable]
 public struct EnemyIntent
 {
-    public EnemyIntentType type;
-    public int primaryValue;
-    public int secondaryValue;
     public string description;
+    public int attackDamage;
+    public int armorGain;
+    public int bleedStacks;
+    public int poisonStacks;
+    public int cleanseAmount;
 }
 
 [RequireComponent(typeof(UnitCombat))]
 public class EnemyAIController : MonoBehaviour
 {
-    [Header("Scripted 3-Turn Rotation")]
-    [SerializeField]
-    private EnemyIntent[] rotation = new EnemyIntent[]
-    {
-        new EnemyIntent { type = EnemyIntentType.Attack,         primaryValue = 6, secondaryValue = 0, description = "ATTACK: 6 DMG" },
-        new EnemyIntent { type = EnemyIntentType.DefendAndBleed, primaryValue = 5, secondaryValue = 1, description = "DEFEND 5 + BLEED 1" },
-        new EnemyIntent { type = EnemyIntentType.HeavyAttack,    primaryValue = 9, secondaryValue = 0, description = "HEAVY: 9 DMG" }
-    };
-
     private UnitCombat selfCombat;
     private int turnIndex;
 
     public EnemyIntent CurrentIntent { get; private set; }
     public event Action<EnemyIntent> OnIntentUpdated;
+
+    private readonly EnemyIntent[] rotation = new EnemyIntent[]
+    {
+        new EnemyIntent
+        {
+            description = "ATTACK 10 + POISON 2",
+            attackDamage = 10,
+            armorGain = 0,
+            bleedStacks = 0,
+            poisonStacks = 2,
+            cleanseAmount = 0
+        },
+        new EnemyIntent
+        {
+            description = "DEFEND 8 + CLEANSE 2",
+            attackDamage = 0,
+            armorGain = 8,
+            bleedStacks = 0,
+            poisonStacks = 0,
+            cleanseAmount = 2
+        },
+        new EnemyIntent
+        {
+            description = "ATTACK 8 + BLEED 2",
+            attackDamage = 8,
+            armorGain = 0,
+            bleedStacks = 2,
+            poisonStacks = 0,
+            cleanseAmount = 0
+        },
+        new EnemyIntent
+        {
+            description = "HEAVY ATTACK: 16 DMG",
+            attackDamage = 16,
+            armorGain = 0,
+            bleedStacks = 0,
+            poisonStacks = 0,
+            cleanseAmount = 0
+        }
+    };
 
     private void Awake()
     {
@@ -48,8 +74,6 @@ public class EnemyAIController : MonoBehaviour
 
     public void PrepareNextIntent()
     {
-        if (rotation == null || rotation.Length == 0) return;
-
         CurrentIntent = rotation[turnIndex % rotation.Length];
         turnIndex++;
         OnIntentUpdated?.Invoke(CurrentIntent);
@@ -59,22 +83,39 @@ public class EnemyAIController : MonoBehaviour
     {
         if (selfCombat.IsDead || playerTarget.IsDead) return;
 
-        switch (CurrentIntent.type)
+        if (CurrentIntent.armorGain > 0)
         {
-            case EnemyIntentType.Attack:
-            case EnemyIntentType.HeavyAttack:
-                // Aktywny atak wyzwala Bleed na atakującym i uwzględnia redukcję z Poison (-25%)
+            selfCombat.AddArmor(CurrentIntent.armorGain);
+        }
+
+        if (CurrentIntent.cleanseAmount > 0 && selfCombat.Statuses != null)
+        {
+            selfCombat.Statuses.ReduceAllStatuses(CurrentIntent.cleanseAmount);
+        }
+
+        if (CurrentIntent.poisonStacks > 0 && playerTarget.Statuses != null)
+        {
+            playerTarget.Statuses.AddPoison(CurrentIntent.poisonStacks);
+        }
+
+        if (CurrentIntent.bleedStacks > 0 && playerTarget.Statuses != null)
+        {
+            playerTarget.Statuses.AddBleed(CurrentIntent.bleedStacks);
+        }
+
+        if (CurrentIntent.attackDamage > 0)
+        {
+            if (selfCombat.Statuses != null)
+            {
                 selfCombat.Statuses.TriggerBleedOnAttack(selfCombat);
                 if (selfCombat.IsDead) return;
+            }
 
-                int finalDamage = selfCombat.Statuses.ModifyOutgoingDamage(CurrentIntent.primaryValue);
-                playerTarget.TakePhysicalDamage(finalDamage);
-                break;
+            int finalDamage = selfCombat.Statuses != null
+                ? selfCombat.Statuses.ModifyOutgoingDamage(CurrentIntent.attackDamage)
+                : CurrentIntent.attackDamage;
 
-            case EnemyIntentType.DefendAndBleed:
-                selfCombat.AddArmor(CurrentIntent.primaryValue);
-                playerTarget.Statuses.AddBleed(CurrentIntent.secondaryValue);
-                break;
+            playerTarget.TakePhysicalDamage(finalDamage);
         }
     }
 }

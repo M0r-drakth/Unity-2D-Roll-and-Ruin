@@ -55,7 +55,7 @@ public class SingleActionSlot : BaseActionSlot
             SingleSlotType.Magic => PlacedDieValue,
             SingleSlotType.Heal => PlacedDieValue == 4 ? 6 : (PlacedDieValue == 5 ? 9 : 12),
             SingleSlotType.Burn => PlacedDieValue == 1 ? 1 : (PlacedDieValue == 3 ? 2 : 3),
-            SingleSlotType.Poison => PlacedDieValue == 1 ? 1 : 3,
+            SingleSlotType.Poison => PlacedDieValue == 1 ? 1 : 2,
             SingleSlotType.Bleed => PlacedDieValue == 2 ? 1 : (PlacedDieValue == 4 ? 2 : 3),
             SingleSlotType.Cleanse => PlacedDieValue <= 2 ? 1 : (PlacedDieValue <= 4 ? 2 : 5),
             _ => 0

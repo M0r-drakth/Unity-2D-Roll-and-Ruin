@@ -21,7 +21,7 @@ public class MultiActionSlot : BaseActionSlot
             return dieValue >= 1 && dieValue <= 6;
         }
 
-        // Defense akceptuje wyłącznie kości <= 3 (1, 2, 3)
+        // Defense accepts only dice <= 3 (1, 2, 3)
         return dieValue >= 1 && dieValue <= 3;
     }
 
@@ -50,7 +50,15 @@ public class MultiActionSlot : BaseActionSlot
             {
                 sum += d.Value;
             }
-            CurrentTotalValue = sum;
+
+            int comboBonus = assignedDice.Count switch
+            {
+                2 => 3,
+                >= 3 => 8,
+                _ => 0
+            };
+
+            CurrentTotalValue = sum + comboBonus;
         }
         else
         {
@@ -85,9 +93,16 @@ public class MultiActionSlot : BaseActionSlot
             List<int> vals = new List<int>();
             foreach (var d in assignedDice) vals.Add(d.Value);
 
+            int comboBonus = assignedDice.Count switch
+            {
+                2 => 3,
+                >= 3 => 8,
+                _ => 0
+            };
+
             previewText.text = assignedDice.Count == 1
                 ? $"<b>ATTACK</b>\n{CurrentTotalValue} DMG"
-                : $"<b>ATTACK</b>\n{string.Join(" + ", vals)} = {CurrentTotalValue} DMG";
+                : $"<b>ATTACK</b>\n{string.Join("+", vals)} (+{comboBonus}) = {CurrentTotalValue}";
         }
         else
         {
