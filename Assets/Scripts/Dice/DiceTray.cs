@@ -15,11 +15,7 @@ public class DiceTray : MonoBehaviour
         }
     }
 
-    private void Start()
-    {
-        // Tymczasowo do szybkiego przetestowania po kliknięciu Play
-        RollAll();
-    }
+    public void RollNewTurn() => RollAll();
 
     public void RollAll()
     {
