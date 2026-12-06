@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public enum MultiSlotType
@@ -12,7 +11,6 @@ public class MultiActionSlot : BaseActionSlot
     [Header("Multi-Slot Config")]
     [SerializeField] private MultiSlotType slotType;
 
-    private readonly List<int> placedDice = new List<int>();
     public int CurrentTotalValue { get; private set; }
 
     public override bool CanAcceptDice(int dieValue)
@@ -22,33 +20,27 @@ public class MultiActionSlot : BaseActionSlot
 
     protected override void OnDiceAccepted(DiceInstance die)
     {
-        placedDice.Add(die.Value);
         RecalculateTotal();
     }
 
     protected override void OnDiceRemoved(DiceInstance die)
     {
-        if (placedDice.Count > 0)
-        {
-            placedDice.RemoveAt(placedDice.Count - 1);
-        }
         RecalculateTotal();
     }
 
     private void RecalculateTotal()
     {
         int sum = 0;
-        foreach (int val in placedDice)
+        foreach (var d in assignedDice)
         {
-            sum += val;
+            sum += d.Value;
         }
-        CurrentTotalValue = sum * placedDice.Count;
+        CurrentTotalValue = sum * assignedDice.Count;
     }
 
     public override void ResetSlot()
     {
         assignedDice.Clear();
-        placedDice.Clear();
         CurrentTotalValue = 0;
         UpdatePreview();
     }
@@ -58,16 +50,16 @@ public class MultiActionSlot : BaseActionSlot
         if (previewText == null) return;
 
         string label = slotType == MultiSlotType.PhysicalAttack ? "DAMAGE" : "ARMOR";
-        if (placedDice.Count == 0)
+        if (assignedDice.Count == 0)
         {
             previewText.text = $"{label}: 0";
             return;
         }
 
         int sum = 0;
-        foreach (int v in placedDice) sum += v;
-        previewText.text = placedDice.Count == 1
+        foreach (var d in assignedDice) sum += d.Value;
+        previewText.text = assignedDice.Count == 1
             ? $"{label}: {CurrentTotalValue}"
-            : $"{sum} x {placedDice.Count} = {CurrentTotalValue} {label}";
+            : $"{sum} x {assignedDice.Count} = {CurrentTotalValue} {label}";
     }
 }

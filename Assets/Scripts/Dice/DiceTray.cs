@@ -28,6 +28,8 @@ public class DiceTray : MonoBehaviour
 
     private void HandleDiceSelected(DiceInstance clickedDie)
     {
+        if (clickedDie.IsPlacedInSlot) return;
+
         if (SelectedDice == clickedDie)
         {
             clickedDie.SetSelected(false);
@@ -44,10 +46,12 @@ public class DiceTray : MonoBehaviour
         SelectedDice.SetSelected(true);
     }
 
-    public void ConsumeSelectedDice()
+    public void ClearSelection()
     {
-        if (SelectedDice == null) return;
-        SelectedDice.Consume();
-        SelectedDice = null;
+        if (SelectedDice != null)
+        {
+            SelectedDice.SetSelected(false);
+            SelectedDice = null;
+        }
     }
 }

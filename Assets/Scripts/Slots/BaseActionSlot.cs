@@ -13,11 +13,13 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler
 
     protected Button slotButton;
     protected readonly List<DiceInstance> assignedDice = new List<DiceInstance>();
+    private RectTransform diceContainer;
 
     protected virtual void Awake()
     {
         slotButton = GetComponent<Button>();
         slotButton.onClick.AddListener(HandleSlotClicked);
+        EnsureDiceContainer();
     }
 
     protected virtual void Start()
@@ -25,29 +27,59 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler
         ResetSlot();
     }
 
+    private void EnsureDiceContainer()
+    {
+        if (diceContainer != null) return;
+
+        GameObject containerObj = new GameObject("PlacedDiceRow", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+        containerObj.transform.SetParent(transform, false);
+
+        diceContainer = containerObj.GetComponent<RectTransform>();
+        diceContainer.anchorMin = new Vector2(0f, 0f);
+        diceContainer.anchorMax = new Vector2(1f, 0.45f);
+        diceContainer.offsetMin = new Vector2(4f, 4f);
+        diceContainer.offsetMax = new Vector2(-4f, 0f);
+
+        HorizontalLayoutGroup layout = containerObj.GetComponent<HorizontalLayoutGroup>();
+        layout.spacing = 4f;
+        layout.childAlignment = TextAnchor.MiddleCenter;
+        layout.childControlWidth = false;
+        layout.childControlHeight = false;
+        layout.childForceExpandWidth = false;
+        layout.childForceExpandHeight = false;
+
+        if (previewText != null)
+        {
+            RectTransform textRect = previewText.rectTransform;
+            textRect.anchorMin = new Vector2(0f, 0.42f);
+            textRect.anchorMax = new Vector2(1f, 1f);
+            textRect.offsetMin = new Vector2(6f, 0f);
+            textRect.offsetMax = new Vector2(-6f, -4f);
+        }
+    }
+
     public void OnDrop(PointerEventData eventData)
     {
         if (eventData.pointerDrag == null) return;
 
         DiceInstance draggedDie = eventData.pointerDrag.GetComponent<DiceInstance>();
-        if (draggedDie == null || draggedDie.IsUsed) return;
+        if (draggedDie == null) return;
 
         TryPlaceSpecificDice(draggedDie);
     }
 
     private void HandleSlotClicked()
     {
-        // 1. Jeśli gracz ma zaznaczoną kość na tacce i pasuje ona do tego slotu -> włóż ją
         if (diceTray != null && diceTray.SelectedDice != null && CanAcceptDice(diceTray.SelectedDice.Value))
         {
             TryPlaceSpecificDice(diceTray.SelectedDice);
             return;
         }
 
-        // 2. W przeciwnym razie, jeśli w slocie są kości -> wyjmij ostatnią z powrotem na tackę
         if (assignedDice.Count > 0)
         {
-            RemoveLastDice();
+            DiceInstance lastDie = assignedDice[assignedDice.Count - 1];
+            lastDie.ReturnToTray();
         }
     }
 
@@ -55,32 +87,28 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler
     {
         if (!CanAcceptDice(die.Value)) return;
 
-        assignedDice.Add(die);
-        OnDiceAccepted(die);
+        if (!assignedDice.Contains(die))
+        {
+            assignedDice.Add(die);
+            OnDiceAccepted(die);
+        }
 
         if (diceTray != null && diceTray.SelectedDice == die)
         {
-            diceTray.ConsumeSelectedDice();
-        }
-        else
-        {
-            die.Consume();
+            diceTray.ClearSelection();
         }
 
+        die.AttachToSlot(this, diceContainer);
         UpdatePreview();
     }
 
-    protected void RemoveLastDice()
+    public void DetachDice(DiceInstance die)
     {
-        if (assignedDice.Count == 0) return;
-
-        int lastIndex = assignedDice.Count - 1;
-        DiceInstance returnedDie = assignedDice[lastIndex];
-        assignedDice.RemoveAt(lastIndex);
-
-        OnDiceRemoved(returnedDie);
-        returnedDie.ReturnToTray();
-        UpdatePreview();
+        if (assignedDice.Remove(die))
+        {
+            OnDiceRemoved(die);
+            UpdatePreview();
+        }
     }
 
     public abstract bool CanAcceptDice(int dieValue);

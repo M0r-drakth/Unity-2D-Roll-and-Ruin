@@ -8,8 +8,9 @@ using UnityEngine.UI;
 public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     public int Value { get; private set; }
-    public bool IsUsed { get; private set; }
     public bool IsSelected { get; private set; }
+    public BaseActionSlot CurrentSlot { get; private set; }
+    public bool IsPlacedInSlot => CurrentSlot != null;
 
     [Header("Visuals")]
     [SerializeField] private Sprite[] diceFaces;
@@ -25,7 +26,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     private Transform trayParent;
     private int traySiblingIndex;
-    private Vector2 originalAnchoredPosition;
+    private Vector2 traySize;
 
     public event Action<DiceInstance> OnDiceClicked;
 
@@ -39,6 +40,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
         trayParent = transform.parent;
         traySiblingIndex = transform.GetSiblingIndex();
+        traySize = rectTransform.sizeDelta;
 
         if (valueText == null)
         {
@@ -51,8 +53,8 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     public void Roll()
     {
         Value = UnityEngine.Random.Range(1, 7);
-        IsUsed = false;
         IsSelected = false;
+        CurrentSlot = null;
 
         bool hasSprites = diceFaces != null && diceFaces.Length >= 6 && diceFaces[Value - 1] != null;
 
@@ -67,7 +69,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
             valueText.text = Value.ToString();
         }
 
-        RestoreToTrayVisuals();
+        ReturnToTray();
     }
 
     public void SetSelected(bool selected)
@@ -76,54 +78,69 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         diceImage.color = IsSelected ? selectedColor : normalColor;
     }
 
-    public void Consume()
+    public void AttachToSlot(BaseActionSlot slot, Transform slotContainer)
     {
-        IsUsed = true;
+        if (CurrentSlot != null && CurrentSlot != slot)
+        {
+            CurrentSlot.DetachDice(this);
+        }
+
+        CurrentSlot = slot;
         IsSelected = false;
+        diceImage.color = normalColor;
         canvasGroup.blocksRaycasts = true;
         canvasGroup.alpha = 1f;
 
-        if (trayParent != null && transform.parent != trayParent)
-        {
-            transform.SetParent(trayParent);
-            transform.SetSiblingIndex(traySiblingIndex);
-        }
-
-        gameObject.SetActive(false);
+        transform.SetParent(slotContainer, false);
+        rectTransform.sizeDelta = new Vector2(44f, 44f);
+        gameObject.SetActive(true);
     }
 
     public void ReturnToTray()
     {
-        IsUsed = false;
-        IsSelected = false;
-        RestoreToTrayVisuals();
-    }
-
-    private void RestoreToTrayVisuals()
-    {
-        if (trayParent != null)
+        if (CurrentSlot != null)
         {
-            transform.SetParent(trayParent);
-            transform.SetSiblingIndex(traySiblingIndex);
+            BaseActionSlot prev = CurrentSlot;
+            CurrentSlot = null;
+            prev.DetachDice(this);
         }
 
+        IsSelected = false;
         diceImage.color = normalColor;
         canvasGroup.blocksRaycasts = true;
         canvasGroup.alpha = 1f;
+
+        if (trayParent != null)
+        {
+            transform.SetParent(trayParent, false);
+            transform.SetSiblingIndex(traySiblingIndex);
+            rectTransform.sizeDelta = traySize;
+        }
+
         gameObject.SetActive(true);
     }
 
     private void HandleClick()
     {
-        if (IsUsed) return;
+        // Kliknięcie kości siedzącej w slocie zwraca ją od razu na tackę
+        if (IsPlacedInSlot)
+        {
+            ReturnToTray();
+            return;
+        }
+
         OnDiceClicked?.Invoke(this);
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (IsUsed) return;
-
-        originalAnchoredPosition = rectTransform.anchoredPosition;
+        // Jeśli kość była w slocie, wypnij ją przy rozpoczęciu przeciągania
+        if (CurrentSlot != null)
+        {
+            BaseActionSlot prev = CurrentSlot;
+            CurrentSlot = null;
+            prev.DetachDice(this);
+        }
 
         if (!IsSelected)
         {
@@ -134,28 +151,23 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         {
             transform.SetParent(rootCanvas.transform, true);
         }
+
+        rectTransform.sizeDelta = traySize;
         canvasGroup.blocksRaycasts = false;
         canvasGroup.alpha = 0.85f;
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (IsUsed) return;
         rectTransform.position = eventData.position;
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        if (IsUsed) return;
-
-        canvasGroup.blocksRaycasts = true;
-        canvasGroup.alpha = 1f;
-
-        if (trayParent != null)
+        // Jeśli OnDrop nowego slotu nie przejął tej kości, wróć na tackę
+        if (CurrentSlot == null)
         {
-            transform.SetParent(trayParent);
-            transform.SetSiblingIndex(traySiblingIndex);
-            rectTransform.anchoredPosition = originalAnchoredPosition;
+            ReturnToTray();
         }
     }
 }
