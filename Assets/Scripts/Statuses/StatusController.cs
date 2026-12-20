@@ -1,77 +1,93 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class StatusController : MonoBehaviour
 {
-    public const int MaxBurnStacks = 5;
-    public const int MaxPoisonStacks = 5;
-    public const int MaxBleedStacks = 4;
+    [Header("Data Source")]
+    [SerializeField] private StatusDatabase database;
 
-    public int BurnStacks { get; private set; }
-    public int PoisonStacks { get; private set; }
-    public int BleedStacks { get; private set; }
+    private readonly Dictionary<StatusDefinition, int> activeStatuses = new Dictionary<StatusDefinition, int>();
+
+    public IReadOnlyDictionary<StatusDefinition, int> ActiveStatuses => activeStatuses;
+
+    public int BurnStacks => GetStacksById("burn");
+    public int PoisonStacks => GetStacksById("poison");
+    public int BleedStacks => GetStacksById("bleed");
 
     public event Action OnStatusesChanged;
 
     private string OwnerName => GetComponent<UnitCombat>() != null ? GetComponent<UnitCombat>().UnitName : gameObject.name;
 
-    public void AddBurn(int stacks)
+    public int GetStacks(StatusDefinition def)
     {
-        if (stacks <= 0) return;
-        int prev = BurnStacks;
-        BurnStacks = Mathf.Min(MaxBurnStacks, BurnStacks + stacks);
-        int applied = BurnStacks - prev;
-        CombatLog.Add($"<color=#FF6B35>{OwnerName} gained +{applied} Burn ({BurnStacks}/{MaxBurnStacks}).</color>");
+        if (def == null) return 0;
+        return activeStatuses.TryGetValue(def, out int count) ? count : 0;
+    }
+
+    public int GetStacksById(string id)
+    {
+        if (database == null) return 0;
+        return GetStacks(database.GetById(id));
+    }
+
+    public void AddStatus(StatusDefinition def, int amount)
+    {
+        if (def == null || amount <= 0) return;
+
+        int prev = GetStacks(def);
+        int next = Mathf.Min(def.maxStacks, prev + amount);
+        activeStatuses[def] = next;
+
+        int applied = next - prev;
+        string colorHex = ColorUtility.ToHtmlStringRGB(def.displayColor);
+        CombatLog.Add($"<color=#{colorHex}>{OwnerName} gained +{applied} {def.displayName} ({next}/{def.maxStacks}).</color>");
         OnStatusesChanged?.Invoke();
     }
 
-    public void AddPoison(int stacks)
+    public void AddStatusById(string id, int amount)
     {
-        if (stacks <= 0) return;
-        int prev = PoisonStacks;
-        PoisonStacks = Mathf.Min(MaxPoisonStacks, PoisonStacks + stacks);
-        int applied = PoisonStacks - prev;
-        CombatLog.Add($"<color=#6BCB77>{OwnerName} gained +{applied} Poison ({PoisonStacks}/{MaxPoisonStacks}).</color>");
-        OnStatusesChanged?.Invoke();
+        if (database == null) return;
+        AddStatus(database.GetById(id), amount);
     }
 
-    public void AddBleed(int stacks)
-    {
-        if (stacks <= 0) return;
-        int prev = BleedStacks;
-        BleedStacks = Mathf.Min(MaxBleedStacks, BleedStacks + stacks);
-        int applied = BleedStacks - prev;
-        CombatLog.Add($"<color=#FF4D6D>{OwnerName} gained +{applied} Bleed ({BleedStacks}/{MaxBleedStacks}).</color>");
-        OnStatusesChanged?.Invoke();
-    }
+    // Aliasy kompatybilności ze starymi slotami / AI
+    public void AddBurn(int amount) => AddStatusById("burn", amount);
+    public void AddPoison(int amount) => AddStatusById("poison", amount);
+    public void AddBleed(int amount) => AddStatusById("bleed", amount);
 
     public void ClearAll()
     {
-        BurnStacks = 0;
-        PoisonStacks = 0;
-        BleedStacks = 0;
+        activeStatuses.Clear();
         OnStatusesChanged?.Invoke();
     }
 
-    // Removes up to 'amount' total debuff stacks (Bleed -> Poison -> Burn)
+    // Usuwa do 'amount' stacków debuffów według cleansePriority z bazy danych
     public void ReduceAllStatuses(int amount)
     {
         if (amount <= 0) return;
 
         int remaining = amount;
+        int totalRemoved = 0;
 
-        int removedBleed = Mathf.Min(BleedStacks, remaining);
-        BleedStacks -= removedBleed;
-        remaining -= removedBleed;
+        var debuffsByPriority = activeStatuses
+            .Where(kvp => kvp.Key != null && kvp.Key.isDebuff && kvp.Value > 0)
+            .OrderByDescending(kvp => kvp.Key.cleansePriority)
+            .Select(kvp => kvp.Key)
+            .ToList();
 
-        int removedPoison = Mathf.Min(PoisonStacks, remaining);
-        PoisonStacks -= removedPoison;
-        remaining -= removedPoison;
+        foreach (var def in debuffsByPriority)
+        {
+            if (remaining <= 0) break;
+            int current = activeStatuses[def];
+            int removed = Mathf.Min(current, remaining);
+            activeStatuses[def] = current - removed;
+            if (activeStatuses[def] <= 0) activeStatuses.Remove(def);
+            remaining -= removed;
+            totalRemoved += removed;
+        }
 
-        int removedBurn = Mathf.Min(BurnStacks, remaining);
-        BurnStacks -= removedBurn;
-
-        int totalRemoved = removedBleed + removedPoison + removedBurn;
         if (totalRemoved > 0)
         {
             CombatLog.Add($"<color=#90E0EF>{OwnerName} cleansed {totalRemoved} debuff stack(s).</color>");
@@ -84,56 +100,89 @@ public class StatusController : MonoBehaviour
         OnStatusesChanged?.Invoke();
     }
 
-    // Burn reduces healing received by 25%
     public int ModifyIncomingHeal(int rawHeal)
     {
-        if (BurnStacks <= 0 || rawHeal <= 0) return rawHeal;
-        return Mathf.FloorToInt(rawHeal * 0.75f);
+        if (rawHeal <= 0) return rawHeal;
+
+        float multiplier = 1f;
+        foreach (var kvp in activeStatuses)
+        {
+            if (kvp.Key != null && kvp.Value > 0)
+            {
+                multiplier *= kvp.Key.incomingHealMultiplier;
+            }
+        }
+
+        return Mathf.FloorToInt(rawHeal * multiplier);
     }
 
-    // Poison reduces outgoing attack damage by 25%
     public int ModifyOutgoingDamage(int rawDamage)
     {
-        if (PoisonStacks <= 0 || rawDamage <= 0) return rawDamage;
-        return Mathf.FloorToInt(rawDamage * 0.75f);
+        if (rawDamage <= 0) return rawDamage;
+
+        float multiplier = 1f;
+        foreach (var kvp in activeStatuses)
+        {
+            if (kvp.Key != null && kvp.Value > 0)
+            {
+                multiplier *= kvp.Key.outgoingDamageMultiplier;
+            }
+        }
+
+        return Mathf.FloorToInt(rawDamage * multiplier);
     }
 
-    // Triggers at the start of the unit's turn
     public void ProcessTurnStartEffects(UnitCombat owner)
     {
-        bool changed = false;
-
-        if (BurnStacks > 0)
-        {
-            int burnDamage = BurnStacks * 2;
-            BurnStacks--;
-            changed = true;
-            owner.TakePhysicalDamage(burnDamage, "Burn");
-        }
-
-        if (!owner.IsDead && PoisonStacks > 0)
-        {
-            int poisonDamage = PoisonStacks * 1;
-            PoisonStacks--;
-            changed = true;
-            owner.TakeTrueDamage(poisonDamage, "Poison");
-        }
-
-        if (changed)
-        {
-            OnStatusesChanged?.Invoke();
-        }
+        ExecuteByTiming(owner, StatusTriggerTiming.TurnStart);
     }
 
-    // Triggers when the unit performs an active attack
     public void TriggerBleedOnAttack(UnitCombat owner)
     {
-        if (BleedStacks <= 0) return;
+        ExecuteByTiming(owner, StatusTriggerTiming.OnActiveAttack);
+    }
 
-        int bleedDamage = BleedStacks * 5;
-        BleedStacks = 0;
-        OnStatusesChanged?.Invoke();
+    private void ExecuteByTiming(UnitCombat owner, StatusTriggerTiming timing)
+    {
+        bool changed = false;
+        var snapshot = activeStatuses
+            .Where(kvp => kvp.Key != null && kvp.Value > 0 && kvp.Key.triggerTiming == timing)
+            .ToList();
 
-        owner.TakeTrueDamage(bleedDamage, "Bleed Detonation");
+        foreach (var kvp in snapshot)
+        {
+            if (owner.IsDead) break;
+
+            StatusDefinition def = kvp.Key;
+            int current = kvp.Value;
+
+            if (def.clearAllOnTrigger)
+            {
+                activeStatuses.Remove(def);
+            }
+            else
+            {
+                int next = Mathf.Max(0, current - def.decayPerTrigger);
+                if (next == 0) activeStatuses.Remove(def);
+                else activeStatuses[def] = next;
+            }
+            changed = true;
+
+            if (def.damagePerStack > 0)
+            {
+                int dmg = current * def.damagePerStack;
+                if (def.isTrueDamage)
+                    owner.TakeTrueDamage(dmg, def.displayName);
+                else
+                    owner.TakePhysicalDamage(dmg, def.displayName);
+            }
+
+            if (!owner.IsDead && def.healPerStack > 0)
+            {
+                owner.Heal(current * def.healPerStack);
+            }
+        }
+
+        if (changed) OnStatusesChanged?.Invoke();
     }
 }

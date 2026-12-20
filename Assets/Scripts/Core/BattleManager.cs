@@ -34,6 +34,13 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private SingleActionSlot bleedSlot;
     [SerializeField] private SingleActionSlot cleanseSlot;
 
+    [Header("Turn Pacing")]
+    [SerializeField] private float actionDelay = 0.55f;
+    [SerializeField] private float betweenTurnsDelay = 0.8f;
+    [SerializeField] private float turnStartDelay = 0.5f;
+
+    private bool isResolvingTurn = false;
+
     public BattleState CurrentState { get; private set; }
     public event Action<BattleState> OnBattleStateChanged;
 
@@ -55,6 +62,9 @@ public class BattleManager : MonoBehaviour
 
     public void StartBattle()
     {
+        StopAllCoroutines();
+        isResolvingTurn = false;
+
         CombatLog.Clear();
         CombatLog.Add("<b>--- DUEL STARTED ---</b>");
 
@@ -79,54 +89,73 @@ public class BattleManager : MonoBehaviour
         ResetAllActionSlots();
         diceTray.RollNewTurn();
 
+        isResolvingTurn = false;
         if (endTurnButton != null) endTurnButton.interactable = true;
     }
 
     private void OnEndTurnClicked()
     {
-        if (CurrentState != BattleState.PlayerTurn) return;
+        if (CurrentState != BattleState.PlayerTurn || isResolvingTurn) return;
 
+        isResolvingTurn = true;
         if (endTurnButton != null) endTurnButton.interactable = false;
-        ResolvePlayerActions();
+
+        StartCoroutine(ResolveTurnSequence());
+    }
+
+    private IEnumerator ResolveTurnSequence()
+    {
+        yield return StartCoroutine(ResolvePlayerActionsRoutine());
 
         if (!enemyUnit.IsDead && !playerUnit.IsDead)
         {
-            StartCoroutine(EnemyTurnRoutine());
+            yield return new WaitForSeconds(betweenTurnsDelay);
+            yield return StartCoroutine(EnemyTurnRoutine());
+        }
+        else
+        {
+            isResolvingTurn = false;
         }
     }
 
-    private void ResolvePlayerActions()
+    private IEnumerator ResolvePlayerActionsRoutine()
     {
         // 1. Defense (Armor)
         if (defenseSlot != null && defenseSlot.CurrentTotalValue > 0)
         {
             playerUnit.AddArmor(defenseSlot.CurrentTotalValue);
+            yield return new WaitForSeconds(actionDelay);
         }
 
         // 2. Heal
         if (healSlot != null && healSlot.IsOccupied)
         {
             playerUnit.Heal(healSlot.GetCalculatedEffectAmount());
+            yield return new WaitForSeconds(actionDelay);
         }
 
         // 3. Apply Statuses to Enemy (Burn, Poison, Bleed)
         if (burnSlot != null && burnSlot.IsOccupied)
         {
             enemyUnit.Statuses.AddBurn(burnSlot.GetCalculatedEffectAmount());
+            yield return new WaitForSeconds(actionDelay);
         }
         if (poisonSlot != null && poisonSlot.IsOccupied)
         {
             enemyUnit.Statuses.AddPoison(poisonSlot.GetCalculatedEffectAmount());
+            yield return new WaitForSeconds(actionDelay);
         }
         if (bleedSlot != null && bleedSlot.IsOccupied)
         {
             enemyUnit.Statuses.AddBleed(bleedSlot.GetCalculatedEffectAmount());
+            yield return new WaitForSeconds(actionDelay);
         }
 
         // 4. Cleanse (purges debuffs before active attacks trigger Bleed/Poison penalties)
         if (cleanseSlot != null && cleanseSlot.IsOccupied)
         {
             playerUnit.Statuses.ReduceAllStatuses(cleanseSlot.GetCalculatedEffectAmount());
+            yield return new WaitForSeconds(actionDelay);
         }
 
         // 5. Physical & Magical Attacks
@@ -136,19 +165,26 @@ public class BattleManager : MonoBehaviour
 
         if (performedActiveAttack)
         {
+            int bleedBefore = playerUnit.Statuses.BleedStacks;
             playerUnit.Statuses.TriggerBleedOnAttack(playerUnit);
-            if (playerUnit.IsDead) return;
+            if (bleedBefore > 0)
+            {
+                yield return new WaitForSeconds(actionDelay);
+            }
+            if (playerUnit.IsDead) yield break;
 
             if (rawPhys > 0)
             {
                 int finalPhys = playerUnit.Statuses.ModifyOutgoingDamage(rawPhys);
                 enemyUnit.TakePhysicalDamage(finalPhys, "Physical Attack");
+                yield return new WaitForSeconds(actionDelay);
             }
 
             if (rawMagic > 0 && !enemyUnit.IsDead)
             {
                 int finalMagic = playerUnit.Statuses.ModifyOutgoingDamage(rawMagic);
                 enemyUnit.TakeTrueDamage(finalMagic, "Magic Attack");
+                yield return new WaitForSeconds(actionDelay);
             }
         }
     }
@@ -160,14 +196,22 @@ public class BattleManager : MonoBehaviour
 
         CombatLog.Add("<b><color=#FF8FA3>--- ENEMY TURN ---</color></b>");
         enemyUnit.OnTurnStart();
-        if (enemyUnit.IsDead) yield break;
+        if (enemyUnit.IsDead)
+        {
+            isResolvingTurn = false;
+            yield break;
+        }
 
-        yield return new WaitForSeconds(0.8f);
+        yield return new WaitForSeconds(betweenTurnsDelay);
 
         enemyAI.ExecuteCurrentIntent(playerUnit);
-        if (playerUnit.IsDead || enemyUnit.IsDead) yield break;
+        if (playerUnit.IsDead || enemyUnit.IsDead)
+        {
+            isResolvingTurn = false;
+            yield break;
+        }
 
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(turnStartDelay);
 
         enemyAI.PrepareNextIntent();
         StartPlayerTurn();
@@ -189,6 +233,7 @@ public class BattleManager : MonoBehaviour
     {
         if (CurrentState == BattleState.Victory || CurrentState == BattleState.Defeat) return;
 
+        isResolvingTurn = false;
         if (endTurnButton != null) endTurnButton.interactable = false;
         CurrentState = (deadUnit == enemyUnit) ? BattleState.Victory : BattleState.Defeat;
         OnBattleStateChanged?.Invoke(CurrentState);
