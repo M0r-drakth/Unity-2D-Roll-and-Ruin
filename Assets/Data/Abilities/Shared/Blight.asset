@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Blight
   isCoreAction: 0
   isSingleUse: 1
-  displayColor: {r: 0.48310012, g: 1, b: 0, a: 1}
+  displayColor: {r: 0.6392157, g: 0.9019608, b: 0.20784314, a: 1}
   icon: {fileID: 0}
   diceRequirement: 2
   minDieValue: 1
@@ -33,6 +33,9 @@ MonoBehaviour:
     resultValue: 4
   - dieValue: 6
     resultValue: 6
+  maxDiceCount: 0
+  multiDiceCalculation: 0
+  comboBonuses: []
   statusApplications:
   - status: {fileID: 11400000, guid: 8288c7ff61755394bb77cd3c3d704976, type: 2}
     stacks: 0
@@ -43,8 +46,4 @@ MonoBehaviour:
       resultValue: 2
     - dieValue: 6
       resultValue: 5
-  tooltipDescription: '{useType}. Accepts {dice}.
-
-    Deals {power} {damageType}.
-
-    {statuses}'
+  tooltipDescription: "Single-use (1, 2, 6).\nDeal <color=#FF4D6D><b>True DMG</b></color> (ignores Armor) based on die:\n1 \u2192 <b>2</b>  |  2 \u2192 <b>4</b>  |  6 \u2192 <b>6</b>\n{statuses}"

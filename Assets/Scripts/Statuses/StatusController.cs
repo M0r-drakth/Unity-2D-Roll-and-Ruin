@@ -66,7 +66,6 @@ public class StatusController : MonoBehaviour
         AddStatus(database.GetById(id), amount);
     }
 
-    // Aliasy kompatybilności ze starymi slotami / AI
     public void AddBurn(int amount) => AddStatusById("burn", amount);
     public void AddPoison(int amount) => AddStatusById("poison", amount);
     public void AddBleed(int amount) => AddStatusById("bleed", amount);
@@ -77,7 +76,6 @@ public class StatusController : MonoBehaviour
         OnStatusesChanged?.Invoke();
     }
 
-    // Usuwa do 'amount' stacków debuffów według cleansePriority z bazy danych
     public void ReduceAllStatuses(int amount)
     {
         if (amount <= 0) return;
@@ -180,14 +178,15 @@ public class StatusController : MonoBehaviour
                 else activeStatuses[def] = next;
             }
 
-            // Odśwież HUD natychmiast razem z tickiem statusu
             OnStatusesChanged?.Invoke();
 
             if (def.damagePerStack > 0)
             {
                 int dmg = current * def.damagePerStack;
-                if (def.isTrueDamage)
+                if (def.damageType == DamageType.True)
                     owner.TakeTrueDamage(dmg, def.displayName);
+                else if (def.damageType == DamageType.Magical)
+                    owner.TakeMagicalDamage(dmg, def.displayName);
                 else
                     owner.TakePhysicalDamage(dmg, def.displayName);
             }

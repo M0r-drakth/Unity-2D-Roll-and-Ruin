@@ -15,7 +15,7 @@ MonoBehaviour:
   id: bleed
   displayName: Bleed
   tooltipDescription: '{name} detonates when performing an active attack, dealing {dmg} {dmgType} per stack and clearing all stacks.'
-  displayColor: {r: 0.7207546, g: 0, b: 0.12957384, a: 1}
+  displayColor: {r: 0.65882355, g: 0.1254902, b: 0.17254902, a: 1}
   icon: {fileID: 0}
   maxStacks: 0
   isDebuff: 1

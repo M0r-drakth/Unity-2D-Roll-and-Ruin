@@ -58,9 +58,21 @@ public class BattleManager : MonoBehaviour
         CombatLog.Clear();
         CombatLog.Add("<b>--- DUEL STARTED ---</b>");
 
+        string enemyName = (enemyAI != null && enemyAI.Definition != null)
+            ? enemyAI.Definition.enemyName
+            : "Arena Champion";
+        int enemyHP = (enemyAI != null && enemyAI.Definition != null)
+            ? enemyAI.Definition.maxHP
+            : 100;
+
         playerUnit.Initialize("Player Gladiator", 100);
-        enemyUnit.Initialize("Arena Champion", 100);
-        enemyAI.ResetRotation();
+        enemyUnit.Initialize(enemyName, enemyHP);
+
+        if (enemyAI != null)
+        {
+            enemyAI.SetTarget(playerUnit);
+            enemyAI.ResetRotation();
+        }
 
         StartPlayerTurn();
     }
@@ -178,9 +190,13 @@ public class BattleManager : MonoBehaviour
 
                 int finalDamage = playerUnit.Statuses.ModifyOutgoingDamage(rawPower);
 
-                if (ability.damageType == DamageType.True || ability.damageType == DamageType.Magical)
+                if (ability.damageType == DamageType.True)
                 {
                     enemyUnit.TakeTrueDamage(finalDamage, ability.displayName);
+                }
+                else if (ability.damageType == DamageType.Magical)
+                {
+                    enemyUnit.TakeMagicalDamage(finalDamage, ability.displayName);
                 }
                 else
                 {

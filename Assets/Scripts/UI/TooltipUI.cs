@@ -38,7 +38,6 @@ public class TooltipUI : MonoBehaviour
         if (Mouse.current == null) return;
         Vector2 pos = Mouse.current.position.ReadValue() + cursorOffset;
 
-        // Pilnujemy, żeby tooltip nie uciekł poza ekran
         float width = panelRect.rect.width * (parentCanvas != null ? parentCanvas.scaleFactor : 1f);
         float height = panelRect.rect.height * (parentCanvas != null ? parentCanvas.scaleFactor : 1f);
 
@@ -60,7 +59,7 @@ public class TooltipUI : MonoBehaviour
 
         if (bodyText != null)
         {
-            bodyText.text = body;
+            bodyText.text = TooltipFormatter.HighlightKeywords(body);
         }
 
         panel.SetActive(true);

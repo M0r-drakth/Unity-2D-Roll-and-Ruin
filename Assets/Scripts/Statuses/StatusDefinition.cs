@@ -31,7 +31,7 @@ public class StatusDefinition : ScriptableObject
     [Header("Trigger Behavior")]
     public StatusTriggerTiming triggerTiming = StatusTriggerTiming.TurnStart;
     public int damagePerStack = 0;
-    public bool isTrueDamage = false;
+    public DamageType damageType = DamageType.Physical;
     public int healPerStack = 0;
     public int decayPerTrigger = 1;
     public bool clearAllOnTrigger = false;
@@ -52,7 +52,13 @@ public class StatusDefinition : ScriptableObject
         string colorHex = ColorUtility.ToHtmlStringRGB(displayColor);
         string coloredName = $"<color=#{colorHex}>{displayName}</color>";
 
-        string dmgType = isTrueDamage ? "True DMG" : "physical DMG";
+        string dmgType = damageType switch
+        {
+            DamageType.True => "True DMG",
+            DamageType.Magical => "Magical DMG",
+            _ => "Physical DMG"
+        };
+
         int totalDmg = currentStacks * damagePerStack;
         int totalHeal = currentStacks * healPerStack;
         int dmgModPct = Mathf.RoundToInt(Mathf.Abs(outgoingDamageMultiplier - 1f) * 100f);

@@ -70,18 +70,27 @@ public class StatusApplication
         return stacks;
     }
 
-    public string GetStacksSummary()
+    public string GetStacksSummary(string resultColorHex = null)
     {
+        bool useColor = !string.IsNullOrEmpty(resultColorHex);
+
         if (stackByDie != null && stackByDie.Count > 0)
         {
             List<string> parts = new List<string>();
             for (int i = 0; i < stackByDie.Count; i++)
             {
-                parts.Add($"{stackByDie[i].dieValue}→{stackByDie[i].resultValue}");
+                string resultText = useColor
+                    ? $"<color=#{resultColorHex}><b>{stackByDie[i].resultValue}</b></color>"
+                    : stackByDie[i].resultValue.ToString();
+
+                parts.Add($"{stackByDie[i].dieValue}→{resultText}");
             }
             return string.Join(", ", parts);
         }
-        return stacks.ToString();
+
+        return useColor
+            ? $"<color=#{resultColorHex}><b>{stacks}</b></color>"
+            : stacks.ToString();
     }
 }
 
@@ -279,8 +288,9 @@ public class AbilityDefinition : ScriptableObject
                 statusesBuilder.AppendLine();
 
             string sHex = ColorUtility.ToHtmlStringRGB(app.status.displayColor);
+            string coloredStacks = app.GetStacksSummary(sHex);
             string coloredStatusName = $"<color=#{sHex}>{app.status.displayName}</color>";
-            statusesBuilder.Append($"• Applies {app.GetStacksSummary()} {coloredStatusName}: {app.status.GetFormattedTooltip()}");
+            statusesBuilder.Append($"• Applies {coloredStacks} {coloredStatusName}: {app.status.GetFormattedTooltip()}");
         }
 
         string statusesBlock = statusesBuilder.ToString();

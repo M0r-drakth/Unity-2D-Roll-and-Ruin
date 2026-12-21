@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Purify
   isCoreAction: 0
   isSingleUse: 1
-  displayColor: {r: 0.5647059, g: 0.8784314, b: 0.9372549, a: 1}
+  displayColor: {r: 0.7294118, g: 0.9019608, b: 0.99215686, a: 1}
   icon: {fileID: 0}
   diceRequirement: 1
   minDieValue: 3
@@ -50,6 +50,4 @@ MonoBehaviour:
       resultValue: 2
     - dieValue: 6
       resultValue: 2
-  tooltipDescription: '{useType}. Accepts {dice}.
-
-    Removes {power} debuff stack(s) by highest priority.'
+  tooltipDescription: "Single-use (3\u20136).\nRemove <color=#90E0EF><b>debuff stacks</b></color> equal to the die value (<b>3\u20136</b>), starting from highest priority.\n{statuses}"

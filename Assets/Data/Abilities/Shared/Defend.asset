@@ -10,32 +10,25 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 000adabfb6b0d6c49ba4ae58587a5e58, type: 3}
-  m_Name: Attack
+  m_Name: Defend
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  id: attack
-  displayName: Attack
+  id: defend
+  displayName: Defend
   isCoreAction: 1
   isSingleUse: 0
-  displayColor: {r: 0.6754716, g: 0.6754716, b: 0.6754716, a: 1}
+  displayColor: {r: 0.5803922, g: 0.6392157, b: 0.72156864, a: 1}
   icon: {fileID: 0}
-  diceRequirement: 0
+  diceRequirement: 1
   minDieValue: 1
-  maxDieValue: 6
+  maxDieValue: 3
   allowedValues: 
-  effectType: 0
+  effectType: 1
   damageType: 1
   scalesWithDie: 1
   flatPower: 0
   powerByDie: []
-  multiDiceCalculation: 0
-  comboBonuses:
-  - minDiceCount: 2
-    bonusValue: 3
-  - minDiceCount: 3
-    bonusValue: 8
+  maxDiceCount: 0
+  multiDiceCalculation: 1
+  comboBonuses: []
   statusApplications: []
-  tooltipDescription: '{useType}. Accepts {dice}.
-
-    Deals {power} as {damageType}.
-
-    {combo}'
+  tooltipDescription: "Multi-use (1\u20133).\nGain <color=#4CC9F0><b>Armor</b></color> equal to your dice <b>multiplied together</b> (e.g. 2 & 3 = 6 Armor).\nLasts until your next turn."

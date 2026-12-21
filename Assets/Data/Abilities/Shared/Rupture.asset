@@ -10,44 +10,44 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 000adabfb6b0d6c49ba4ae58587a5e58, type: 3}
-  m_Name: Fireball
+  m_Name: Rupture
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  id: Fireball
-  displayName: Fireball
+  id: rupture
+  displayName: Rupture
   isCoreAction: 0
   isSingleUse: 1
-  displayColor: {r: 1, g: 0.54083675, b: 0, a: 1}
+  displayColor: {r: 0.65882355, g: 0.1254902, b: 0.17254902, a: 1}
   icon: {fileID: 0}
   diceRequirement: 2
   minDieValue: 1
   maxDieValue: 6
-  allowedValues: 010000000300000005000000i
+  allowedValues: 020000000400000006000000i
   effectType: 0
-  damageType: 2
+  damageType: 1
   scalesWithDie: 1
   flatPower: 0
   powerByDie:
-  - dieValue: 1
+  - dieValue: 2
     resultValue: 2
-  - dieValue: 3
+  - dieValue: 4
     resultValue: 4
-  - dieValue: 5
-    resultValue: 7
+  - dieValue: 6
+    resultValue: 6
   maxDiceCount: 0
   multiDiceCalculation: 0
   comboBonuses: []
   statusApplications:
-  - status: {fileID: 11400000, guid: f3cdc6197e73a0f4ab38cc25a8febe53, type: 2}
+  - status: {fileID: 11400000, guid: ebaa7ed32cd86404ea039d2c1a5b1dfe, type: 2}
     stacks: 2
     stackByDie:
-    - dieValue: 1
+    - dieValue: 2
       resultValue: 1
-    - dieValue: 3
+    - dieValue: 4
+      resultValue: 2
+    - dieValue: 6
       resultValue: 3
-    - dieValue: 5
-      resultValue: 5
-  tooltipDescription: '{useType}. Accepts {dice}.
+  tooltipDescription: 'Single-use (2, 4, 6).
 
-    Deals {power} {damageType}.
+    Deal <color=#F4A261><b>Physical DMG</b></color> equal to the die value (<b>2 / 4 / 6</b>).
 
     {statuses}'

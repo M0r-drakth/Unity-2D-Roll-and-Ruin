@@ -10,26 +10,35 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 000adabfb6b0d6c49ba4ae58587a5e58, type: 3}
-  m_Name: Defend
+  m_Name: Attack
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  id: defend
-  displayName: Defend
+  id: attack
+  displayName: Attack
   isCoreAction: 1
   isSingleUse: 0
-  displayColor: {r: 0, g: 1, b: 0.93780994, a: 1}
+  displayColor: {r: 0.8509804, g: 0.41960785, b: 0.2627451, a: 1}
   icon: {fileID: 0}
-  diceRequirement: 1
+  diceRequirement: 0
   minDieValue: 1
-  maxDieValue: 3
+  maxDieValue: 6
   allowedValues: 
-  effectType: 1
+  effectType: 0
   damageType: 1
   scalesWithDie: 1
   flatPower: 0
   powerByDie: []
-  multiDiceCalculation: 1
-  comboBonuses: []
+  maxDiceCount: 0
+  multiDiceCalculation: 0
+  comboBonuses:
+  - minDiceCount: 2
+    bonusValue: 3
+    multiplier: 1
+  - minDiceCount: 3
+    bonusValue: 8
+    multiplier: 1
   statusApplications: []
-  tooltipDescription: '{useType}. Accepts {dice}.
+  tooltipDescription: 'Multi-use (ANY).
 
-    Grants {power} as Armor until next turn.'
+    Deal <color=#F4A261><b>Physical DMG</b></color> equal to the <b>sum of dice</b>.
+
+    <b>Combo:</b> 2 dice = <b>+3 DMG</b> | 3 dice = <b>+8 DMG</b>.'

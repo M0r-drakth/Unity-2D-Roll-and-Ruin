@@ -15,7 +15,7 @@ MonoBehaviour:
   id: poison
   displayName: Poison
   tooltipDescription: '{name} deals {dmg} {dmgType} per stack at turn start, then decays by {decay}. Reduces outgoing damage by {dmgMod}%.'
-  displayColor: {r: 0.41960785, g: 0.79607844, b: 0.46666667, a: 1}
+  displayColor: {r: 0.6392157, g: 0.9019608, b: 0.20784314, a: 1}
   icon: {fileID: 0}
   maxStacks: 0
   isDebuff: 1

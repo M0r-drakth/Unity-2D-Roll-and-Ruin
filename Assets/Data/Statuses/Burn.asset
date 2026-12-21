@@ -15,7 +15,7 @@ MonoBehaviour:
   id: burn
   displayName: Burn
   tooltipDescription: '{name} deals {dmg} {dmgType} per stack at turn start, then decays by {decay}. Reduces incoming healing by {healMod}%.'
-  displayColor: {r: 1, g: 0.41960785, b: 0.20784314, a: 1}
+  displayColor: {r: 0.9764706, g: 0.4509804, b: 0.08627451, a: 1}
   icon: {fileID: 0}
   maxStacks: 0
   isDebuff: 1

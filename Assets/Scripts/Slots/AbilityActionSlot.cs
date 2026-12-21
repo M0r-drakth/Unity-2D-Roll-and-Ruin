@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class AbilityActionSlot : BaseActionSlot
@@ -96,34 +97,60 @@ public class AbilityActionSlot : BaseActionSlot
         int power = CalculatePower();
         float mult = GetComboMultiplier();
         string multLabel = mult != 1f ? $" (x{mult})" : "";
+        string statusPreview = GetStatusPreviewText();
 
         if (ability.effectType == AbilityEffectType.Armor)
         {
-            previewText.text = $"<b>{title}</b>\n{power} ARMOR{multLabel}";
+            previewText.text = $"<b>{title}</b>\n{power} ARMOR{multLabel}{statusPreview}";
         }
         else if (ability.effectType == AbilityEffectType.Heal)
         {
-            previewText.text = $"<b>{title}</b>\n+{power} HP{multLabel}";
+            previewText.text = $"<b>{title}</b>\n+{power} HP{multLabel}{statusPreview}";
         }
         else if (ability.effectType == AbilityEffectType.Cleanse)
         {
-            previewText.text = $"<b>{title}</b>\n-{power} DEBUFFS{multLabel}";
+            previewText.text = $"<b>{title}</b>\n-{power} DEBUFFS{multLabel}{statusPreview}";
         }
         else if (ability.effectType == AbilityEffectType.Damage)
         {
             int combo = GetComboBonus();
-            string dmgLabel = (ability.damageType == DamageType.True || ability.damageType == DamageType.Magical)
-                ? "TRUE DMG"
-                : "DMG";
+            string dmgLabel = ability.damageType switch
+            {
+                DamageType.True => "TRUE DMG",
+                DamageType.Magical => "MAGIC DMG",
+                _ => "DMG"
+            };
 
             if (combo > 0)
-                previewText.text = $"<b>{title}</b>\n{power} {dmgLabel} (+{combo}){multLabel}";
+                previewText.text = $"<b>{title}</b>\n{power} {dmgLabel} (+{combo}){multLabel}{statusPreview}";
             else
-                previewText.text = $"<b>{title}</b>\n{power} {dmgLabel}{multLabel}";
+                previewText.text = $"<b>{title}</b>\n{power} {dmgLabel}{multLabel}{statusPreview}";
         }
         else
         {
-            previewText.text = $"<b>{title}</b>\nREADY";
+            previewText.text = $"<b>{title}</b>\n{(string.IsNullOrEmpty(statusPreview) ? "READY" : statusPreview.TrimStart())}";
         }
+    }
+
+    private string GetStatusPreviewText()
+    {
+        if (ability == null || ability.statusApplications == null || ability.statusApplications.Count == 0)
+            return string.Empty;
+
+        int dieVal = PlacedDieValue;
+        List<string> parts = new List<string>();
+
+        foreach (var app in ability.statusApplications)
+        {
+            if (app == null || app.status == null) continue;
+            int stacks = app.GetStacksForDie(dieVal);
+            if (stacks > 0)
+            {
+                string colorHex = ColorUtility.ToHtmlStringRGB(app.status.displayColor);
+                parts.Add($"<color=#{colorHex}>+{stacks} {app.status.displayName.ToUpper()}</color>");
+            }
+        }
+
+        return parts.Count > 0 ? $"\n{string.Join(", ", parts)}" : string.Empty;
     }
 }

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Mend
   isCoreAction: 0
   isSingleUse: 0
-  displayColor: {r: 0.41960785, g: 0.79607844, b: 0.46666667, a: 1}
+  displayColor: {r: 0.5254902, g: 0.654902, b: 0.5372549, a: 1}
   icon: {fileID: 0}
   diceRequirement: 0
   minDieValue: 1
@@ -49,8 +49,10 @@ MonoBehaviour:
       resultValue: 3
     - dieValue: 6
       resultValue: 3
-  tooltipDescription: '{useType}. Accepts {dice}.
+  tooltipDescription: 'Multi-use (max 2, ANY).
 
-    Restores {power} HP.
+    Heal <color=#6BCB77><b>HP</b></color> equal to the <b>sum of dice</b>.
 
-    {combo}'
+    <b>Combo (2 dice):</b> total heal is <b>doubled</b> (e.g. 2 + 4 = 12 HP).
+
+    {statuses}'
