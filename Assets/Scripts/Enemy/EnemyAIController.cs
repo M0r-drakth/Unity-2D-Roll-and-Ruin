@@ -174,7 +174,7 @@ public class EnemyAIController : MonoBehaviour
                     break;
 
                 case AbilityEffectType.Heal:
-                    selfCombat.Heal(power);
+                    selfCombat.Heal(power, $"{selfCombat.UnitName}'s {displayName}");
                     ApplyActionStatuses(action, selfCombat);
                     break;
 

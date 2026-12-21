@@ -22,7 +22,7 @@ MonoBehaviour:
   cleansePriority: 1
   triggerTiming: 0
   damagePerStack: 0
-  isTrueDamage: 0
+  damageType: 0
   healPerStack: 0
   decayPerTrigger: 1
   clearAllOnTrigger: 0

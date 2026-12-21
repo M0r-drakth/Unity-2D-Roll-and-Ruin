@@ -38,7 +38,6 @@ public class StatusController : MonoBehaviour
     {
         if (def == null || amount <= 0) return;
 
-        // Clarity: zmniejsza każdy nakładany debuff o 1 stack
         if (def.isDebuff && GetStacksById("clarity") > 0)
         {
             amount = Mathf.Max(0, amount - 1);
@@ -193,7 +192,7 @@ public class StatusController : MonoBehaviour
 
             if (!owner.IsDead && def.healPerStack > 0)
             {
-                owner.Heal(current * def.healPerStack);
+                owner.Heal(current * def.healPerStack, def.displayName);
             }
         }
     }

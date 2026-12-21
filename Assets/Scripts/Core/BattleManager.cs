@@ -19,6 +19,10 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private UnitCombat enemyUnit;
     [SerializeField] private EnemyAIController enemyAI;
 
+    [Header("Player Setup")]
+    [SerializeField] private string playerName = "Hero";
+    [SerializeField] private int playerMaxHP = 100;
+
     [Header("Player Controls")]
     [SerializeField] private DiceTray diceTray;
     [SerializeField] private ActionSlotSpawner actionSlotSpawner;
@@ -56,16 +60,16 @@ public class BattleManager : MonoBehaviour
         isResolvingTurn = false;
 
         CombatLog.Clear();
-        CombatLog.Add("<b>--- DUEL STARTED ---</b>");
+        CombatLog.Add("<b>--- BATTLE STARTED ---</b>");
 
         string enemyName = (enemyAI != null && enemyAI.Definition != null)
             ? enemyAI.Definition.enemyName
-            : "Arena Champion";
+            : "Enemy";
         int enemyHP = (enemyAI != null && enemyAI.Definition != null)
             ? enemyAI.Definition.maxHP
             : 100;
 
-        playerUnit.Initialize("Player Gladiator", 100);
+        playerUnit.Initialize(playerName, playerMaxHP);
         enemyUnit.Initialize(enemyName, enemyHP);
 
         if (enemyAI != null)
@@ -134,7 +138,6 @@ public class BattleManager : MonoBehaviour
 
         List<AbilityActionSlot> slots = actionSlotSpawner.GetActiveSlots();
 
-        // Kolejność wykonywania: 1. Armor/Heal/Cleanse -> 2. Statusy -> 3. Ataki (Damage)
         foreach (var slot in slots)
         {
             if (slot == null || !slot.IsOccupied || slot.Ability == null) continue;
@@ -150,7 +153,7 @@ public class BattleManager : MonoBehaviour
             }
             else if (ability.effectType == AbilityEffectType.Heal)
             {
-                playerUnit.Heal(power);
+                playerUnit.Heal(power, ability.displayName);
                 ApplySlotStatusesToTarget(slot, playerUnit);
                 Canvas.ForceUpdateCanvases();
                 yield return new WaitForSeconds(actionDelay);
@@ -164,7 +167,6 @@ public class BattleManager : MonoBehaviour
             }
         }
 
-        // Wykonywanie ataków i nakładania statusów
         foreach (var slot in slots)
         {
             if (slot == null || !slot.IsOccupied || slot.Ability == null) continue;
@@ -178,7 +180,6 @@ public class BattleManager : MonoBehaviour
 
             if (ability.effectType == AbilityEffectType.Damage && rawPower > 0)
             {
-                // Jeśli gracz ma Bleed, wyzwala się przy aktywnym ataku
                 int bleedBefore = playerUnit.Statuses.BleedStacks;
                 playerUnit.Statuses.TriggerBleedOnAttack(playerUnit);
                 if (bleedBefore > 0)
@@ -207,7 +208,6 @@ public class BattleManager : MonoBehaviour
                 yield return new WaitForSeconds(actionDelay);
             }
 
-            // Nałóż wszystkie statusy przypisane do umiejętności (np. Fireball -> Burn, Blight -> Poison, Rupture -> Bleed)
             if (ability.statusApplications != null && ability.statusApplications.Count > 0 && !enemyUnit.IsDead)
             {
                 ApplySlotStatusesToTarget(slot, enemyUnit);

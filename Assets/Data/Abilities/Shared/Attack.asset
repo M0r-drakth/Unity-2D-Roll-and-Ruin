@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Attack
   isCoreAction: 1
   isSingleUse: 0
-  displayColor: {r: 0.8509804, g: 0.41960785, b: 0.2627451, a: 1}
+  displayColor: {r: 0.9490196, g: 0.6392157, b: 0.22745098, a: 1}
   icon: {fileID: 0}
   diceRequirement: 0
   minDieValue: 1

@@ -1,0 +1,157 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8b617c53957fe4428dacf0b646bb797, type: 3}
+  m_Name: TestEnemy
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  enemyName: TestEnemy
+  maxHP: 100
+  portrait: {fileID: 0}
+  rotation:
+  - moveLabel: BLIGHT STRIKE - 10 TRUE (4 POISON)
+    actions:
+    - sourceType: 1
+      ability: {fileID: 11400000, guid: d4e834dbbe157aa45b35bfa891a0011c, type: 2}
+      powerOverride: 10
+      statusStacksOverride: 4
+      customName: Blight Strike
+      customEffectType: 0
+      customDamageType: 3
+      customPower: 10
+      customStatuses:
+      - status: {fileID: 11400000, guid: 8288c7ff61755394bb77cd3c3d704976, type: 2}
+        stacks: 4
+  - moveLabel: CRIMSON SLASH - 12 PHYS (2 BLEED)
+    actions:
+    - sourceType: 1
+      ability: {fileID: 11400000, guid: 8a2761c756ad84f43a94112bd829065c, type: 2}
+      powerOverride: 8
+      statusStacksOverride: 3
+      customName: Crimson Slash
+      customEffectType: 0
+      customDamageType: 1
+      customPower: 12
+      customStatuses:
+      - status: {fileID: 11400000, guid: ebaa7ed32cd86404ea039d2c1a5b1dfe, type: 2}
+        stacks: 2
+  - moveLabel: SHIELD BASH - 10 ARMOR + 8 PHYS
+    actions:
+    - sourceType: 1
+      ability: {fileID: 11400000, guid: 8a2761c756ad84f43a94112bd829065c, type: 2}
+      powerOverride: 8
+      statusStacksOverride: 3
+      customName: Guard
+      customEffectType: 1
+      customDamageType: 1
+      customPower: 10
+      customStatuses: []
+    - sourceType: 1
+      ability: {fileID: 11400000, guid: 8a2761c756ad84f43a94112bd829065c, type: 2}
+      powerOverride: 8
+      statusStacksOverride: 3
+      customName: Bash
+      customEffectType: 0
+      customDamageType: 1
+      customPower: 8
+      customStatuses: []
+  conditionalRules:
+  - ruleName: Cleanse Debuffs
+    condition: 4
+    threshold: 4
+    cooldownTurns: 3
+    priority: 30
+    move:
+      moveLabel: PURIFY GUARD - CLEANSE 4 + 8 ARMOR
+      actions:
+      - sourceType: 1
+        ability: {fileID: 11400000, guid: 6eeb4c4c280656d40ba9140983085d47, type: 2}
+        powerOverride: 10
+        statusStacksOverride: 2
+        customName: Cleanse
+        customEffectType: 4
+        customDamageType: 0
+        customPower: 4
+        customStatuses: []
+      - sourceType: 1
+        ability: {fileID: 11400000, guid: 6eeb4c4c280656d40ba9140983085d47, type: 2}
+        powerOverride: 10
+        statusStacksOverride: 2
+        customName: Guard
+        customEffectType: 1
+        customDamageType: 0
+        customPower: 8
+        customStatuses: []
+  - ruleName: Low HP Heal
+    condition: 1
+    threshold: 45
+    cooldownTurns: 3
+    priority: 25
+    move:
+      moveLabel: SECOND WIND - HEAL 14 + 10 ARMOR (2 REGEN)
+      actions:
+      - sourceType: 1
+        ability: {fileID: 0}
+        powerOverride: 0
+        statusStacksOverride: 0
+        customName: Heal
+        customEffectType: 2
+        customDamageType: 0
+        customPower: 14
+        customStatuses:
+        - status: {fileID: 11400000, guid: e265ae7ce4e16f44baaaf50c2f4d3698, type: 2}
+          stacks: 2
+      - sourceType: 1
+        ability: {fileID: 0}
+        powerOverride: 0
+        statusStacksOverride: 0
+        customName: Armor
+        customEffectType: 1
+        customDamageType: 0
+        customPower: 10
+        customStatuses: []
+  - ruleName: Execute Low Player
+    condition: 5
+    threshold: 35
+    cooldownTurns: 2
+    priority: 20
+    move:
+      moveLabel: EXECUTION - 16 TRUE
+      actions:
+      - sourceType: 1
+        ability: {fileID: 0}
+        powerOverride: 0
+        statusStacksOverride: 0
+        customName: Execution
+        customEffectType: 0
+        customDamageType: 3
+        customPower: 16
+        customStatuses:
+        - status: {fileID: 11400000, guid: ebaa7ed32cd86404ea039d2c1a5b1dfe, type: 2}
+          stacks: 2
+  - ruleName: High HP Burn Pressure
+    condition: 2
+    threshold: 75
+    cooldownTurns: 2
+    priority: 10
+    move:
+      moveLabel: SCORCHING BURST - 10 MAGIC (3 BURN)
+      actions:
+      - sourceType: 1
+        ability: {fileID: 0}
+        powerOverride: 0
+        statusStacksOverride: 0
+        customName: Scorching Burst
+        customEffectType: 0
+        customDamageType: 2
+        customPower: 10
+        customStatuses:
+        - status: {fileID: 11400000, guid: f3cdc6197e73a0f4ab38cc25a8febe53, type: 2}
+          stacks: 3

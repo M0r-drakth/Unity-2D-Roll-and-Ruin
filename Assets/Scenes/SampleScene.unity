@@ -532,6 +532,8 @@ MonoBehaviour:
   playerUnit: {fileID: 501669513}
   enemyUnit: {fileID: 948440601}
   enemyAI: {fileID: 948440600}
+  playerName: Hero
+  playerMaxHP: 100
   diceTray: {fileID: 2045476720}
   actionSlotSpawner: {fileID: 1867377257}
   endTurnButton: {fileID: 631581214}
@@ -1024,7 +1026,7 @@ GameObject:
   - component: {fileID: 501669514}
   - component: {fileID: 501669513}
   m_Layer: 0
-  m_Name: PlayerGladiator
+  m_Name: PlayerUnit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1042,8 +1044,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 67616b4dd8934204b85133aa0ea76e7c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitCombat
-  unitName: Gladiator
-  maxHP: 40
 --- !u!114 &501669514
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2967,7 +2967,7 @@ GameObject:
   - component: {fileID: 948440601}
   - component: {fileID: 948440600}
   m_Layer: 0
-  m_Name: EnemyGladiator
+  m_Name: EnemyUnit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2998,8 +2998,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 67616b4dd8934204b85133aa0ea76e7c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitCombat
-  unitName: Arena Champion
-  maxHP: 100
 --- !u!114 &948440602
 MonoBehaviour:
   m_ObjectHideFlags: 0

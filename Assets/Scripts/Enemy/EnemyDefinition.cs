@@ -147,7 +147,7 @@ public class EnemyConditionalRule
 public class EnemyDefinition : ScriptableObject
 {
     [Header("Identity")]
-    public string enemyName = "Arena Champion";
+    public string enemyName = "Test Enemy";
     public int maxHP = 100;
     public Sprite portrait;
 

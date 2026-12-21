@@ -30,6 +30,9 @@ public class BattleHUD : MonoBehaviour
     [SerializeField] private TextMeshProUGUI turnBannerText;
     [SerializeField] private Button restartButton;
 
+    private StatusController playerStatuses;
+    private StatusController enemyStatuses;
+
     private void Awake()
     {
         if (restartButton != null)
@@ -44,13 +47,15 @@ public class BattleHUD : MonoBehaviour
         if (playerUnit != null)
         {
             playerUnit.OnStatsChanged += RefreshPlayerUI;
-            if (playerUnit.Statuses != null) playerUnit.Statuses.OnStatusesChanged += RefreshPlayerUI;
+            playerStatuses = playerUnit.GetComponent<StatusController>();
+            if (playerStatuses != null) playerStatuses.OnStatusesChanged += RefreshPlayerUI;
         }
 
         if (enemyUnit != null)
         {
             enemyUnit.OnStatsChanged += RefreshEnemyUI;
-            if (enemyUnit.Statuses != null) enemyUnit.Statuses.OnStatusesChanged += RefreshEnemyUI;
+            enemyStatuses = enemyUnit.GetComponent<StatusController>();
+            if (enemyStatuses != null) enemyStatuses.OnStatusesChanged += RefreshEnemyUI;
         }
 
         if (enemyAI != null)
@@ -69,13 +74,19 @@ public class BattleHUD : MonoBehaviour
         if (playerUnit != null)
         {
             playerUnit.OnStatsChanged -= RefreshPlayerUI;
-            if (playerUnit.Statuses != null) playerUnit.Statuses.OnStatusesChanged -= RefreshPlayerUI;
+        }
+        if (playerStatuses != null)
+        {
+            playerStatuses.OnStatusesChanged -= RefreshPlayerUI;
         }
 
         if (enemyUnit != null)
         {
             enemyUnit.OnStatsChanged -= RefreshEnemyUI;
-            if (enemyUnit.Statuses != null) enemyUnit.Statuses.OnStatusesChanged -= RefreshEnemyUI;
+        }
+        if (enemyStatuses != null)
+        {
+            enemyStatuses.OnStatusesChanged -= RefreshEnemyUI;
         }
 
         if (enemyAI != null)
@@ -122,9 +133,9 @@ public class BattleHUD : MonoBehaviour
             playerArmorText.text = $"ARMOR: {playerUnit.CurrentArmor}";
         }
 
-        if (playerStatusesText != null && playerUnit.Statuses != null)
+        if (playerStatusesText != null && playerStatuses != null)
         {
-            playerStatusesText.text = FormatStatuses(playerUnit.Statuses);
+            playerStatusesText.text = FormatStatuses(playerStatuses);
         }
     }
 
@@ -153,9 +164,9 @@ public class BattleHUD : MonoBehaviour
             enemyArmorText.text = $"ARMOR: {enemyUnit.CurrentArmor}";
         }
 
-        if (enemyStatusesText != null && enemyUnit.Statuses != null)
+        if (enemyStatusesText != null && enemyStatuses != null)
         {
-            enemyStatusesText.text = FormatStatuses(enemyUnit.Statuses);
+            enemyStatusesText.text = FormatStatuses(enemyStatuses);
         }
     }
 
