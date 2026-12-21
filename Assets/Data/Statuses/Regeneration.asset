@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 406674b0c30597348bab646b8d6e4027, type: 3}
+  m_Name: Regeneration
+  m_EditorClassIdentifier: Assembly-CSharp::StatusDefinition
+  id: regeneration
+  displayName: Regeneration
+  tooltipDescription: At the start of your turn, heals HP equal to stacks, then decreases by {decay}.
+  displayColor: {r: 0.47843137, g: 0.8980392, b: 0.50980395, a: 1}
+  icon: {fileID: 0}
+  maxStacks: 0
+  isDebuff: 0
+  cleansePriority: 1
+  triggerTiming: 0
+  damagePerStack: 0
+  isTrueDamage: 0
+  healPerStack: 1
+  decayPerTrigger: 2
+  clearAllOnTrigger: 0
+  outgoingDamageMultiplier: 1
+  incomingHealMultiplier: 1
+  applySfx: {fileID: 0}
+  triggerSfx: {fileID: 0}

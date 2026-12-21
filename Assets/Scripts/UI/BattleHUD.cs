@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -195,6 +196,25 @@ public class BattleHUD : MonoBehaviour
 
     private string FormatStatuses(StatusController s)
     {
-        return $"<color=#FF6B35>Burn: {s.BurnStacks}/5</color>  |  <color=#6BCB77>Poison: {s.PoisonStacks}/5</color>  |  <color=#FF4D6D>Bleed: {s.BleedStacks}/4</color>";
+        if (s == null || s.ActiveStatuses == null || s.ActiveStatuses.Count == 0)
+        {
+            return "<color=#A8DADC>No active statuses</color>";
+        }
+
+        List<string> parts = new List<string>();
+        foreach (var kvp in s.ActiveStatuses)
+        {
+            StatusDefinition def = kvp.Key;
+            int stacks = kvp.Value;
+            if (def == null || stacks <= 0) continue;
+
+            string colorHex = ColorUtility.ToHtmlStringRGB(def.displayColor);
+            string stackText = def.maxStacks > 0 ? $"{stacks}/{def.maxStacks}" : stacks.ToString();
+            parts.Add($"<color=#{colorHex}>{def.displayName}: {stackText}</color>");
+        }
+
+        return parts.Count > 0
+            ? string.Join("  |  ", parts)
+            : "<color=#A8DADC>No active statuses</color>";
     }
 }

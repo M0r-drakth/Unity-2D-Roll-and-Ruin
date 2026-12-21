@@ -17,7 +17,7 @@ MonoBehaviour:
   tooltipDescription: '{name} deals {dmg} {dmgType} per stack at turn start, then decays by {decay}. Reduces outgoing damage by {dmgMod}%.'
   displayColor: {r: 0.41960785, g: 0.79607844, b: 0.46666667, a: 1}
   icon: {fileID: 0}
-  maxStacks: 5
+  maxStacks: 0
   isDebuff: 1
   cleansePriority: 2
   triggerTiming: 0

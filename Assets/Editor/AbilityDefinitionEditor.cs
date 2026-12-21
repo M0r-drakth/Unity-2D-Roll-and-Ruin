@@ -51,6 +51,7 @@ public class AbilityDefinitionEditor : Editor
         }
         else
         {
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("maxDiceCount"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("multiDiceCalculation"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("comboBonuses"), true);
         }

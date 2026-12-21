@@ -22,7 +22,8 @@ public class StatusDefinition : ScriptableObject
     public Sprite icon;
 
     [Header("Stacking & Cleanse")]
-    public int maxStacks = 5;
+    [Tooltip("0 = bez limitu stacków")]
+    public int maxStacks = 0;
     public bool isDebuff = true;
     [Tooltip("Higher priority = Cleanse removes this status first.")]
     public int cleansePriority = 1;
@@ -56,10 +57,11 @@ public class StatusDefinition : ScriptableObject
         int totalHeal = currentStacks * healPerStack;
         int dmgModPct = Mathf.RoundToInt(Mathf.Abs(outgoingDamageMultiplier - 1f) * 100f);
         int healModPct = Mathf.RoundToInt(Mathf.Abs(incomingHealMultiplier - 1f) * 100f);
+        string maxText = maxStacks > 0 ? maxStacks.ToString() : "∞";
 
         return tooltipDescription
             .Replace("{name}", coloredName)
-            .Replace("{max}", maxStacks.ToString())
+            .Replace("{max}", maxText)
             .Replace("{dmg}", damagePerStack.ToString())
             .Replace("{dmgType}", dmgType)
             .Replace("{totalDmg}", totalDmg.ToString())

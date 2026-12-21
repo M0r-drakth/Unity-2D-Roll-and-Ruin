@@ -44,7 +44,8 @@ public class DieValueMapping
 public class ComboBonusMapping
 {
     public int minDiceCount = 2;
-    public int bonusValue = 3;
+    public int bonusValue = 0;
+    public float multiplier = 1f;
 }
 
 [Serializable]
@@ -113,10 +114,13 @@ public class AbilityDefinition : ScriptableObject
     public List<DieValueMapping> powerByDie = new List<DieValueMapping>();
 
     [Header("Multi-Use Scaling")]
+    [Tooltip("Maksymalna liczba kości w slocie (0 = bez limitu)")]
+    public int maxDiceCount = 0;
+
     [Tooltip("Jak łączyć wiele wrzuconych kości: Sum (suma) lub Multiply (mnożenie)")]
     public MultiDiceCalculation multiDiceCalculation = MultiDiceCalculation.Sum;
 
-    [Tooltip("Bonusy za liczbę wrzuconych kości (np. minDiceCount = 2 -> +3, minDiceCount = 3 -> +8)")]
+    [Tooltip("Bonusy za liczbę wrzuconych kości (np. 2+ kości -> +3 lub x2)")]
     public List<ComboBonusMapping> comboBonuses = new List<ComboBonusMapping>();
 
     [Header("Status Applications")]
@@ -180,22 +184,34 @@ public class AbilityDefinition : ScriptableObject
             : Mathf.Max(0, flatPower);
     }
 
-    public int GetComboBonus(int diceCount)
+    private ComboBonusMapping GetBestCombo(int diceCount)
     {
         if (isSingleUse || comboBonuses == null || comboBonuses.Count == 0)
-            return 0;
+            return null;
 
         int bestMin = -1;
-        int bestBonus = 0;
+        ComboBonusMapping best = null;
         for (int i = 0; i < comboBonuses.Count; i++)
         {
             if (diceCount >= comboBonuses[i].minDiceCount && comboBonuses[i].minDiceCount > bestMin)
             {
                 bestMin = comboBonuses[i].minDiceCount;
-                bestBonus = comboBonuses[i].bonusValue;
+                best = comboBonuses[i];
             }
         }
-        return bestBonus;
+        return best;
+    }
+
+    public int GetComboBonus(int diceCount)
+    {
+        var best = GetBestCombo(diceCount);
+        return best != null ? best.bonusValue : 0;
+    }
+
+    public float GetComboMultiplier(int diceCount)
+    {
+        var best = GetBestCombo(diceCount);
+        return (best != null && best.multiplier > 0f) ? best.multiplier : 1f;
     }
 
     public string GetComboSummary()
@@ -206,16 +222,24 @@ public class AbilityDefinition : ScriptableObject
         List<string> parts = new List<string>();
         for (int i = 0; i < comboBonuses.Count; i++)
         {
-            parts.Add($"{comboBonuses[i].minDiceCount}+ dice = +{comboBonuses[i].bonusValue}");
+            var c = comboBonuses[i];
+            List<string> effects = new List<string>();
+            if (c.multiplier != 1f) effects.Add($"x{c.multiplier}");
+            if (c.bonusValue != 0) effects.Add($"+{c.bonusValue}");
+            if (effects.Count == 0) continue;
+
+            parts.Add($"{c.minDiceCount}+ dice = {string.Join(" ", effects)}");
         }
-        return "Combo: " + string.Join(", ", parts) + ".";
+        return parts.Count > 0 ? "Combo: " + string.Join(", ", parts) + "." : string.Empty;
     }
 
     public string GetFormattedTooltip()
     {
         string colorHex = ColorUtility.ToHtmlStringRGB(displayColor);
         string coloredName = $"<color=#{colorHex}>{displayName}</color>";
-        string useType = isSingleUse ? "Single-use" : "Multi-use";
+        string useType = isSingleUse
+            ? "Single-use"
+            : (maxDiceCount > 0 ? $"Multi-use (max {maxDiceCount})" : "Multi-use");
         string diceText = GetDiceRuleText();
 
         string powerText;

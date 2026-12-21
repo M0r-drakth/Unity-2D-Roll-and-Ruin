@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 000adabfb6b0d6c49ba4ae58587a5e58, type: 3}
+  m_Name: Purify
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
+  id: purify
+  displayName: Purify
+  isCoreAction: 0
+  isSingleUse: 1
+  displayColor: {r: 0.5647059, g: 0.8784314, b: 0.9372549, a: 1}
+  icon: {fileID: 0}
+  diceRequirement: 1
+  minDieValue: 3
+  maxDieValue: 6
+  allowedValues: 
+  effectType: 4
+  damageType: 1
+  scalesWithDie: 1
+  flatPower: 0
+  powerByDie:
+  - dieValue: 3
+    resultValue: 3
+  - dieValue: 4
+    resultValue: 4
+  - dieValue: 5
+    resultValue: 5
+  - dieValue: 6
+    resultValue: 6
+  maxDiceCount: 0
+  multiDiceCalculation: 0
+  comboBonuses: []
+  statusApplications:
+  - status: {fileID: 11400000, guid: 02e4c7232e7fc11409ffcfd243e0d619, type: 2}
+    stacks: 0
+    stackByDie:
+    - dieValue: 3
+      resultValue: 1
+    - dieValue: 4
+      resultValue: 1
+    - dieValue: 5
+      resultValue: 2
+    - dieValue: 6
+      resultValue: 2
+  tooltipDescription: '{useType}. Accepts {dice}.
+
+    Removes {power} debuff stack(s) by highest priority.'

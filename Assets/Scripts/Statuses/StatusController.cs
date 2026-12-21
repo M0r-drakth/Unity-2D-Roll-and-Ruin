@@ -15,6 +15,8 @@ public class StatusController : MonoBehaviour
     public int BurnStacks => GetStacksById("burn");
     public int PoisonStacks => GetStacksById("poison");
     public int BleedStacks => GetStacksById("bleed");
+    public int RegenerationStacks => GetStacksById("regeneration");
+    public int ClarityStacks => GetStacksById("clarity");
 
     public event Action OnStatusesChanged;
 
@@ -36,14 +38,26 @@ public class StatusController : MonoBehaviour
     {
         if (def == null || amount <= 0) return;
 
+        // Clarity: zmniejsza każdy nakładany debuff o 1 stack
+        if (def.isDebuff && GetStacksById("clarity") > 0)
+        {
+            amount = Mathf.Max(0, amount - 1);
+            if (amount == 0)
+            {
+                CombatLog.Add($"<color=#CAF0F8>{OwnerName}'s Clarity blocked {def.displayName}!</color>");
+                return;
+            }
+        }
+
         int prev = GetStacks(def);
-        int next = Mathf.Min(def.maxStacks, prev + amount);
+        int next = def.maxStacks > 0 ? Mathf.Min(def.maxStacks, prev + amount) : prev + amount;
         activeStatuses[def] = next;
 
         int applied = next - prev;
         string colorHex = ColorUtility.ToHtmlStringRGB(def.displayColor);
-        CombatLog.Add($"<color=#{colorHex}>{OwnerName} gained +{applied} {def.displayName} ({next}/{def.maxStacks}).</color>");
+        string maxLabel = def.maxStacks > 0 ? $"/{def.maxStacks}" : "";
         OnStatusesChanged?.Invoke();
+        CombatLog.Add($"<color=#{colorHex}>{OwnerName} gained +{applied} {def.displayName} ({next}{maxLabel}).</color>");
     }
 
     public void AddStatusById(string id, int amount)
@@ -88,6 +102,8 @@ public class StatusController : MonoBehaviour
             totalRemoved += removed;
         }
 
+        OnStatusesChanged?.Invoke();
+
         if (totalRemoved > 0)
         {
             CombatLog.Add($"<color=#90E0EF>{OwnerName} cleansed {totalRemoved} debuff stack(s).</color>");
@@ -96,8 +112,6 @@ public class StatusController : MonoBehaviour
         {
             CombatLog.Add($"<color=#90E0EF>{OwnerName} used Cleanse (no active debuffs).</color>");
         }
-
-        OnStatusesChanged?.Invoke();
     }
 
     public int ModifyIncomingHeal(int rawHeal)
@@ -144,7 +158,6 @@ public class StatusController : MonoBehaviour
 
     private void ExecuteByTiming(UnitCombat owner, StatusTriggerTiming timing)
     {
-        bool changed = false;
         var snapshot = activeStatuses
             .Where(kvp => kvp.Key != null && kvp.Value > 0 && kvp.Key.triggerTiming == timing)
             .ToList();
@@ -166,7 +179,9 @@ public class StatusController : MonoBehaviour
                 if (next == 0) activeStatuses.Remove(def);
                 else activeStatuses[def] = next;
             }
-            changed = true;
+
+            // Odśwież HUD natychmiast razem z tickiem statusu
+            OnStatusesChanged?.Invoke();
 
             if (def.damagePerStack > 0)
             {
@@ -182,7 +197,5 @@ public class StatusController : MonoBehaviour
                 owner.Heal(current * def.healPerStack);
             }
         }
-
-        if (changed) OnStatusesChanged?.Invoke();
     }
 }

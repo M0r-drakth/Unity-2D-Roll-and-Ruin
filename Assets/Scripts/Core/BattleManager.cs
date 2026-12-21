@@ -25,9 +25,9 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private Button endTurnButton;
 
     [Header("Turn Pacing")]
-    [SerializeField] private float actionDelay = 0.55f;
-    [SerializeField] private float betweenTurnsDelay = 0.8f;
-    [SerializeField] private float turnStartDelay = 0.5f;
+    [SerializeField] private float actionDelay = 1f;
+    [SerializeField] private float betweenTurnsDelay = 1.5f;
+    [SerializeField] private float turnStartDelay = 1.2f;
 
     private bool isResolvingTurn = false;
 
@@ -68,13 +68,21 @@ public class BattleManager : MonoBehaviour
     private void StartPlayerTurn()
     {
         if (playerUnit.IsDead || enemyUnit.IsDead) return;
+        StartCoroutine(StartPlayerTurnRoutine());
+    }
 
+    private IEnumerator StartPlayerTurnRoutine()
+    {
         CurrentState = BattleState.PlayerTurn;
         OnBattleStateChanged?.Invoke(CurrentState);
 
         CombatLog.Add("<b><color=#FFD166>--- YOUR TURN ---</color></b>");
+        Canvas.ForceUpdateCanvases();
+        yield return new WaitForSeconds(turnStartDelay * 0.5f);
+
         playerUnit.OnTurnStart();
-        if (playerUnit.IsDead) return;
+        Canvas.ForceUpdateCanvases();
+        if (playerUnit.IsDead) yield break;
 
         ResetAllActionSlots();
         diceTray.RollNewTurn();
@@ -124,16 +132,22 @@ public class BattleManager : MonoBehaviour
             if (ability.effectType == AbilityEffectType.Armor)
             {
                 playerUnit.AddArmor(power);
+                ApplySlotStatusesToTarget(slot, playerUnit);
+                Canvas.ForceUpdateCanvases();
                 yield return new WaitForSeconds(actionDelay);
             }
             else if (ability.effectType == AbilityEffectType.Heal)
             {
                 playerUnit.Heal(power);
+                ApplySlotStatusesToTarget(slot, playerUnit);
+                Canvas.ForceUpdateCanvases();
                 yield return new WaitForSeconds(actionDelay);
             }
             else if (ability.effectType == AbilityEffectType.Cleanse)
             {
                 playerUnit.Statuses.ReduceAllStatuses(power);
+                ApplySlotStatusesToTarget(slot, playerUnit);
+                Canvas.ForceUpdateCanvases();
                 yield return new WaitForSeconds(actionDelay);
             }
         }
@@ -155,7 +169,11 @@ public class BattleManager : MonoBehaviour
                 // Jeśli gracz ma Bleed, wyzwala się przy aktywnym ataku
                 int bleedBefore = playerUnit.Statuses.BleedStacks;
                 playerUnit.Statuses.TriggerBleedOnAttack(playerUnit);
-                if (bleedBefore > 0) yield return new WaitForSeconds(actionDelay);
+                if (bleedBefore > 0)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    yield return new WaitForSeconds(actionDelay);
+                }
                 if (playerUnit.IsDead) yield break;
 
                 int finalDamage = playerUnit.Statuses.ModifyOutgoingDamage(rawPower);
@@ -169,21 +187,32 @@ public class BattleManager : MonoBehaviour
                     enemyUnit.TakePhysicalDamage(finalDamage, ability.displayName);
                 }
 
+                Canvas.ForceUpdateCanvases();
                 yield return new WaitForSeconds(actionDelay);
             }
 
             // Nałóż wszystkie statusy przypisane do umiejętności (np. Fireball -> Burn, Blight -> Poison, Rupture -> Bleed)
             if (ability.statusApplications != null && ability.statusApplications.Count > 0 && !enemyUnit.IsDead)
             {
-                foreach (var app in ability.statusApplications)
-                {
-                    if (app == null || app.status == null) continue;
-                    int stacksToApply = app.GetStacksForDie(slot.PlacedDieValue);
-                    if (stacksToApply <= 0) continue;
-                    enemyUnit.Statuses.AddStatus(app.status, stacksToApply);
-                }
+                ApplySlotStatusesToTarget(slot, enemyUnit);
+                Canvas.ForceUpdateCanvases();
                 yield return new WaitForSeconds(actionDelay);
             }
+        }
+    }
+
+    private void ApplySlotStatusesToTarget(AbilityActionSlot slot, UnitCombat target)
+    {
+        if (slot == null || slot.Ability == null || target == null || target.IsDead) return;
+        var ability = slot.Ability;
+        if (ability.statusApplications == null || ability.statusApplications.Count == 0) return;
+
+        foreach (var app in ability.statusApplications)
+        {
+            if (app == null || app.status == null) continue;
+            int stacksToApply = app.GetStacksForDie(slot.PlacedDieValue);
+            if (stacksToApply <= 0) continue;
+            target.Statuses.AddStatus(app.status, stacksToApply);
         }
     }
 
@@ -198,7 +227,11 @@ public class BattleManager : MonoBehaviour
         OnBattleStateChanged?.Invoke(CurrentState);
 
         CombatLog.Add("<b><color=#FF8FA3>--- ENEMY TURN ---</color></b>");
+        Canvas.ForceUpdateCanvases();
+        yield return new WaitForSeconds(turnStartDelay);
+
         enemyUnit.OnTurnStart();
+        Canvas.ForceUpdateCanvases();
         if (enemyUnit.IsDead)
         {
             isResolvingTurn = false;
@@ -208,13 +241,14 @@ public class BattleManager : MonoBehaviour
         yield return new WaitForSeconds(betweenTurnsDelay);
 
         enemyAI.ExecuteCurrentIntent(playerUnit);
+        Canvas.ForceUpdateCanvases();
         if (playerUnit.IsDead || enemyUnit.IsDead)
         {
             isResolvingTurn = false;
             yield break;
         }
 
-        yield return new WaitForSeconds(turnStartDelay);
+        yield return new WaitForSeconds(betweenTurnsDelay);
 
         enemyAI.PrepareNextIntent();
         StartPlayerTurn();

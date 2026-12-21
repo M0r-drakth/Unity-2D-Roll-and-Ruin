@@ -18,6 +18,7 @@ public class AbilityActionSlot : BaseActionSlot
     {
         if (ability == null) return false;
         if (ability.isSingleUse && IsOccupied) return false;
+        if (!ability.isSingleUse && ability.maxDiceCount > 0 && assignedDice.Count >= ability.maxDiceCount) return false;
         return ability.CanAcceptDie(dieValue);
     }
 
@@ -25,6 +26,12 @@ public class AbilityActionSlot : BaseActionSlot
     {
         if (ability == null) return 0;
         return ability.GetComboBonus(assignedDice.Count);
+    }
+
+    public float GetComboMultiplier()
+    {
+        if (ability == null) return 1f;
+        return ability.GetComboMultiplier(assignedDice.Count);
     }
 
     public int CalculatePower()
@@ -59,7 +66,9 @@ public class AbilityActionSlot : BaseActionSlot
             }
         }
 
-        return Mathf.Max(0, baseValue + GetComboBonus() + ability.flatPower);
+        float mult = GetComboMultiplier();
+        int total = Mathf.RoundToInt((baseValue + GetComboBonus() + ability.flatPower) * mult);
+        return Mathf.Max(0, total);
     }
 
     protected override void OnDiceAccepted(DiceInstance die)
@@ -85,18 +94,20 @@ public class AbilityActionSlot : BaseActionSlot
         }
 
         int power = CalculatePower();
+        float mult = GetComboMultiplier();
+        string multLabel = mult != 1f ? $" (x{mult})" : "";
 
         if (ability.effectType == AbilityEffectType.Armor)
         {
-            previewText.text = $"<b>{title}</b>\n{power} ARMOR";
+            previewText.text = $"<b>{title}</b>\n{power} ARMOR{multLabel}";
         }
         else if (ability.effectType == AbilityEffectType.Heal)
         {
-            previewText.text = $"<b>{title}</b>\n+{power} HP";
+            previewText.text = $"<b>{title}</b>\n+{power} HP{multLabel}";
         }
         else if (ability.effectType == AbilityEffectType.Cleanse)
         {
-            previewText.text = $"<b>{title}</b>\n-{power} DEBUFFS";
+            previewText.text = $"<b>{title}</b>\n-{power} DEBUFFS{multLabel}";
         }
         else if (ability.effectType == AbilityEffectType.Damage)
         {
@@ -105,9 +116,10 @@ public class AbilityActionSlot : BaseActionSlot
                 ? "TRUE DMG"
                 : "DMG";
 
-            previewText.text = combo > 0
-                ? $"<b>{title}</b>\n{power} {dmgLabel} (+{combo})"
-                : $"<b>{title}</b>\n{power} {dmgLabel}";
+            if (combo > 0)
+                previewText.text = $"<b>{title}</b>\n{power} {dmgLabel} (+{combo}){multLabel}";
+            else
+                previewText.text = $"<b>{title}</b>\n{power} {dmgLabel}{multLabel}";
         }
         else
         {

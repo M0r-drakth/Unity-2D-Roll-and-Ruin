@@ -17,7 +17,7 @@ MonoBehaviour:
   tooltipDescription: '{name} detonates when performing an active attack, dealing {dmg} {dmgType} per stack and clearing all stacks.'
   displayColor: {r: 0.7207546, g: 0, b: 0.12957384, a: 1}
   icon: {fileID: 0}
-  maxStacks: 4
+  maxStacks: 0
   isDebuff: 1
   cleansePriority: 3
   triggerTiming: 1

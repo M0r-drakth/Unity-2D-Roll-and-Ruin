@@ -21,7 +21,7 @@ MonoBehaviour:
   diceRequirement: 2
   minDieValue: 1
   maxDieValue: 6
-  allowedValues: 010000000300000006000000i
+  allowedValues: 010000000300000005000000i
   effectType: 0
   damageType: 2
   scalesWithDie: 1
@@ -30,9 +30,10 @@ MonoBehaviour:
   - dieValue: 1
     resultValue: 2
   - dieValue: 3
-    resultValue: 6
-  - dieValue: 6
-    resultValue: 8
+    resultValue: 4
+  - dieValue: 5
+    resultValue: 7
+  maxDiceCount: 0
   multiDiceCalculation: 0
   comboBonuses: []
   statusApplications:
@@ -43,8 +44,8 @@ MonoBehaviour:
       resultValue: 1
     - dieValue: 3
       resultValue: 3
-    - dieValue: 6
-      resultValue: 4
+    - dieValue: 5
+      resultValue: 5
   tooltipDescription: '{useType}. Accepts {dice}.
 
     Deals {power} {damageType}.

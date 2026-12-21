@@ -4390,9 +4390,11 @@ MonoBehaviour:
   equippedAbilities:
   - {fileID: 11400000, guid: b82016d295672e94f9cf16ccc61d40f9, type: 2}
   - {fileID: 11400000, guid: deb2749dd9d60cf42a31d82d7b51345d, type: 2}
+  - {fileID: 11400000, guid: 6eeb4c4c280656d40ba9140983085d47, type: 2}
   - {fileID: 11400000, guid: 8a2761c756ad84f43a94112bd829065c, type: 2}
   - {fileID: 11400000, guid: d4e834dbbe157aa45b35bfa891a0011c, type: 2}
   - {fileID: 11400000, guid: 660a385ff73db034e833083d2c04680e, type: 2}
+  - {fileID: 11400000, guid: 8354d4b3c38c04d4bad0a507ba3ba2ac, type: 2}
   actionSlotPrefab: {fileID: 4505251063858298258, guid: c932d33b8725e294cafa0e2b6c437199, type: 3}
   slotsContainer: {fileID: 1867377255}
 --- !u!1 &1910046615
