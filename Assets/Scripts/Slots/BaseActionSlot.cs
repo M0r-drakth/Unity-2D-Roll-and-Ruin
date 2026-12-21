@@ -4,13 +4,14 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public abstract class BaseActionSlot : MonoBehaviour, IDropHandler
+public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClickHandler
 {
     [Header("Slot UI")]
     [SerializeField] protected TextMeshProUGUI previewText;
     [SerializeField] protected RectTransform placedDiceContainer;
 
     protected readonly List<DiceInstance> assignedDice = new List<DiceInstance>();
+    private DiceTray cachedDiceTray;
 
     protected virtual void Awake()
     {
@@ -54,26 +55,47 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler
         if (eventData.pointerDrag == null) return;
 
         DiceInstance die = eventData.pointerDrag.GetComponent<DiceInstance>();
-        if (die == null || die.CurrentSlot == this) return;
+        TryAssignDice(die);
+    }
 
-        if (CanAcceptDice(die.Value))
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (cachedDiceTray == null)
         {
-            if (die.CurrentSlot != null)
-            {
-                die.CurrentSlot.DetachDice(die);
-            }
-
-            assignedDice.Add(die);
-            die.AttachToSlot(this, placedDiceContainer);
-
-            LayoutElement le = die.GetComponent<LayoutElement>();
-            if (le == null) le = die.gameObject.AddComponent<LayoutElement>();
-            le.preferredWidth = 40f;
-            le.preferredHeight = 40f;
-
-            OnDiceAccepted(die);
-            UpdatePreview();
+            cachedDiceTray = FindFirstObjectByType<DiceTray>();
         }
+
+        if (cachedDiceTray == null || cachedDiceTray.SelectedDice == null) return;
+
+        DiceInstance die = cachedDiceTray.SelectedDice;
+        if (TryAssignDice(die))
+        {
+            cachedDiceTray.ClearSelection();
+        }
+    }
+
+    private bool TryAssignDice(DiceInstance die)
+    {
+        if (die == null || die.CurrentSlot == this) return false;
+
+        if (!CanAcceptDice(die.Value)) return false;
+
+        if (die.CurrentSlot != null)
+        {
+            die.CurrentSlot.DetachDice(die);
+        }
+
+        assignedDice.Add(die);
+        die.AttachToSlot(this, placedDiceContainer);
+
+        LayoutElement le = die.GetComponent<LayoutElement>();
+        if (le == null) le = die.gameObject.AddComponent<LayoutElement>();
+        le.preferredWidth = 40f;
+        le.preferredHeight = 40f;
+
+        OnDiceAccepted(die);
+        UpdatePreview();
+        return true;
     }
 
     public void DetachDice(DiceInstance die)

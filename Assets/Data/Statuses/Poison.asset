@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatusDefinition
   id: poison
   displayName: Poison
-  tooltipDescription: Deals {dmg} {dmgType} per stack at turn start, then decays by {decay}. Reduces outgoing damage by {dmgMod}%.
+  tooltipDescription: '{name} deals {dmg} {dmgType} per stack at turn start, then decays by {decay}. Reduces outgoing damage by {dmgMod}%.'
   displayColor: {r: 0.41960785, g: 0.79607844, b: 0.46666667, a: 1}
   icon: {fileID: 0}
   maxStacks: 5

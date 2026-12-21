@@ -3,20 +3,43 @@ using UnityEngine.EventSystems;
 
 public class TooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    [Header("Option A: Dynamic Status from Database")]
+    [Header("Option A: Dynamic Ability (Recommended for Action Slots)")]
+    [SerializeField] private AbilityDefinition abilityDefinition;
+
+    [Header("Option B: Dynamic Status (For Status Icons/HUD)")]
     [SerializeField] private StatusDefinition statusDefinition;
 
-    [Header("Option B: Custom Static Text")]
+    [Header("Option C: Custom Static Text")]
     [SerializeField] private string customTitle;
     [TextArea(2, 4)]
     [SerializeField] private string customBody;
     [SerializeField] private Color customTitleColor = Color.white;
 
+    public void SetAbility(AbilityDefinition def)
+    {
+        abilityDefinition = def;
+        statusDefinition = null;
+    }
+
+    public void SetStatus(StatusDefinition def)
+    {
+        statusDefinition = def;
+        abilityDefinition = null;
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (TooltipUI.Instance == null) return;
 
-        if (statusDefinition != null)
+        if (abilityDefinition != null)
+        {
+            TooltipUI.Instance.Show(
+                abilityDefinition.displayName,
+                abilityDefinition.GetFormattedTooltip(),
+                abilityDefinition.displayColor
+            );
+        }
+        else if (statusDefinition != null)
         {
             TooltipUI.Instance.Show(
                 statusDefinition.displayName,

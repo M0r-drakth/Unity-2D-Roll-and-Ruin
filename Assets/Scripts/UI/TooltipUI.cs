@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class TooltipUI : MonoBehaviour
 {
@@ -34,14 +35,15 @@ public class TooltipUI : MonoBehaviour
     {
         if (panel == null || !panel.activeSelf || panelRect == null) return;
 
-        Vector2 pos = (Vector2)Input.mousePosition + cursorOffset;
+        if (Mouse.current == null) return;
+        Vector2 pos = Mouse.current.position.ReadValue() + cursorOffset;
 
         // Pilnujemy, żeby tooltip nie uciekł poza ekran
         float width = panelRect.rect.width * (parentCanvas != null ? parentCanvas.scaleFactor : 1f);
         float height = panelRect.rect.height * (parentCanvas != null ? parentCanvas.scaleFactor : 1f);
 
         pos.x = Mathf.Clamp(pos.x, 8f, Screen.width - width - 8f);
-        pos.y = Mathf.Clamp(pos.y, height + 8f, Screen.height - 8f);
+        pos.y = Mathf.Clamp(pos.y, 8f, Screen.height - height - 8f);
 
         panelRect.position = pos;
     }

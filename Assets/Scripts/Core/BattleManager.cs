@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,19 +21,8 @@ public class BattleManager : MonoBehaviour
 
     [Header("Player Controls")]
     [SerializeField] private DiceTray diceTray;
+    [SerializeField] private ActionSlotSpawner actionSlotSpawner;
     [SerializeField] private Button endTurnButton;
-
-    [Header("Multi-Use Action Slots")]
-    [SerializeField] private MultiActionSlot physicalAttackSlot;
-    [SerializeField] private MultiActionSlot defenseSlot;
-
-    [Header("Single-Use Action Slots")]
-    [SerializeField] private SingleActionSlot magicSlot;
-    [SerializeField] private SingleActionSlot healSlot;
-    [SerializeField] private SingleActionSlot burnSlot;
-    [SerializeField] private SingleActionSlot poisonSlot;
-    [SerializeField] private SingleActionSlot bleedSlot;
-    [SerializeField] private SingleActionSlot cleanseSlot;
 
     [Header("Turn Pacing")]
     [SerializeField] private float actionDelay = 0.55f;
@@ -120,73 +110,86 @@ public class BattleManager : MonoBehaviour
 
     private IEnumerator ResolvePlayerActionsRoutine()
     {
-        // 1. Defense (Armor)
-        if (defenseSlot != null && defenseSlot.CurrentTotalValue > 0)
-        {
-            playerUnit.AddArmor(defenseSlot.CurrentTotalValue);
-            yield return new WaitForSeconds(actionDelay);
-        }
+        if (actionSlotSpawner == null) yield break;
 
-        // 2. Heal
-        if (healSlot != null && healSlot.IsOccupied)
-        {
-            playerUnit.Heal(healSlot.GetCalculatedEffectAmount());
-            yield return new WaitForSeconds(actionDelay);
-        }
+        List<AbilityActionSlot> slots = actionSlotSpawner.GetActiveSlots();
 
-        // 3. Apply Statuses to Enemy (Burn, Poison, Bleed)
-        if (burnSlot != null && burnSlot.IsOccupied)
+        // Kolejność wykonywania: 1. Armor/Heal/Cleanse -> 2. Statusy -> 3. Ataki (Damage)
+        foreach (var slot in slots)
         {
-            enemyUnit.Statuses.AddBurn(burnSlot.GetCalculatedEffectAmount());
-            yield return new WaitForSeconds(actionDelay);
-        }
-        if (poisonSlot != null && poisonSlot.IsOccupied)
-        {
-            enemyUnit.Statuses.AddPoison(poisonSlot.GetCalculatedEffectAmount());
-            yield return new WaitForSeconds(actionDelay);
-        }
-        if (bleedSlot != null && bleedSlot.IsOccupied)
-        {
-            enemyUnit.Statuses.AddBleed(bleedSlot.GetCalculatedEffectAmount());
-            yield return new WaitForSeconds(actionDelay);
-        }
+            if (slot == null || !slot.IsOccupied || slot.Ability == null) continue;
+            var ability = slot.Ability;
+            int power = CalculatePower(slot);
 
-        // 4. Cleanse (purges debuffs before active attacks trigger Bleed/Poison penalties)
-        if (cleanseSlot != null && cleanseSlot.IsOccupied)
-        {
-            playerUnit.Statuses.ReduceAllStatuses(cleanseSlot.GetCalculatedEffectAmount());
-            yield return new WaitForSeconds(actionDelay);
-        }
-
-        // 5. Physical & Magical Attacks
-        int rawPhys = physicalAttackSlot != null ? physicalAttackSlot.CurrentTotalValue : 0;
-        int rawMagic = (magicSlot != null && magicSlot.IsOccupied) ? magicSlot.GetCalculatedEffectAmount() : 0;
-        bool performedActiveAttack = rawPhys > 0 || rawMagic > 0;
-
-        if (performedActiveAttack)
-        {
-            int bleedBefore = playerUnit.Statuses.BleedStacks;
-            playerUnit.Statuses.TriggerBleedOnAttack(playerUnit);
-            if (bleedBefore > 0)
+            if (ability.effectType == AbilityEffectType.Armor)
             {
+                playerUnit.AddArmor(power);
                 yield return new WaitForSeconds(actionDelay);
             }
-            if (playerUnit.IsDead) yield break;
-
-            if (rawPhys > 0)
+            else if (ability.effectType == AbilityEffectType.Heal)
             {
-                int finalPhys = playerUnit.Statuses.ModifyOutgoingDamage(rawPhys);
-                enemyUnit.TakePhysicalDamage(finalPhys, "Physical Attack");
+                playerUnit.Heal(power);
                 yield return new WaitForSeconds(actionDelay);
             }
-
-            if (rawMagic > 0 && !enemyUnit.IsDead)
+            else if (ability.effectType == AbilityEffectType.Cleanse)
             {
-                int finalMagic = playerUnit.Statuses.ModifyOutgoingDamage(rawMagic);
-                enemyUnit.TakeTrueDamage(finalMagic, "Magic Attack");
+                playerUnit.Statuses.ReduceAllStatuses(power);
                 yield return new WaitForSeconds(actionDelay);
             }
         }
+
+        // Wykonywanie ataków i nakładania statusów
+        foreach (var slot in slots)
+        {
+            if (slot == null || !slot.IsOccupied || slot.Ability == null) continue;
+            if (playerUnit.IsDead || enemyUnit.IsDead) yield break;
+
+            var ability = slot.Ability;
+            if (ability.effectType != AbilityEffectType.Damage && ability.effectType != AbilityEffectType.ApplyStatus)
+                continue;
+
+            int rawPower = CalculatePower(slot);
+
+            if (ability.effectType == AbilityEffectType.Damage && rawPower > 0)
+            {
+                // Jeśli gracz ma Bleed, wyzwala się przy aktywnym ataku
+                int bleedBefore = playerUnit.Statuses.BleedStacks;
+                playerUnit.Statuses.TriggerBleedOnAttack(playerUnit);
+                if (bleedBefore > 0) yield return new WaitForSeconds(actionDelay);
+                if (playerUnit.IsDead) yield break;
+
+                int finalDamage = playerUnit.Statuses.ModifyOutgoingDamage(rawPower);
+
+                if (ability.damageType == DamageType.True || ability.damageType == DamageType.Magical)
+                {
+                    enemyUnit.TakeTrueDamage(finalDamage, ability.displayName);
+                }
+                else
+                {
+                    enemyUnit.TakePhysicalDamage(finalDamage, ability.displayName);
+                }
+
+                yield return new WaitForSeconds(actionDelay);
+            }
+
+            // Nałóż wszystkie statusy przypisane do umiejętności (np. Fireball -> Burn, Blight -> Poison, Rupture -> Bleed)
+            if (ability.statusApplications != null && ability.statusApplications.Count > 0 && !enemyUnit.IsDead)
+            {
+                foreach (var app in ability.statusApplications)
+                {
+                    if (app == null || app.status == null) continue;
+                    int stacksToApply = app.GetStacksForDie(slot.PlacedDieValue);
+                    if (stacksToApply <= 0) continue;
+                    enemyUnit.Statuses.AddStatus(app.status, stacksToApply);
+                }
+                yield return new WaitForSeconds(actionDelay);
+            }
+        }
+    }
+
+    private int CalculatePower(AbilityActionSlot slot)
+    {
+        return slot != null ? slot.CalculatePower() : 0;
     }
 
     private IEnumerator EnemyTurnRoutine()
@@ -219,14 +222,12 @@ public class BattleManager : MonoBehaviour
 
     private void ResetAllActionSlots()
     {
-        if (physicalAttackSlot != null) physicalAttackSlot.ResetSlot();
-        if (defenseSlot != null) defenseSlot.ResetSlot();
-        if (magicSlot != null) magicSlot.ResetSlot();
-        if (healSlot != null) healSlot.ResetSlot();
-        if (burnSlot != null) burnSlot.ResetSlot();
-        if (poisonSlot != null) poisonSlot.ResetSlot();
-        if (bleedSlot != null) bleedSlot.ResetSlot();
-        if (cleanseSlot != null) cleanseSlot.ResetSlot();
+        if (actionSlotSpawner == null) return;
+
+        foreach (var slot in actionSlotSpawner.GetActiveSlots())
+        {
+            slot.ResetSlot();
+        }
     }
 
     private void HandleUnitDied(UnitCombat deadUnit)
