@@ -22,7 +22,7 @@ public class StatusDefinition : ScriptableObject
     public Sprite icon;
 
     [Header("Stacking & Cleanse")]
-    [Tooltip("0 = bez limitu stacków")]
+    [Tooltip("0 = unlimited stacks")]
     public int maxStacks = 0;
     public bool isDebuff = true;
     [Tooltip("Higher priority = Cleanse removes this status first.")]

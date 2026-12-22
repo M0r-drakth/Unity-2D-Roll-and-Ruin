@@ -37,16 +37,19 @@ public class AbilityActionSlot : BaseActionSlot
 
     public int CalculatePower()
     {
-        if (ability == null || assignedDice.Count == 0) return 0;
+        if (ability == null || assignedDice.Count == 0 || !ability.HasSteps) return 0;
+
+        AbilityEffectStep primary = ability.PrimaryStep;
+        if (primary == null) return 0;
 
         if (ability.isSingleUse)
         {
-            return ability.GetPowerForSingleDie(assignedDice[0].Value);
+            return primary.GetPower(assignedDice[0].Value);
         }
 
-        if (!ability.scalesWithDie)
+        if (!primary.scalesWithDie)
         {
-            return Mathf.Max(0, ability.flatPower);
+            return Mathf.Max(0, primary.flatPower);
         }
 
         int baseValue;
@@ -54,21 +57,17 @@ public class AbilityActionSlot : BaseActionSlot
         {
             baseValue = 1;
             foreach (var d in assignedDice)
-            {
                 baseValue *= d.Value;
-            }
         }
         else
         {
             baseValue = 0;
             foreach (var d in assignedDice)
-            {
                 baseValue += d.Value;
-            }
         }
 
         float mult = GetComboMultiplier();
-        int total = Mathf.RoundToInt((baseValue + GetComboBonus() + ability.flatPower) * mult);
+        int total = Mathf.RoundToInt((baseValue + GetComboBonus() + primary.flatPower) * mult);
         return Mathf.Max(0, total);
     }
 
@@ -80,6 +79,24 @@ public class AbilityActionSlot : BaseActionSlot
     protected override void OnDiceRemoved(DiceInstance die)
     {
         UpdatePreview();
+    }
+
+    protected override void NotifyRejected(int dieValue)
+    {
+        if (ability == null) return;
+
+        if (ability.isSingleUse && IsOccupied)
+        {
+            CombatLog.Add($"<color=#FF6B6B>{ability.displayName} only accepts 1 die (slot is already occupied).</color>");
+        }
+        else if (!ability.isSingleUse && ability.maxDiceCount > 0 && assignedDice.Count >= ability.maxDiceCount)
+        {
+            CombatLog.Add($"<color=#FF6B6B>{ability.displayName} already has the maximum number of dice ({ability.maxDiceCount}).</color>");
+        }
+        else
+        {
+            CombatLog.Add($"<color=#FF6B6B>{ability.displayName} requires dice: ({ability.GetDiceRuleText()}), but got {dieValue}.</color>");
+        }
     }
 
     protected override void UpdatePreview()
@@ -94,27 +111,38 @@ public class AbilityActionSlot : BaseActionSlot
             return;
         }
 
+        AbilityEffectStep primary = ability.PrimaryStep;
+        if (primary == null)
+        {
+            previewText.text = $"<b>{title}</b>\nREADY";
+            return;
+        }
+
         int power = CalculatePower();
         float mult = GetComboMultiplier();
         string multLabel = mult != 1f ? $" (x{mult})" : "";
         string statusPreview = GetStatusPreviewText();
 
-        if (ability.effectType == AbilityEffectType.Armor)
+        if (primary.effectType == AbilityEffectType.Armor)
         {
             previewText.text = $"<b>{title}</b>\n{power} ARMOR{multLabel}{statusPreview}";
         }
-        else if (ability.effectType == AbilityEffectType.Heal)
+        else if (primary.effectType == AbilityEffectType.StripArmor)
+        {
+            previewText.text = $"<b>{title}</b>\n-{power} ARMOR{multLabel}{statusPreview}";
+        }
+        else if (primary.effectType == AbilityEffectType.Heal)
         {
             previewText.text = $"<b>{title}</b>\n+{power} HP{multLabel}{statusPreview}";
         }
-        else if (ability.effectType == AbilityEffectType.Cleanse)
+        else if (primary.effectType == AbilityEffectType.Cleanse)
         {
             previewText.text = $"<b>{title}</b>\n-{power} DEBUFFS{multLabel}{statusPreview}";
         }
-        else if (ability.effectType == AbilityEffectType.Damage)
+        else if (primary.effectType == AbilityEffectType.Damage)
         {
             int combo = GetComboBonus();
-            string dmgLabel = ability.damageType switch
+            string dmgLabel = primary.damageType switch
             {
                 DamageType.True => "TRUE DMG",
                 DamageType.Magical => "MAGIC DMG",
@@ -134,20 +162,24 @@ public class AbilityActionSlot : BaseActionSlot
 
     private string GetStatusPreviewText()
     {
-        if (ability == null || ability.statusApplications == null || ability.statusApplications.Count == 0)
+        if (ability == null || !ability.HasSteps)
             return string.Empty;
 
         int dieVal = PlacedDieValue;
         List<string> parts = new List<string>();
 
-        foreach (var app in ability.statusApplications)
+        foreach (var step in ability.steps)
         {
-            if (app == null || app.status == null) continue;
-            int stacks = app.GetStacksForDie(dieVal);
-            if (stacks > 0)
+            if (step == null || step.statusApplications == null) continue;
+            foreach (var app in step.statusApplications)
             {
-                string colorHex = ColorUtility.ToHtmlStringRGB(app.status.displayColor);
-                parts.Add($"<color=#{colorHex}>+{stacks} {app.status.displayName.ToUpper()}</color>");
+                if (app == null || app.status == null) continue;
+                int stacks = app.GetStacksForDie(dieVal);
+                if (stacks > 0)
+                {
+                    string colorHex = ColorUtility.ToHtmlStringRGB(app.status.displayColor);
+                    parts.Add($"<color=#{colorHex}>+{stacks} {app.status.displayName.ToUpper()}</color>");
+                }
             }
         }
 

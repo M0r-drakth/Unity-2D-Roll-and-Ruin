@@ -8,7 +8,6 @@ public class AbilityDefinitionEditor : Editor
         serializedObject.Update();
 
         // Identity
-        EditorGUILayout.PropertyField(serializedObject.FindProperty("id"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("displayName"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("isCoreAction"));
         var singleUseProp = serializedObject.FindProperty("isSingleUse");
@@ -17,6 +16,11 @@ public class AbilityDefinitionEditor : Editor
         // Visuals
         EditorGUILayout.PropertyField(serializedObject.FindProperty("displayColor"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("icon"));
+
+        // Audio & VFX
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("castSfx"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("hitSfx"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("hitVfxPrefab"));
 
         // Dice Requirements
         var diceReqProp = serializedObject.FindProperty("diceRequirement");
@@ -33,31 +37,16 @@ public class AbilityDefinitionEditor : Editor
             EditorGUILayout.PropertyField(serializedObject.FindProperty("allowedValues"), true);
         }
 
-        // Effect & Scaling
-        var effectProp = serializedObject.FindProperty("effectType");
-        EditorGUILayout.PropertyField(effectProp);
-
-        if ((AbilityEffectType)effectProp.enumValueIndex == AbilityEffectType.Damage)
-        {
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("damageType"));
-        }
-
-        EditorGUILayout.PropertyField(serializedObject.FindProperty("scalesWithDie"));
-        EditorGUILayout.PropertyField(serializedObject.FindProperty("flatPower"));
-
-        if (singleUseProp.boolValue)
-        {
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("powerByDie"), true);
-        }
-        else
+        // Multi-Use Scaling
+        if (!singleUseProp.boolValue)
         {
             EditorGUILayout.PropertyField(serializedObject.FindProperty("maxDiceCount"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("multiDiceCalculation"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("comboBonuses"), true);
         }
 
-        // Status Applications
-        EditorGUILayout.PropertyField(serializedObject.FindProperty("statusApplications"), true);
+        // Multi-Effect Steps
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("steps"), true);
 
         // Tooltip Template
         EditorGUILayout.PropertyField(serializedObject.FindProperty("tooltipDescription"));

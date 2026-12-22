@@ -33,6 +33,9 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private float betweenTurnsDelay = 1.5f;
     [SerializeField] private float turnStartDelay = 1.2f;
 
+    [Header("FX")]
+    [SerializeField] private CombatFX combatFX;
+
     private bool isResolvingTurn = false;
 
     public BattleState CurrentState { get; private set; }
@@ -141,100 +144,19 @@ public class BattleManager : MonoBehaviour
         foreach (var slot in slots)
         {
             if (slot == null || !slot.IsOccupied || slot.Ability == null) continue;
-            var ability = slot.Ability;
-            int power = CalculatePower(slot);
-
-            if (ability.effectType == AbilityEffectType.Armor)
-            {
-                playerUnit.AddArmor(power);
-                ApplySlotStatusesToTarget(slot, playerUnit);
-                Canvas.ForceUpdateCanvases();
-                yield return new WaitForSeconds(actionDelay);
-            }
-            else if (ability.effectType == AbilityEffectType.Heal)
-            {
-                playerUnit.Heal(power, ability.displayName);
-                ApplySlotStatusesToTarget(slot, playerUnit);
-                Canvas.ForceUpdateCanvases();
-                yield return new WaitForSeconds(actionDelay);
-            }
-            else if (ability.effectType == AbilityEffectType.Cleanse)
-            {
-                playerUnit.Statuses.ReduceAllStatuses(power);
-                ApplySlotStatusesToTarget(slot, playerUnit);
-                Canvas.ForceUpdateCanvases();
-                yield return new WaitForSeconds(actionDelay);
-            }
-        }
-
-        foreach (var slot in slots)
-        {
-            if (slot == null || !slot.IsOccupied || slot.Ability == null) continue;
             if (playerUnit.IsDead || enemyUnit.IsDead) yield break;
 
-            var ability = slot.Ability;
-            if (ability.effectType != AbilityEffectType.Damage && ability.effectType != AbilityEffectType.ApplyStatus)
-                continue;
+            AbilityExecutor.Execute(
+                slot.Ability,
+                playerUnit,
+                enemyUnit,
+                combatFX,
+                slot.PlacedDieValue,
+                slot.CalculatePower());
 
-            int rawPower = CalculatePower(slot);
-
-            if (ability.effectType == AbilityEffectType.Damage && rawPower > 0)
-            {
-                int bleedBefore = playerUnit.Statuses.BleedStacks;
-                playerUnit.Statuses.TriggerBleedOnAttack(playerUnit);
-                if (bleedBefore > 0)
-                {
-                    Canvas.ForceUpdateCanvases();
-                    yield return new WaitForSeconds(actionDelay);
-                }
-                if (playerUnit.IsDead) yield break;
-
-                int finalDamage = playerUnit.Statuses.ModifyOutgoingDamage(rawPower);
-
-                if (ability.damageType == DamageType.True)
-                {
-                    enemyUnit.TakeTrueDamage(finalDamage, ability.displayName);
-                }
-                else if (ability.damageType == DamageType.Magical)
-                {
-                    enemyUnit.TakeMagicalDamage(finalDamage, ability.displayName);
-                }
-                else
-                {
-                    enemyUnit.TakePhysicalDamage(finalDamage, ability.displayName);
-                }
-
-                Canvas.ForceUpdateCanvases();
-                yield return new WaitForSeconds(actionDelay);
-            }
-
-            if (ability.statusApplications != null && ability.statusApplications.Count > 0 && !enemyUnit.IsDead)
-            {
-                ApplySlotStatusesToTarget(slot, enemyUnit);
-                Canvas.ForceUpdateCanvases();
-                yield return new WaitForSeconds(actionDelay);
-            }
+            Canvas.ForceUpdateCanvases();
+            yield return new WaitForSeconds(actionDelay);
         }
-    }
-
-    private void ApplySlotStatusesToTarget(AbilityActionSlot slot, UnitCombat target)
-    {
-        if (slot == null || slot.Ability == null || target == null || target.IsDead) return;
-        var ability = slot.Ability;
-        if (ability.statusApplications == null || ability.statusApplications.Count == 0) return;
-
-        foreach (var app in ability.statusApplications)
-        {
-            if (app == null || app.status == null) continue;
-            int stacksToApply = app.GetStacksForDie(slot.PlacedDieValue);
-            if (stacksToApply <= 0) continue;
-            target.Statuses.AddStatus(app.status, stacksToApply);
-        }
-    }
-
-    private int CalculatePower(AbilityActionSlot slot)
-    {
-        return slot != null ? slot.CalculatePower() : 0;
     }
 
     private IEnumerator EnemyTurnRoutine()
@@ -256,7 +178,7 @@ public class BattleManager : MonoBehaviour
 
         yield return new WaitForSeconds(betweenTurnsDelay);
 
-        enemyAI.ExecuteCurrentIntent(playerUnit);
+        enemyAI.ExecuteCurrentIntent(playerUnit, combatFX);
         Canvas.ForceUpdateCanvases();
         if (playerUnit.IsDead || enemyUnit.IsDead)
         {

@@ -7,6 +7,7 @@ public enum AbilityEffectType
 {
     Damage,
     Armor,
+    StripArmor,
     Heal,
     ApplyStatus,
     Cleanse
@@ -54,7 +55,7 @@ public class StatusApplication
     public StatusDefinition status;
     public int stacks = 1;
 
-    [Tooltip("Opcjonalna tabela: konkretna kość -> dokładna liczba stacków (np. 1->5, 2->2, 3->10)")]
+    [Tooltip("Optional table: specific die -> exact stack count (e.g. 1->5, 2->2, 3->10). For multi-use abilities, the first placed die is checked.")]
     public List<DieValueMapping> stackByDie = new List<DieValueMapping>();
 
     public int GetStacksForDie(int dieValue)
@@ -94,11 +95,51 @@ public class StatusApplication
     }
 }
 
+[Serializable]
+public class AbilityEffectStep
+{
+    [Tooltip("Optional step name in the Inspector (e.g. 'Guard', 'Bash', 'Strip').")]
+    public string stepLabel;
+
+    public AbilityEffectType effectType = AbilityEffectType.Damage;
+    public DamageType damageType = DamageType.Physical;
+
+    [Tooltip("If checked, the effect targets the caster (e.g. Armor, Heal, Cleanse, Buff).")]
+    public bool applyToSelf = false;
+
+    public bool scalesWithDie = false;
+    public int flatPower = 0;
+
+    [Tooltip("Optional table for single-use: specific die -> step power.")]
+    public List<DieValueMapping> powerByDie = new List<DieValueMapping>();
+
+    [Tooltip("Statuses applied by this step (defaults to the same target as the step effect).")]
+    public List<StatusApplication> statusApplications = new List<StatusApplication>();
+
+    public int GetPower(int dieValue, int? powerOverride = null)
+    {
+        if (powerOverride.HasValue && powerOverride.Value > 0)
+            return powerOverride.Value;
+
+        if (powerByDie != null && powerByDie.Count > 0)
+        {
+            for (int i = 0; i < powerByDie.Count; i++)
+            {
+                if (powerByDie[i].dieValue == dieValue)
+                    return Mathf.Max(0, powerByDie[i].resultValue);
+            }
+        }
+
+        return scalesWithDie
+            ? Mathf.Max(0, dieValue + flatPower)
+            : Mathf.Max(0, flatPower);
+    }
+}
+
 [CreateAssetMenu(fileName = "NewAbility", menuName = "Roll && Ruin/Ability Definition")]
 public class AbilityDefinition : ScriptableObject
 {
     [Header("Identity")]
-    public string id;
     public string displayName;
     public bool isCoreAction = false;
     public bool isSingleUse = true;
@@ -107,38 +148,40 @@ public class AbilityDefinition : ScriptableObject
     public Color displayColor = Color.white;
     public Sprite icon;
 
+    [Header("Audio & VFX")]
+    [Tooltip("Sound played when the ability is cast.")]
+    public AudioClip castSfx;
+    [Tooltip("Sound played on target hit (or when the effect is applied).")]
+    public AudioClip hitSfx;
+    [Tooltip("VFX prefab spawned on the target on hit.")]
+    public GameObject hitVfxPrefab;
+
     [Header("Dice Requirements")]
     public DiceRequirementType diceRequirement = DiceRequirementType.Any;
     public int minDieValue = 1;
     public int maxDieValue = 6;
     public int[] allowedValues;
 
-    [Header("Effect & Scaling")]
-    public AbilityEffectType effectType = AbilityEffectType.Damage;
-    public DamageType damageType = DamageType.Physical;
-    public bool scalesWithDie = true;
-    public int flatPower = 0;
-
-    [Tooltip("Opcjonalna tabela dla single-use: konkretna kość -> dokładna moc/DMG (nadpisuje scalesWithDie i flatPower)")]
-    public List<DieValueMapping> powerByDie = new List<DieValueMapping>();
-
     [Header("Multi-Use Scaling")]
-    [Tooltip("Maksymalna liczba kości w slocie (0 = bez limitu)")]
+    [Tooltip("Maximum number of dice in the slot (0 = unlimited).")]
     public int maxDiceCount = 0;
 
-    [Tooltip("Jak łączyć wiele wrzuconych kości: Sum (suma) lub Multiply (mnożenie)")]
+    [Tooltip("How to combine multiple dice: Sum or Multiply.")]
     public MultiDiceCalculation multiDiceCalculation = MultiDiceCalculation.Sum;
 
-    [Tooltip("Bonusy za liczbę wrzuconych kości (np. 2+ kości -> +3 lub x2)")]
+    [Tooltip("Bonuses for the number of placed dice (e.g. 2+ dice -> +3 or x2).")]
     public List<ComboBonusMapping> comboBonuses = new List<ComboBonusMapping>();
 
-    [Header("Status Applications")]
-    public List<StatusApplication> statusApplications = new List<StatusApplication>();
+    [Tooltip("All steps executed in order by this ability.")]
+    public List<AbilityEffectStep> steps = new List<AbilityEffectStep>();
 
     [Header("Tooltip Template")]
-    [Tooltip("Placeholdery: {name}, {dice}, {useType}, {power}, {damageType}, {statuses}, {combo}")]
+    [Tooltip("Placeholders: {name}, {dice}, {useType}, {statuses}, {combo}")]
     [TextArea(2, 4)]
     public string tooltipDescription;
+
+    public bool HasSteps => steps != null && steps.Count > 0;
+    public AbilityEffectStep PrimaryStep => HasSteps ? steps[0] : null;
 
     public string GetDiceRuleText()
     {
@@ -175,22 +218,6 @@ public class AbilityDefinition : ScriptableObject
             default:
                 return false;
         }
-    }
-
-    public int GetPowerForSingleDie(int dieValue)
-    {
-        if (powerByDie != null && powerByDie.Count > 0)
-        {
-            for (int i = 0; i < powerByDie.Count; i++)
-            {
-                if (powerByDie[i].dieValue == dieValue)
-                    return Mathf.Max(0, powerByDie[i].resultValue);
-            }
-        }
-
-        return scalesWithDie
-            ? Mathf.Max(0, dieValue + flatPower)
-            : Mathf.Max(0, flatPower);
     }
 
     private ComboBonusMapping GetBestCombo(int diceCount)
@@ -250,47 +277,30 @@ public class AbilityDefinition : ScriptableObject
             ? "Single-use"
             : (maxDiceCount > 0 ? $"Multi-use (max {maxDiceCount})" : "Multi-use");
         string diceText = GetDiceRuleText();
-
-        string powerText;
-        if (isSingleUse && powerByDie != null && powerByDie.Count > 0)
-        {
-            List<string> parts = new List<string>();
-            for (int i = 0; i < powerByDie.Count; i++)
-            {
-                parts.Add($"{powerByDie[i].dieValue}→{powerByDie[i].resultValue}");
-            }
-            powerText = string.Join(", ", parts);
-        }
-        else if (!isSingleUse)
-        {
-            string opText = multiDiceCalculation == MultiDiceCalculation.Multiply
-                ? "product of dice"
-                : "sum of dice";
-            powerText = flatPower > 0 ? $"{opText} + {flatPower}" : opText;
-        }
-        else
-        {
-            powerText = scalesWithDie
-                ? (flatPower > 0 ? $"die + {flatPower}" : "die value")
-                : flatPower.ToString();
-        }
-
-        string dmgTypeText = damageType == DamageType.None ? string.Empty : $"{damageType} DMG";
         string comboText = GetComboSummary();
 
         StringBuilder statusesBuilder = new StringBuilder();
-        for (int i = 0; i < statusApplications.Count; i++)
+        if (steps != null)
         {
-            var app = statusApplications[i];
-            if (app == null || app.status == null) continue;
+            for (int s = 0; s < steps.Count; s++)
+            {
+                var step = steps[s];
+                if (step == null || step.statusApplications == null) continue;
 
-            if (statusesBuilder.Length > 0)
-                statusesBuilder.AppendLine();
+                for (int i = 0; i < step.statusApplications.Count; i++)
+                {
+                    var app = step.statusApplications[i];
+                    if (app == null || app.status == null) continue;
 
-            string sHex = ColorUtility.ToHtmlStringRGB(app.status.displayColor);
-            string coloredStacks = app.GetStacksSummary(sHex);
-            string coloredStatusName = $"<color=#{sHex}>{app.status.displayName}</color>";
-            statusesBuilder.Append($"• Applies {coloredStacks} {coloredStatusName}: {app.status.GetFormattedTooltip()}");
+                    if (statusesBuilder.Length > 0)
+                        statusesBuilder.AppendLine();
+
+                    string sHex = ColorUtility.ToHtmlStringRGB(app.status.displayColor);
+                    string coloredStacks = app.GetStacksSummary(sHex);
+                    string coloredStatusName = $"<color=#{sHex}>{app.status.displayName}</color>";
+                    statusesBuilder.Append($"• Applies {coloredStacks} {coloredStatusName}: {app.status.GetFormattedTooltip()}");
+                }
+            }
         }
 
         string statusesBlock = statusesBuilder.ToString();
@@ -304,8 +314,6 @@ public class AbilityDefinition : ScriptableObject
             .Replace("{name}", coloredName)
             .Replace("{dice}", diceText)
             .Replace("{useType}", useType)
-            .Replace("{power}", powerText)
-            .Replace("{damageType}", dmgTypeText)
             .Replace("{statuses}", statusesBlock)
             .Replace("{combo}", comboText)
             .Trim();

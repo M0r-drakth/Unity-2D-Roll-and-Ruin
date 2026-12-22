@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 000adabfb6b0d6c49ba4ae58587a5e58, type: 3}
+  m_Name: PurifyGuard
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
+  displayName: Purify Guard
+  isCoreAction: 0
+  isSingleUse: 1
+  displayColor: {r: 1, g: 1, b: 1, a: 1}
+  icon: {fileID: 0}
+  castSfx: {fileID: 0}
+  hitSfx: {fileID: 0}
+  hitVfxPrefab: {fileID: 0}
+  diceRequirement: 0
+  minDieValue: 1
+  maxDieValue: 6
+  allowedValues: 
+  maxDiceCount: 0
+  multiDiceCalculation: 0
+  comboBonuses: []
+  steps:
+  - stepLabel: Purify
+    effectType: 5
+    damageType: 0
+    applyToSelf: 1
+    scalesWithDie: 0
+    flatPower: 10
+    powerByDie: []
+    statusApplications: []
+  - stepLabel: Guard
+    effectType: 1
+    damageType: 0
+    applyToSelf: 1
+    scalesWithDie: 0
+    flatPower: 16
+    powerByDie: []
+    statusApplications: []
+  tooltipDescription: 

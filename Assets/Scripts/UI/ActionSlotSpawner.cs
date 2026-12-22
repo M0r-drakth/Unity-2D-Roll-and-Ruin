@@ -28,7 +28,7 @@ public class ActionSlotSpawner : MonoBehaviour
             return;
         }
 
-        // Wyczyść wszystkie dzieci kontenera (żeby stare/testowe guziki nie zostawały)
+        // Clear all container children (so old/test buttons do not remain)
         for (int i = slotsContainer.childCount - 1; i >= 0; i--)
         {
             GameObject child = slotsContainer.GetChild(i).gameObject;
@@ -37,7 +37,7 @@ public class ActionSlotSpawner : MonoBehaviour
         }
         spawnedSlots.Clear();
 
-        // Wygeneruj guzik dla każdej umiejętności z listy
+        // Generate a slot for each ability in the list
         foreach (var ability in equippedAbilities)
         {
             if (ability == null) continue;
@@ -45,28 +45,28 @@ public class ActionSlotSpawner : MonoBehaviour
             GameObject slotObj = Instantiate(actionSlotPrefab, slotsContainer);
             slotObj.name = $"{ability.displayName}Slot";
 
-            // Ustaw nazwę i zasady kości na tekście przycisku
+            // Set ability name and dice rules on the button text
             TMP_Text label = slotObj.GetComponentInChildren<TMP_Text>();
             if (label != null)
             {
                 label.text = $"{ability.displayName.ToUpper()}\n({ability.GetDiceRuleText()})";
             }
 
-            // Opcjonalnie pokoloruj lekko tło/ramkę, jeśli ma przypisany kolor
+            // Optionally tint the background/frame if a display color is assigned
             Image bg = slotObj.GetComponent<Image>();
             if (bg != null && ability.displayColor != Color.white)
             {
                 bg.color = Color.Lerp(Color.white, ability.displayColor, 0.2f);
             }
 
-            // Automatycznie podepnij tooltip z AbilityDefinition
+            // Automatically hook up tooltip from AbilityDefinition
             TooltipTrigger trigger = slotObj.GetComponent<TooltipTrigger>();
             if (trigger != null)
             {
                 trigger.SetAbility(ability);
             }
 
-            // Automatycznie podepnij logikę przyjmowania kości
+            // Automatically hook up dice acceptance logic
             AbilityActionSlot actionSlot = slotObj.GetComponent<AbilityActionSlot>();
             if (actionSlot != null)
             {

@@ -12,47 +12,54 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 000adabfb6b0d6c49ba4ae58587a5e58, type: 3}
   m_Name: Mend
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  id: heal
   displayName: Mend
   isCoreAction: 0
   isSingleUse: 0
   displayColor: {r: 0.5254902, g: 0.654902, b: 0.5372549, a: 1}
   icon: {fileID: 0}
+  castSfx: {fileID: 0}
+  hitSfx: {fileID: 0}
+  hitVfxPrefab: {fileID: 0}
   diceRequirement: 0
   minDieValue: 1
   maxDieValue: 6
   allowedValues: 
-  effectType: 2
-  damageType: 1
-  scalesWithDie: 1
-  flatPower: 0
-  powerByDie: []
   maxDiceCount: 2
   multiDiceCalculation: 0
   comboBonuses:
   - minDiceCount: 2
     bonusValue: 0
     multiplier: 2
-  statusApplications:
-  - status: {fileID: 11400000, guid: e265ae7ce4e16f44baaaf50c2f4d3698, type: 2}
-    stacks: 0
-    stackByDie:
-    - dieValue: 1
-      resultValue: 1
-    - dieValue: 2
-      resultValue: 1
-    - dieValue: 3
-      resultValue: 2
-    - dieValue: 4
-      resultValue: 2
-    - dieValue: 5
-      resultValue: 3
-    - dieValue: 6
-      resultValue: 3
+  steps:
+  - stepLabel: Heal + Regeneration
+    effectType: 3
+    damageType: 0
+    applyToSelf: 1
+    scalesWithDie: 1
+    flatPower: 0
+    powerByDie: []
+    statusApplications:
+    - status: {fileID: 11400000, guid: e265ae7ce4e16f44baaaf50c2f4d3698, type: 2}
+      stacks: 0
+      stackByDie:
+      - dieValue: 1
+        resultValue: 1
+      - dieValue: 2
+        resultValue: 1
+      - dieValue: 3
+        resultValue: 2
+      - dieValue: 4
+        resultValue: 2
+      - dieValue: 5
+        resultValue: 3
+      - dieValue: 6
+        resultValue: 3
   tooltipDescription: 'Multi-use (max 2, ANY).
 
     Heal <color=#6BCB77><b>HP</b></color> equal to the <b>sum of dice</b>.
 
     <b>Combo (2 dice):</b> total heal is <b>doubled</b> (e.g. 2 + 4 = 12 HP).
 
-    {statuses}'
+    {statuses}
+
+    <i>(Stacks based on the first die placed.)</i>'

@@ -12,21 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 000adabfb6b0d6c49ba4ae58587a5e58, type: 3}
   m_Name: Attack
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  id: attack
   displayName: Attack
   isCoreAction: 1
   isSingleUse: 0
   displayColor: {r: 0.9490196, g: 0.6392157, b: 0.22745098, a: 1}
   icon: {fileID: 0}
+  castSfx: {fileID: 0}
+  hitSfx: {fileID: 0}
+  hitVfxPrefab: {fileID: 0}
   diceRequirement: 0
   minDieValue: 1
   maxDieValue: 6
   allowedValues: 
-  effectType: 0
-  damageType: 1
-  scalesWithDie: 1
-  flatPower: 0
-  powerByDie: []
   maxDiceCount: 0
   multiDiceCalculation: 0
   comboBonuses:
@@ -36,7 +33,15 @@ MonoBehaviour:
   - minDiceCount: 3
     bonusValue: 8
     multiplier: 1
-  statusApplications: []
+  steps:
+  - stepLabel: Attack
+    effectType: 0
+    damageType: 1
+    applyToSelf: 0
+    scalesWithDie: 1
+    flatPower: 0
+    powerByDie: []
+    statusApplications: []
   tooltipDescription: 'Multi-use (ANY).
 
     Deal <color=#F4A261><b>Physical DMG</b></color> equal to the <b>sum of dice</b>.

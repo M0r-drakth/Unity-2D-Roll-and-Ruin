@@ -3,18 +3,18 @@ using System.Text.RegularExpressions;
 
 public static class TooltipFormatter
 {
-    // Centralna paleta kolorów (LoL-style + Twoje poprawki)
-    public const string PhysicalHex = "F2A33A"; // LoL AD - ciepły złoto-bursztynowy
-    public const string MagicalHex = "5CA8E6";  // LoL AP niebieski
-    public const string TrueDmgHex = "FFFFFF";  // czysty biały
-    public const string ArmorHex = "94A3B8";    // stalowo-szary (Defend + Armor)
-    public const string HealthHex = "86A789";   // wyblakła zieleń (HP / Heal / Regeneration)
-    public const string PoisonHex = "A3E635";   // jaskrawa trucizna (Poison / Blight)
-    public const string BurnHex = "EA580C";     // ogień (Burn) - mocniejszy pomarańcz
-    public const string BleedHex = "A8202C";    // ciemna krew (Bleed)
-    public const string ClarityHex = "BAE6FD";  // śnieżny jasnoniebieski (Clarity / Purify)
+    // Central color palette (LoL-style)
+    public const string PhysicalHex = "F2A33A"; // LoL AD - warm gold-amber
+    public const string MagicalHex = "5CA8E6";  // LoL AP blue
+    public const string TrueDmgHex = "FFFFFF";  // Pure white
+    public const string ArmorHex = "94A3B8";    // Steel gray (Defend + Armor)
+    public const string HealthHex = "86A789";   // Muted green (HP / Heal / Regeneration)
+    public const string PoisonHex = "A3E635";   // Bright poison green (Poison / Blight)
+    public const string BurnHex = "EA580C";     // Fire orange (Burn)
+    public const string BleedHex = "A8202C";    // Dark blood red (Bleed)
+    public const string ClarityHex = "BAE6FD";  // Snowy light blue (Clarity / Purify)
 
-    // Kolejność ma znaczenie: dłuższe frazy na górze
+    // Order matters: longer phrases first
     private static readonly (string Pattern, string ColorHex)[] Keywords = new[]
     {
         (@"\bPhysical DMG\b",   PhysicalHex),

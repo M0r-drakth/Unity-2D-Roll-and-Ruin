@@ -19,7 +19,7 @@ public class EnemyAIController : MonoBehaviour
     private UnitCombat selfCombat;
     private UnitCombat cachedPlayerTarget;
     private int turnIndex;
-    private readonly Dictionary<EnemyConditionalRule, int> ruleCooldowns = new Dictionary<EnemyConditionalRule, int>();
+    private readonly Dictionary<EnemyConditionalRuleDefinition, int> ruleCooldowns = new Dictionary<EnemyConditionalRuleDefinition, int>();
 
     public EnemyDefinition Definition => enemyDefinition;
     public EnemyIntent CurrentIntent { get; private set; }
@@ -105,7 +105,7 @@ public class EnemyAIController : MonoBehaviour
         return null;
     }
 
-    private bool EvaluateCondition(EnemyConditionalRule rule)
+    private bool EvaluateCondition(EnemyConditionalRuleDefinition rule)
     {
         if (selfCombat == null) return false;
 
@@ -150,94 +150,17 @@ public class EnemyAIController : MonoBehaviour
         return total;
     }
 
-    public void ExecuteCurrentIntent(UnitCombat playerTarget)
+    public void ExecuteCurrentIntent(UnitCombat playerTarget, CombatFX fx = null)
     {
         cachedPlayerTarget = playerTarget;
         if (selfCombat.IsDead || playerTarget.IsDead || CurrentIntent.move == null) return;
 
-        foreach (var action in CurrentIntent.move.actions)
+        foreach (var ability in CurrentIntent.move.actions)
         {
             if (selfCombat.IsDead || playerTarget.IsDead) break;
-            if (action == null) continue;
-            if (action.sourceType == EnemyActionSourceType.FromAbility && action.ability == null) continue;
+            if (ability == null) continue;
 
-            AbilityEffectType effectType = action.GetEffectType();
-            DamageType damageType = action.GetDamageType();
-            string displayName = action.GetDisplayName();
-            int power = action.GetEffectivePower();
-
-            switch (effectType)
-            {
-                case AbilityEffectType.Armor:
-                    selfCombat.AddArmor(power);
-                    ApplyActionStatuses(action, selfCombat);
-                    break;
-
-                case AbilityEffectType.Heal:
-                    selfCombat.Heal(power, $"{selfCombat.UnitName}'s {displayName}");
-                    ApplyActionStatuses(action, selfCombat);
-                    break;
-
-                case AbilityEffectType.Cleanse:
-                    if (selfCombat.Statuses != null)
-                        selfCombat.Statuses.ReduceAllStatuses(power);
-                    ApplyActionStatuses(action, selfCombat);
-                    break;
-
-                case AbilityEffectType.Damage:
-                    if (power > 0)
-                    {
-                        if (selfCombat.Statuses != null)
-                        {
-                            selfCombat.Statuses.TriggerBleedOnAttack(selfCombat);
-                            if (selfCombat.IsDead) return;
-                        }
-
-                        int finalDamage = selfCombat.Statuses != null
-                            ? selfCombat.Statuses.ModifyOutgoingDamage(power)
-                            : power;
-
-                        if (damageType == DamageType.True)
-                            playerTarget.TakeTrueDamage(finalDamage, $"{selfCombat.UnitName}'s {displayName}");
-                        else if (damageType == DamageType.Magical)
-                            playerTarget.TakeMagicalDamage(finalDamage, $"{selfCombat.UnitName}'s {displayName}");
-                        else
-                            playerTarget.TakePhysicalDamage(finalDamage, $"{selfCombat.UnitName}'s {displayName}");
-                    }
-                    ApplyActionStatuses(action, playerTarget);
-                    break;
-
-                case AbilityEffectType.ApplyStatus:
-                    ApplyActionStatuses(action, playerTarget);
-                    break;
-            }
-        }
-    }
-
-    private void ApplyActionStatuses(EnemyActionEntry action, UnitCombat target)
-    {
-        if (target == null || target.IsDead || target.Statuses == null) return;
-
-        if (action.sourceType == EnemyActionSourceType.Custom)
-        {
-            if (action.customStatuses == null) return;
-            foreach (var entry in action.customStatuses)
-            {
-                if (entry == null || entry.status == null || entry.stacks <= 0) continue;
-                target.Statuses.AddStatus(entry.status, entry.stacks);
-            }
-            return;
-        }
-
-        if (action.ability == null || action.ability.statusApplications == null) return;
-        foreach (var app in action.ability.statusApplications)
-        {
-            if (app == null || app.status == null) continue;
-            int stacks = action.statusStacksOverride > 0 ? action.statusStacksOverride : app.stacks;
-            if (stacks > 0)
-            {
-                target.Statuses.AddStatus(app.status, stacks);
-            }
+            AbilityExecutor.Execute(ability, selfCombat, playerTarget, fx);
         }
     }
 }

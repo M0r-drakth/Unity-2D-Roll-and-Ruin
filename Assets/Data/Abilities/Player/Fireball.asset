@@ -12,38 +12,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 000adabfb6b0d6c49ba4ae58587a5e58, type: 3}
   m_Name: Fireball
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  id: Fireball
   displayName: Fireball
   isCoreAction: 0
   isSingleUse: 1
   displayColor: {r: 0.91764706, g: 0.34509805, b: 0.047058824, a: 1}
   icon: {fileID: 0}
+  castSfx: {fileID: 0}
+  hitSfx: {fileID: 0}
+  hitVfxPrefab: {fileID: 0}
   diceRequirement: 2
   minDieValue: 1
   maxDieValue: 6
   allowedValues: 010000000300000005000000i
-  effectType: 0
-  damageType: 2
-  scalesWithDie: 1
-  flatPower: 0
-  powerByDie:
-  - dieValue: 1
-    resultValue: 2
-  - dieValue: 3
-    resultValue: 4
-  - dieValue: 5
-    resultValue: 7
   maxDiceCount: 0
   multiDiceCalculation: 0
   comboBonuses: []
-  statusApplications:
-  - status: {fileID: 11400000, guid: f3cdc6197e73a0f4ab38cc25a8febe53, type: 2}
-    stacks: 2
-    stackByDie:
+  steps:
+  - stepLabel: Fireball
+    effectType: 0
+    damageType: 2
+    applyToSelf: 0
+    scalesWithDie: 0
+    flatPower: 0
+    powerByDie:
     - dieValue: 1
-      resultValue: 1
+      resultValue: 2
     - dieValue: 3
-      resultValue: 3
+      resultValue: 4
     - dieValue: 5
-      resultValue: 5
+      resultValue: 7
+    statusApplications:
+    - status: {fileID: 11400000, guid: f3cdc6197e73a0f4ab38cc25a8febe53, type: 2}
+      stacks: 0
+      stackByDie:
+      - dieValue: 1
+        resultValue: 1
+      - dieValue: 3
+        resultValue: 3
+      - dieValue: 5
+        resultValue: 5
   tooltipDescription: "Single-use (1, 3, 5).\nDeal <color=#C77DFF><b>Magical DMG</b></color> based on die:\n1 \u2192 <b>2</b>  |  3 \u2192 <b>4</b>  |  5 \u2192 <b>7</b>\n{statuses}"

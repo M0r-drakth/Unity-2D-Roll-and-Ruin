@@ -122,7 +122,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     private void HandleClick()
     {
-        // Kliknięcie kości siedzącej w slocie zwraca ją od razu na tackę
+        // Clicking a die inside a slot immediately returns it to the tray
         if (IsPlacedInSlot)
         {
             ReturnToTray();
@@ -134,7 +134,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        // Jeśli kość była w slocie, wypnij ją przy rozpoczęciu przeciągania
+        // If the die was in a slot, detach it when starting a drag
         if (CurrentSlot != null)
         {
             BaseActionSlot prev = CurrentSlot;
@@ -164,7 +164,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        // Jeśli OnDrop nowego slotu nie przejął tej kości, wróć na tackę
+        // If the new slot's OnDrop did not accept this die, return it to the tray
         if (CurrentSlot == null)
         {
             ReturnToTray();

@@ -2,9 +2,10 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClickHandler
+public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
     [Header("Slot UI")]
     [SerializeField] protected TextMeshProUGUI previewText;
@@ -12,6 +13,7 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClic
 
     protected readonly List<DiceInstance> assignedDice = new List<DiceInstance>();
     private DiceTray cachedDiceTray;
+    private bool isPointerOver;
 
     protected virtual void Awake()
     {
@@ -45,10 +47,56 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClic
         }
     }
 
+    private void Update()
+    {
+        if (!isPointerOver || Keyboard.current == null) return;
+
+        int dieIndex = -1;
+        if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame)
+            dieIndex = 0;
+        else if (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame)
+            dieIndex = 1;
+        else if (Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame)
+            dieIndex = 2;
+
+        if (dieIndex == -1) return;
+
+        if (cachedDiceTray == null)
+            cachedDiceTray = FindFirstObjectByType<DiceTray>();
+
+        if (cachedDiceTray == null) return;
+
+        DiceInstance die = cachedDiceTray.GetDiceAt(dieIndex);
+        if (die == null) return;
+
+        // If this die is already in this slot, return it to the tray
+        if (die.CurrentSlot == this)
+        {
+            die.ReturnToTray();
+            return;
+        }
+
+        // Otherwise, assign it to this slot
+        if (TryAssignDice(die))
+        {
+            cachedDiceTray.ClearSelection();
+        }
+    }
+
     public abstract bool CanAcceptDice(int dieValue);
     protected abstract void OnDiceAccepted(DiceInstance die);
     protected abstract void OnDiceRemoved(DiceInstance die);
     protected abstract void UpdatePreview();
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        isPointerOver = true;
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        isPointerOver = false;
+    }
 
     public void OnDrop(PointerEventData eventData)
     {
@@ -78,7 +126,11 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClic
     {
         if (die == null || die.CurrentSlot == this) return false;
 
-        if (!CanAcceptDice(die.Value)) return false;
+        if (!CanAcceptDice(die.Value))
+        {
+            NotifyRejected(die.Value);
+            return false;
+        }
 
         if (die.CurrentSlot != null)
         {
@@ -96,6 +148,11 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClic
         OnDiceAccepted(die);
         UpdatePreview();
         return true;
+    }
+
+    protected virtual void NotifyRejected(int dieValue)
+    {
+        CombatLog.Add($"<color=#FF6B6B>Cannot use die {dieValue} in this slot.</color>");
     }
 
     public void DetachDice(DiceInstance die)

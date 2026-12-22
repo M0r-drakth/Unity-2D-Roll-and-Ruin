@@ -12,42 +12,39 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 000adabfb6b0d6c49ba4ae58587a5e58, type: 3}
   m_Name: Purify
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  id: purify
   displayName: Purify
   isCoreAction: 0
   isSingleUse: 1
   displayColor: {r: 0.7294118, g: 0.9019608, b: 0.99215686, a: 1}
   icon: {fileID: 0}
+  castSfx: {fileID: 0}
+  hitSfx: {fileID: 0}
+  hitVfxPrefab: {fileID: 0}
   diceRequirement: 1
   minDieValue: 3
   maxDieValue: 6
   allowedValues: 
-  effectType: 4
-  damageType: 1
-  scalesWithDie: 1
-  flatPower: 0
-  powerByDie:
-  - dieValue: 3
-    resultValue: 3
-  - dieValue: 4
-    resultValue: 4
-  - dieValue: 5
-    resultValue: 5
-  - dieValue: 6
-    resultValue: 6
   maxDiceCount: 0
   multiDiceCalculation: 0
   comboBonuses: []
-  statusApplications:
-  - status: {fileID: 11400000, guid: 02e4c7232e7fc11409ffcfd243e0d619, type: 2}
-    stacks: 0
-    stackByDie:
-    - dieValue: 3
-      resultValue: 1
-    - dieValue: 4
-      resultValue: 1
-    - dieValue: 5
-      resultValue: 2
-    - dieValue: 6
-      resultValue: 2
+  steps:
+  - stepLabel: Cleanse + Clarity
+    effectType: 5
+    damageType: 0
+    applyToSelf: 1
+    scalesWithDie: 1
+    flatPower: 0
+    powerByDie: []
+    statusApplications:
+    - status: {fileID: 11400000, guid: 02e4c7232e7fc11409ffcfd243e0d619, type: 2}
+      stacks: 0
+      stackByDie:
+      - dieValue: 3
+        resultValue: 1
+      - dieValue: 4
+        resultValue: 2
+      - dieValue: 5
+        resultValue: 2
+      - dieValue: 6
+        resultValue: 3
   tooltipDescription: "Single-use (3\u20136).\nRemove <color=#90E0EF><b>debuff stacks</b></color> equal to the die value (<b>3\u20136</b>), starting from highest priority.\n{statuses}"

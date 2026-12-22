@@ -4,10 +4,14 @@ using UnityEngine;
 [RequireComponent(typeof(StatusController))]
 public class UnitCombat : MonoBehaviour
 {
+    [Header("Defense Limits")]
+    [SerializeField] private int maxArmor = 50; // 0 = no cap
+
     public string UnitName { get; private set; }
     public int MaxHP { get; private set; }
     public int CurrentHP { get; private set; }
     public int CurrentArmor { get; private set; }
+    public int MaxArmor => maxArmor;
     public bool IsDead => CurrentHP <= 0;
 
     public StatusController Statuses { get; private set; }
@@ -37,13 +41,6 @@ public class UnitCombat : MonoBehaviour
 
     public void OnTurnStart()
     {
-        if (CurrentArmor > 0)
-        {
-            CurrentArmor = 0;
-            CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName}'s temporary Armor expired.</color>");
-            OnStatsChanged?.Invoke();
-        }
-
         if (Statuses != null)
         {
             Statuses.ProcessTurnStartEffects(this);
@@ -53,8 +50,33 @@ public class UnitCombat : MonoBehaviour
     public void AddArmor(int amount)
     {
         if (amount <= 0 || IsDead) return;
-        CurrentArmor += amount;
-        CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} gained +{amount} Armor (Armor: {CurrentArmor}).</color>");
+
+        int prevArmor = CurrentArmor;
+        CurrentArmor = maxArmor > 0 ? Mathf.Min(maxArmor, CurrentArmor + amount) : CurrentArmor + amount;
+        int gained = CurrentArmor - prevArmor;
+
+        if (gained <= 0 && maxArmor > 0)
+        {
+            CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} is already at max Armor ({maxArmor}).</color>");
+        }
+        else if (gained < amount && maxArmor > 0)
+        {
+            CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} gained +{gained} Armor (capped at {maxArmor}).</color>");
+        }
+        else
+        {
+            CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} gained +{gained} Armor (Armor: {CurrentArmor}).</color>");
+        }
+
+        OnStatsChanged?.Invoke();
+    }
+
+    public void RemoveArmor(int amount, string sourceLabel = "Armor Break")
+    {
+        if (amount <= 0 || IsDead || CurrentArmor <= 0) return;
+        int removed = Mathf.Min(CurrentArmor, amount);
+        CurrentArmor -= removed;
+        CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} lost -{removed} Armor from {sourceLabel} (Armor: {CurrentArmor}).</color>");
         OnStatsChanged?.Invoke();
     }
 

@@ -1,0 +1,2952 @@
+﻿=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Editor\AbilityDefinitionEditor.cs ===
+using UnityEditor;
+
+[CustomEditor(typeof(AbilityDefinition))]
+public class AbilityDefinitionEditor : Editor
+{
+    public override void OnInspectorGUI()
+    {
+        serializedObject.Update();
+
+        // Identity
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("displayName"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("isCoreAction"));
+        var singleUseProp = serializedObject.FindProperty("isSingleUse");
+        EditorGUILayout.PropertyField(singleUseProp);
+
+        // Visuals
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("displayColor"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("icon"));
+
+        // Audio & VFX
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("castSfx"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("hitSfx"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("hitVfxPrefab"));
+
+        // Dice Requirements
+        var diceReqProp = serializedObject.FindProperty("diceRequirement");
+        EditorGUILayout.PropertyField(diceReqProp);
+
+        var reqType = (DiceRequirementType)diceReqProp.enumValueIndex;
+        if (reqType == DiceRequirementType.Range)
+        {
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("minDieValue"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("maxDieValue"));
+        }
+        else if (reqType == DiceRequirementType.SpecificValues)
+        {
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("allowedValues"), true);
+        }
+
+        // Multi-Use Scaling
+        if (!singleUseProp.boolValue)
+        {
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("maxDiceCount"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("multiDiceCalculation"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("comboBonuses"), true);
+        }
+
+        // Multi-Effect Steps
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("steps"), true);
+
+        // Tooltip Template
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("tooltipDescription"));
+
+        serializedObject.ApplyModifiedProperties();
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Editor\AbilityEffectStepDrawer.cs ===
+using UnityEditor;
+using UnityEngine;
+
+[CustomPropertyDrawer(typeof(AbilityEffectStep))]
+public class AbilityEffectStepDrawer : PropertyDrawer
+{
+    public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
+    {
+        if (!property.isExpanded)
+            return EditorGUIUtility.singleLineHeight;
+
+        float height = EditorGUIUtility.singleLineHeight; // foldout
+        float spacing = EditorGUIUtility.standardVerticalSpacing;
+
+        SerializedProperty effectType = property.FindPropertyRelative("effectType");
+        bool isDamage = (AbilityEffectType)effectType.enumValueIndex == AbilityEffectType.Damage;
+
+        height += spacing + EditorGUI.GetPropertyHeight(property.FindPropertyRelative("stepLabel"));
+        height += spacing + EditorGUI.GetPropertyHeight(effectType);
+
+        if (isDamage)
+            height += spacing + EditorGUI.GetPropertyHeight(property.FindPropertyRelative("damageType"));
+
+        height += spacing + EditorGUI.GetPropertyHeight(property.FindPropertyRelative("applyToSelf"));
+        height += spacing + EditorGUI.GetPropertyHeight(property.FindPropertyRelative("scalesWithDie"));
+        height += spacing + EditorGUI.GetPropertyHeight(property.FindPropertyRelative("flatPower"));
+        height += spacing + EditorGUI.GetPropertyHeight(property.FindPropertyRelative("powerByDie"), true);
+        height += spacing + EditorGUI.GetPropertyHeight(property.FindPropertyRelative("statusApplications"), true);
+
+        return height;
+    }
+
+    public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
+    {
+        EditorGUI.BeginProperty(position, label, property);
+
+        Rect rect = new Rect(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
+        property.isExpanded = EditorGUI.Foldout(rect, property.isExpanded, label, true);
+
+        if (property.isExpanded)
+        {
+            EditorGUI.indentLevel++;
+            float spacing = EditorGUIUtility.standardVerticalSpacing;
+            float y = rect.yMax + spacing;
+
+            SerializedProperty effectType = property.FindPropertyRelative("effectType");
+            bool isDamage = (AbilityEffectType)effectType.enumValueIndex == AbilityEffectType.Damage;
+
+            DrawProp(ref y, position, property.FindPropertyRelative("stepLabel"), spacing);
+            DrawProp(ref y, position, effectType, spacing);
+
+            if (isDamage)
+                DrawProp(ref y, position, property.FindPropertyRelative("damageType"), spacing);
+
+            DrawProp(ref y, position, property.FindPropertyRelative("applyToSelf"), spacing);
+            DrawProp(ref y, position, property.FindPropertyRelative("scalesWithDie"), spacing);
+            DrawProp(ref y, position, property.FindPropertyRelative("flatPower"), spacing);
+            DrawProp(ref y, position, property.FindPropertyRelative("powerByDie"), spacing, true);
+            DrawProp(ref y, position, property.FindPropertyRelative("statusApplications"), spacing, true);
+
+            EditorGUI.indentLevel--;
+        }
+
+        EditorGUI.EndProperty();
+    }
+
+    private void DrawProp(ref float y, Rect position, SerializedProperty prop, float spacing, bool includeChildren = false)
+    {
+        float h = EditorGUI.GetPropertyHeight(prop, includeChildren);
+        Rect r = new Rect(position.x, y, position.width, h);
+        EditorGUI.PropertyField(r, prop, includeChildren);
+        y += h + spacing;
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Editor\AssetsEditorEnemyDefinitionEditor.cs ===
+using UnityEngine;
+
+public class AssetsEditorEnemyDefinitionEditor
+{
+    
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Editor\EnemyDefinitionEditor.cs ===
+using UnityEditor;
+using UnityEngine;
+
+[CustomEditor(typeof(EnemyDefinition))]
+public class EnemyDefinitionEditor : Editor
+{
+    private SerializedProperty enemyNameProp;
+    private SerializedProperty maxHPProp;
+    private SerializedProperty portraitProp;
+    private SerializedProperty rotationProp;
+    private SerializedProperty conditionalRulesProp;
+
+    private void OnEnable()
+    {
+        enemyNameProp = serializedObject.FindProperty("enemyName");
+        maxHPProp = serializedObject.FindProperty("maxHP");
+        portraitProp = serializedObject.FindProperty("portrait");
+        rotationProp = serializedObject.FindProperty("rotation");
+        conditionalRulesProp = serializedObject.FindProperty("conditionalRules");
+    }
+
+    public override void OnInspectorGUI()
+    {
+        serializedObject.Update();
+
+        // Identity (header comes from [Header("Identity")] in EnemyDefinition)
+        EditorGUILayout.PropertyField(enemyNameProp);
+        EditorGUILayout.PropertyField(maxHPProp);
+        EditorGUILayout.PropertyField(portraitProp);
+
+        EditorGUILayout.Space();
+
+        // Default Action Sequence (header comes from [Header("Default Action Sequence")] in EnemyDefinition)
+        EditorGUILayout.PropertyField(rotationProp, true);
+
+        EditorGUILayout.Space();
+
+        // AI Overrides
+        EditorGUILayout.LabelField("AI Overrides", EditorStyles.boldLabel);
+        DrawConditionalRulesList();
+
+        serializedObject.ApplyModifiedProperties();
+    }
+
+    private void DrawConditionalRulesList()
+    {
+        EditorGUILayout.BeginHorizontal();
+        conditionalRulesProp.isExpanded = EditorGUILayout.Foldout(
+            conditionalRulesProp.isExpanded,
+            "Conditional Rules",
+            true
+        );
+        int newSize = EditorGUILayout.IntField(conditionalRulesProp.arraySize, GUILayout.Width(48f));
+        if (newSize >= 0 && newSize != conditionalRulesProp.arraySize)
+        {
+            conditionalRulesProp.arraySize = newSize;
+        }
+        EditorGUILayout.EndHorizontal();
+
+        if (!conditionalRulesProp.isExpanded)
+            return;
+
+        EditorGUI.indentLevel++;
+        for (int i = 0; i < conditionalRulesProp.arraySize; i++)
+        {
+            SerializedProperty item = conditionalRulesProp.GetArrayElementAtIndex(i);
+            EditorGUILayout.PropertyField(item, new GUIContent($"Rule {i + 1}"));
+        }
+
+        EditorGUILayout.BeginHorizontal();
+        GUILayout.FlexibleSpace();
+        if (GUILayout.Button("+", GUILayout.Width(24f)))
+        {
+            conditionalRulesProp.arraySize++;
+        }
+        EditorGUI.BeginDisabledGroup(conditionalRulesProp.arraySize == 0);
+        if (GUILayout.Button("-", GUILayout.Width(24f)))
+        {
+            conditionalRulesProp.arraySize--;
+        }
+        EditorGUI.EndDisabledGroup();
+        EditorGUILayout.EndHorizontal();
+        EditorGUI.indentLevel--;
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Editor\EnemyMoveSetDrawer.cs ===
+using System.Text.RegularExpressions;
+using UnityEditor;
+using UnityEngine;
+
+[CustomPropertyDrawer(typeof(EnemyMoveSet))]
+public class EnemyMoveSetDrawer : PropertyDrawer
+{
+    public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
+    {
+        float line = EditorGUIUtility.singleLineHeight;
+        float spacing = EditorGUIUtility.standardVerticalSpacing;
+
+        if (!property.isExpanded)
+            return line;
+
+        SerializedProperty actionsProp = property.FindPropertyRelative("actions");
+        float height = line; // Sequence foldout + count field
+
+        for (int i = 0; i < actionsProp.arraySize; i++)
+        {
+            height += spacing + line;
+        }
+
+        // Small row for + / - buttons
+        height += spacing + line;
+        return height;
+    }
+
+    public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
+    {
+        float line = EditorGUIUtility.singleLineHeight;
+        float spacing = EditorGUIUtility.standardVerticalSpacing;
+
+        // Turn "Element 0" into "Sequence 1"
+        string customTitle = label.text;
+        Match match = Regex.Match(label.text, @"Element (\d+)");
+        if (match.Success && int.TryParse(match.Groups[1].Value, out int index))
+        {
+            customTitle = $"Sequence {index + 1}";
+        }
+
+        SerializedProperty actionsProp = property.FindPropertyRelative("actions");
+
+        // Header row: foldout on left, array size on right
+        Rect headerRect = new Rect(position.x, position.y, position.width - 52f, line);
+        Rect sizeRect = new Rect(position.x + position.width - 48f, position.y, 48f, line);
+
+        property.isExpanded = EditorGUI.Foldout(headerRect, property.isExpanded, customTitle, true);
+        int newSize = EditorGUI.IntField(sizeRect, actionsProp.arraySize);
+        if (newSize >= 0 && newSize != actionsProp.arraySize)
+        {
+            actionsProp.arraySize = newSize;
+        }
+
+        if (!property.isExpanded)
+            return;
+
+        EditorGUI.indentLevel++;
+        float y = position.y + line + spacing;
+
+        for (int i = 0; i < actionsProp.arraySize; i++)
+        {
+            SerializedProperty item = actionsProp.GetArrayElementAtIndex(i);
+            Rect itemRect = new Rect(position.x, y, position.width, line);
+            EditorGUI.PropertyField(itemRect, item, new GUIContent($"Action {i + 1}"));
+            y += line + spacing;
+        }
+
+        // + / - buttons at the bottom right
+        Rect plusRect = new Rect(position.x + position.width - 52f, y, 24f, line);
+        Rect minusRect = new Rect(position.x + position.width - 24f, y, 24f, line);
+
+        if (GUI.Button(plusRect, "+"))
+        {
+            actionsProp.arraySize++;
+        }
+
+        EditorGUI.BeginDisabledGroup(actionsProp.arraySize == 0);
+        if (GUI.Button(minusRect, "-"))
+        {
+            actionsProp.arraySize--;
+        }
+        EditorGUI.EndDisabledGroup();
+
+        EditorGUI.indentLevel--;
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Abilities\AbilityDefinition.cs ===
+using System;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+
+public enum AbilityEffectType
+{
+    Damage,
+    Armor,
+    StripArmor,
+    Heal,
+    ApplyStatus,
+    Cleanse
+}
+
+public enum DamageType
+{
+    None,
+    Physical,
+    Magical,
+    True
+}
+
+public enum DiceRequirementType
+{
+    Any,
+    Range,
+    SpecificValues
+}
+
+public enum MultiDiceCalculation
+{
+    Sum,
+    Multiply
+}
+
+[Serializable]
+public class DieValueMapping
+{
+    public int dieValue = 1;
+    public int resultValue = 1;
+}
+
+[Serializable]
+public class ComboBonusMapping
+{
+    public int minDiceCount = 2;
+    public int bonusValue = 0;
+    public float multiplier = 1f;
+}
+
+[Serializable]
+public class StatusApplication
+{
+    public StatusDefinition status;
+    public int stacks = 1;
+
+    [Tooltip("Optional table: specific die -> exact stack count (e.g. 1->5, 2->2, 3->10). For multi-use abilities, the first placed die is checked.")]
+    public List<DieValueMapping> stackByDie = new List<DieValueMapping>();
+
+    public int GetStacksForDie(int dieValue)
+    {
+        if (stackByDie != null && stackByDie.Count > 0)
+        {
+            for (int i = 0; i < stackByDie.Count; i++)
+            {
+                if (stackByDie[i].dieValue == dieValue)
+                    return stackByDie[i].resultValue;
+            }
+        }
+        return stacks;
+    }
+
+    public string GetStacksSummary(string resultColorHex = null)
+    {
+        bool useColor = !string.IsNullOrEmpty(resultColorHex);
+
+        if (stackByDie != null && stackByDie.Count > 0)
+        {
+            List<string> parts = new List<string>();
+            for (int i = 0; i < stackByDie.Count; i++)
+            {
+                string resultText = useColor
+                    ? $"<color=#{resultColorHex}><b>{stackByDie[i].resultValue}</b></color>"
+                    : stackByDie[i].resultValue.ToString();
+
+                parts.Add($"{stackByDie[i].dieValue}â†’{resultText}");
+            }
+            return string.Join(", ", parts);
+        }
+
+        return useColor
+            ? $"<color=#{resultColorHex}><b>{stacks}</b></color>"
+            : stacks.ToString();
+    }
+}
+
+[Serializable]
+public class AbilityEffectStep
+{
+    [Tooltip("Optional step name in the Inspector (e.g. 'Guard', 'Bash', 'Strip').")]
+    public string stepLabel;
+
+    public AbilityEffectType effectType = AbilityEffectType.Damage;
+    public DamageType damageType = DamageType.Physical;
+
+    [Tooltip("If checked, the effect targets the caster (e.g. Armor, Heal, Cleanse, Buff).")]
+    public bool applyToSelf = false;
+
+    public bool scalesWithDie = false;
+    public int flatPower = 0;
+
+    [Tooltip("Optional table for single-use: specific die -> step power.")]
+    public List<DieValueMapping> powerByDie = new List<DieValueMapping>();
+
+    [Tooltip("Statuses applied by this step (defaults to the same target as the step effect).")]
+    public List<StatusApplication> statusApplications = new List<StatusApplication>();
+
+    public int GetPower(int dieValue, int? powerOverride = null)
+    {
+        if (powerOverride.HasValue && powerOverride.Value > 0)
+            return powerOverride.Value;
+
+        if (powerByDie != null && powerByDie.Count > 0)
+        {
+            for (int i = 0; i < powerByDie.Count; i++)
+            {
+                if (powerByDie[i].dieValue == dieValue)
+                    return Mathf.Max(0, powerByDie[i].resultValue);
+            }
+        }
+
+        return scalesWithDie
+            ? Mathf.Max(0, dieValue + flatPower)
+            : Mathf.Max(0, flatPower);
+    }
+}
+
+[CreateAssetMenu(fileName = "NewAbility", menuName = "Roll && Ruin/Ability Definition")]
+public class AbilityDefinition : ScriptableObject
+{
+    [Header("Identity")]
+    public string displayName;
+    public bool isCoreAction = false;
+    public bool isSingleUse = true;
+
+    [Header("Visuals")]
+    public Color displayColor = Color.white;
+    public Sprite icon;
+
+    [Header("Audio & VFX")]
+    [Tooltip("Sound played when the ability is cast.")]
+    public AudioClip castSfx;
+    [Tooltip("Sound played on target hit (or when the effect is applied).")]
+    public AudioClip hitSfx;
+    [Tooltip("VFX prefab spawned on the target on hit.")]
+    public GameObject hitVfxPrefab;
+
+    [Header("Dice Requirements")]
+    public DiceRequirementType diceRequirement = DiceRequirementType.Any;
+    public int minDieValue = 1;
+    public int maxDieValue = 6;
+    public int[] allowedValues;
+
+    [Header("Multi-Use Scaling")]
+    [Tooltip("Maximum number of dice in the slot (0 = unlimited).")]
+    public int maxDiceCount = 0;
+
+    [Tooltip("How to combine multiple dice: Sum or Multiply.")]
+    public MultiDiceCalculation multiDiceCalculation = MultiDiceCalculation.Sum;
+
+    [Tooltip("Bonuses for the number of placed dice (e.g. 2+ dice -> +3 or x2).")]
+    public List<ComboBonusMapping> comboBonuses = new List<ComboBonusMapping>();
+
+    [Tooltip("All steps executed in order by this ability.")]
+    public List<AbilityEffectStep> steps = new List<AbilityEffectStep>();
+
+    [Header("Tooltip Template")]
+    [Tooltip("Placeholders: {name}, {dice}, {useType}, {statuses}, {combo}")]
+    [TextArea(2, 4)]
+    public string tooltipDescription;
+
+    public bool HasSteps => steps != null && steps.Count > 0;
+    public AbilityEffectStep PrimaryStep => HasSteps ? steps[0] : null;
+
+    public string GetDiceRuleText()
+    {
+        return diceRequirement switch
+        {
+            DiceRequirementType.Any => "ANY",
+            DiceRequirementType.Range => $"{minDieValue}-{maxDieValue}",
+            DiceRequirementType.SpecificValues => allowedValues != null && allowedValues.Length > 0
+                ? string.Join(", ", allowedValues)
+                : "NONE",
+            _ => "ANY"
+        };
+    }
+
+    public bool CanAcceptDie(int dieValue)
+    {
+        switch (diceRequirement)
+        {
+            case DiceRequirementType.Any:
+                return true;
+
+            case DiceRequirementType.Range:
+                return dieValue >= minDieValue && dieValue <= maxDieValue;
+
+            case DiceRequirementType.SpecificValues:
+                if (allowedValues == null) return false;
+                for (int i = 0; i < allowedValues.Length; i++)
+                {
+                    if (allowedValues[i] == dieValue)
+                        return true;
+                }
+                return false;
+
+            default:
+                return false;
+        }
+    }
+
+    private ComboBonusMapping GetBestCombo(int diceCount)
+    {
+        if (isSingleUse || comboBonuses == null || comboBonuses.Count == 0)
+            return null;
+
+        int bestMin = -1;
+        ComboBonusMapping best = null;
+        for (int i = 0; i < comboBonuses.Count; i++)
+        {
+            if (diceCount >= comboBonuses[i].minDiceCount && comboBonuses[i].minDiceCount > bestMin)
+            {
+                bestMin = comboBonuses[i].minDiceCount;
+                best = comboBonuses[i];
+            }
+        }
+        return best;
+    }
+
+    public int GetComboBonus(int diceCount)
+    {
+        var best = GetBestCombo(diceCount);
+        return best != null ? best.bonusValue : 0;
+    }
+
+    public float GetComboMultiplier(int diceCount)
+    {
+        var best = GetBestCombo(diceCount);
+        return (best != null && best.multiplier > 0f) ? best.multiplier : 1f;
+    }
+
+    public string GetComboSummary()
+    {
+        if (isSingleUse || comboBonuses == null || comboBonuses.Count == 0)
+            return string.Empty;
+
+        List<string> parts = new List<string>();
+        for (int i = 0; i < comboBonuses.Count; i++)
+        {
+            var c = comboBonuses[i];
+            List<string> effects = new List<string>();
+            if (c.multiplier != 1f) effects.Add($"x{c.multiplier}");
+            if (c.bonusValue != 0) effects.Add($"+{c.bonusValue}");
+            if (effects.Count == 0) continue;
+
+            parts.Add($"{c.minDiceCount}+ dice = {string.Join(" ", effects)}");
+        }
+        return parts.Count > 0 ? "Combo: " + string.Join(", ", parts) + "." : string.Empty;
+    }
+
+    public string GetFormattedTooltip()
+    {
+        string colorHex = ColorUtility.ToHtmlStringRGB(displayColor);
+        string coloredName = $"<color=#{colorHex}>{displayName}</color>";
+        string useType = isSingleUse
+            ? "Single-use"
+            : (maxDiceCount > 0 ? $"Multi-use (max {maxDiceCount})" : "Multi-use");
+        string diceText = GetDiceRuleText();
+        string comboText = GetComboSummary();
+
+        StringBuilder statusesBuilder = new StringBuilder();
+        if (steps != null)
+        {
+            for (int s = 0; s < steps.Count; s++)
+            {
+                var step = steps[s];
+                if (step == null || step.statusApplications == null) continue;
+
+                for (int i = 0; i < step.statusApplications.Count; i++)
+                {
+                    var app = step.statusApplications[i];
+                    if (app == null || app.status == null) continue;
+
+                    if (statusesBuilder.Length > 0)
+                        statusesBuilder.AppendLine();
+
+                    string sHex = ColorUtility.ToHtmlStringRGB(app.status.displayColor);
+                    string coloredStacks = app.GetStacksSummary(sHex);
+                    string coloredStatusName = $"<color=#{sHex}>{app.status.displayName}</color>";
+                    statusesBuilder.Append($"â€˘ Applies {coloredStacks} {coloredStatusName}: {app.status.GetFormattedTooltip()}");
+                }
+            }
+        }
+
+        string statusesBlock = statusesBuilder.ToString();
+
+        if (string.IsNullOrEmpty(tooltipDescription))
+        {
+            return statusesBlock;
+        }
+
+        return tooltipDescription
+            .Replace("{name}", coloredName)
+            .Replace("{dice}", diceText)
+            .Replace("{useType}", useType)
+            .Replace("{statuses}", statusesBlock)
+            .Replace("{combo}", comboText)
+            .Trim();
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Abilities\AbilityExecutor.cs ===
+using System.Collections.Generic;
+using UnityEngine;
+
+public static class AbilityExecutor
+{
+    public static void Execute(
+        AbilityDefinition ability,
+        UnitCombat caster,
+        UnitCombat target,
+        CombatFX fx = null,
+        int dieValue = 0,
+        int? calculatedPowerOverride = null,
+        int? statusStacksOverride = null)
+    {
+        if (ability == null || caster == null || caster.IsDead || !ability.HasSteps) return;
+
+        fx?.PlayCast(ability);
+
+        foreach (var step in ability.steps)
+        {
+            if (step == null || caster.IsDead) break;
+
+            UnitCombat stepTarget = step.applyToSelf ? caster : target;
+            int power = step.GetPower(dieValue, calculatedPowerOverride);
+
+            ExecuteSingleEffect(
+                ability.displayName,
+                step.effectType,
+                step.damageType,
+                power,
+                step.statusApplications,
+                caster,
+                stepTarget,
+                dieValue,
+                statusStacksOverride);
+
+            fx?.PlayHit(ability, stepTarget != null ? stepTarget.transform : caster.transform);
+        }
+    }
+
+    private static void ExecuteSingleEffect(
+        string abilityName,
+        AbilityEffectType effectType,
+        DamageType damageType,
+        int rawPower,
+        List<StatusApplication> statuses,
+        UnitCombat caster,
+        UnitCombat target,
+        int dieValue,
+        int? statusStacksOverride)
+    {
+        string sourceLabel = string.IsNullOrEmpty(abilityName)
+            ? effectType.ToString()
+            : $"{caster.UnitName}'s {abilityName}";
+
+        switch (effectType)
+        {
+            case AbilityEffectType.Armor:
+                if (target != null && !target.IsDead && rawPower > 0)
+                    target.AddArmor(rawPower);
+                ApplyStatuses(statuses, target, dieValue, statusStacksOverride);
+                break;
+
+            case AbilityEffectType.StripArmor:
+                if (target != null && !target.IsDead && rawPower > 0)
+                    target.RemoveArmor(rawPower, sourceLabel);
+                ApplyStatuses(statuses, target, dieValue, statusStacksOverride);
+                break;
+
+            case AbilityEffectType.Heal:
+                if (target != null && !target.IsDead && rawPower > 0)
+                    target.Heal(rawPower, abilityName);
+                ApplyStatuses(statuses, target, dieValue, statusStacksOverride);
+                break;
+
+            case AbilityEffectType.Cleanse:
+                if (target != null && !target.IsDead && rawPower > 0 && target.Statuses != null)
+                    target.Statuses.ReduceAllStatuses(rawPower);
+                ApplyStatuses(statuses, target, dieValue, statusStacksOverride);
+                break;
+
+            case AbilityEffectType.Damage:
+                if (target != null && !target.IsDead && rawPower > 0)
+                {
+                    if (caster.Statuses != null)
+                    {
+                        caster.Statuses.TriggerBleedOnAttack(caster);
+                        if (caster.IsDead) return;
+                    }
+
+                    int finalDamage = caster.Statuses != null
+                        ? caster.Statuses.ModifyOutgoingDamage(rawPower)
+                        : rawPower;
+
+                    if (damageType == DamageType.True)
+                        target.TakeTrueDamage(finalDamage, sourceLabel);
+                    else if (damageType == DamageType.Magical)
+                        target.TakeMagicalDamage(finalDamage, sourceLabel);
+                    else
+                        target.TakePhysicalDamage(finalDamage, sourceLabel);
+                }
+                ApplyStatuses(statuses, target, dieValue, statusStacksOverride);
+                break;
+
+            case AbilityEffectType.ApplyStatus:
+                ApplyStatuses(statuses, target, dieValue, statusStacksOverride);
+                break;
+        }
+    }
+
+    private static void ApplyStatuses(
+        List<StatusApplication> statuses,
+        UnitCombat target,
+        int dieValue,
+        int? statusStacksOverride)
+    {
+        if (statuses == null || target == null || target.IsDead || target.Statuses == null) return;
+
+        foreach (var app in statuses)
+        {
+            if (app == null || app.status == null) continue;
+            int stacks = statusStacksOverride.HasValue && statusStacksOverride.Value > 0
+                ? statusStacksOverride.Value
+                : (dieValue > 0 ? app.GetStacksForDie(dieValue) : app.stacks);
+
+            if (stacks > 0)
+            {
+                target.Statuses.AddStatus(app.status, stacks);
+            }
+        }
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Core\BattleManager.cs ===
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public enum BattleState
+{
+    PlayerTurn,
+    EnemyTurn,
+    Victory,
+    Defeat
+}
+
+public class BattleManager : MonoBehaviour
+{
+    [Header("Combatants")]
+    [SerializeField] private UnitCombat playerUnit;
+    [SerializeField] private UnitCombat enemyUnit;
+    [SerializeField] private EnemyAIController enemyAI;
+
+    [Header("Player Setup")]
+    [SerializeField] private string playerName = "Hero";
+    [SerializeField] private int playerMaxHP = 100;
+
+    [Header("Player Controls")]
+    [SerializeField] private DiceTray diceTray;
+    [SerializeField] private ActionSlotSpawner actionSlotSpawner;
+    [SerializeField] private Button endTurnButton;
+
+    [Header("Turn Pacing")]
+    [SerializeField] private float actionDelay = 1f;
+    [SerializeField] private float betweenTurnsDelay = 1.5f;
+    [SerializeField] private float turnStartDelay = 1.2f;
+
+    [Header("FX")]
+    [SerializeField] private CombatFX combatFX;
+
+    private bool isResolvingTurn = false;
+
+    public BattleState CurrentState { get; private set; }
+    public event Action<BattleState> OnBattleStateChanged;
+
+    private void Awake()
+    {
+        if (endTurnButton != null)
+        {
+            endTurnButton.onClick.AddListener(OnEndTurnClicked);
+        }
+
+        if (playerUnit != null) playerUnit.OnUnitDied += HandleUnitDied;
+        if (enemyUnit != null) enemyUnit.OnUnitDied += HandleUnitDied;
+    }
+
+    private void Start()
+    {
+        StartBattle();
+    }
+
+    public void StartBattle()
+    {
+        StopAllCoroutines();
+        isResolvingTurn = false;
+
+        CombatLog.Clear();
+        CombatLog.Add("<b>--- BATTLE STARTED ---</b>");
+
+        string enemyName = (enemyAI != null && enemyAI.Definition != null)
+            ? enemyAI.Definition.enemyName
+            : "Enemy";
+        int enemyHP = (enemyAI != null && enemyAI.Definition != null)
+            ? enemyAI.Definition.maxHP
+            : 100;
+
+        playerUnit.Initialize(playerName, playerMaxHP);
+        enemyUnit.Initialize(enemyName, enemyHP);
+
+        if (enemyAI != null)
+        {
+            enemyAI.SetTarget(playerUnit);
+            enemyAI.ResetRotation();
+        }
+
+        StartPlayerTurn();
+    }
+
+    private void StartPlayerTurn()
+    {
+        if (playerUnit.IsDead || enemyUnit.IsDead) return;
+        StartCoroutine(StartPlayerTurnRoutine());
+    }
+
+    private IEnumerator StartPlayerTurnRoutine()
+    {
+        CurrentState = BattleState.PlayerTurn;
+        OnBattleStateChanged?.Invoke(CurrentState);
+
+        CombatLog.Add("<b><color=#FFD166>--- YOUR TURN ---</color></b>");
+        Canvas.ForceUpdateCanvases();
+        yield return new WaitForSeconds(turnStartDelay * 0.5f);
+
+        playerUnit.OnTurnStart();
+        Canvas.ForceUpdateCanvases();
+        if (playerUnit.IsDead) yield break;
+
+        ResetAllActionSlots();
+        diceTray.RollNewTurn();
+
+        isResolvingTurn = false;
+        if (endTurnButton != null) endTurnButton.interactable = true;
+    }
+
+    private void OnEndTurnClicked()
+    {
+        if (CurrentState != BattleState.PlayerTurn || isResolvingTurn) return;
+
+        isResolvingTurn = true;
+        if (endTurnButton != null) endTurnButton.interactable = false;
+
+        StartCoroutine(ResolveTurnSequence());
+    }
+
+    private IEnumerator ResolveTurnSequence()
+    {
+        yield return StartCoroutine(ResolvePlayerActionsRoutine());
+
+        if (!enemyUnit.IsDead && !playerUnit.IsDead)
+        {
+            yield return new WaitForSeconds(betweenTurnsDelay);
+            yield return StartCoroutine(EnemyTurnRoutine());
+        }
+        else
+        {
+            isResolvingTurn = false;
+        }
+    }
+
+    private IEnumerator ResolvePlayerActionsRoutine()
+    {
+        if (actionSlotSpawner == null) yield break;
+
+        List<AbilityActionSlot> slots = actionSlotSpawner.GetActiveSlots();
+
+        foreach (var slot in slots)
+        {
+            if (slot == null || !slot.IsOccupied || slot.Ability == null) continue;
+            if (playerUnit.IsDead || enemyUnit.IsDead) yield break;
+
+            AbilityExecutor.Execute(
+                slot.Ability,
+                playerUnit,
+                enemyUnit,
+                combatFX,
+                slot.PlacedDieValue,
+                slot.CalculatePower());
+
+            Canvas.ForceUpdateCanvases();
+            yield return new WaitForSeconds(actionDelay);
+        }
+    }
+
+    private IEnumerator EnemyTurnRoutine()
+    {
+        CurrentState = BattleState.EnemyTurn;
+        OnBattleStateChanged?.Invoke(CurrentState);
+
+        CombatLog.Add("<b><color=#FF8FA3>--- ENEMY TURN ---</color></b>");
+        Canvas.ForceUpdateCanvases();
+        yield return new WaitForSeconds(turnStartDelay);
+
+        enemyUnit.OnTurnStart();
+        Canvas.ForceUpdateCanvases();
+        if (enemyUnit.IsDead)
+        {
+            isResolvingTurn = false;
+            yield break;
+        }
+
+        yield return new WaitForSeconds(betweenTurnsDelay);
+
+        enemyAI.ExecuteCurrentIntent(playerUnit, combatFX);
+        Canvas.ForceUpdateCanvases();
+        if (playerUnit.IsDead || enemyUnit.IsDead)
+        {
+            isResolvingTurn = false;
+            yield break;
+        }
+
+        yield return new WaitForSeconds(betweenTurnsDelay);
+
+        enemyAI.PrepareNextIntent();
+        StartPlayerTurn();
+    }
+
+    private void ResetAllActionSlots()
+    {
+        if (actionSlotSpawner == null) return;
+
+        foreach (var slot in actionSlotSpawner.GetActiveSlots())
+        {
+            slot.ResetSlot();
+        }
+    }
+
+    private void HandleUnitDied(UnitCombat deadUnit)
+    {
+        if (CurrentState == BattleState.Victory || CurrentState == BattleState.Defeat) return;
+
+        isResolvingTurn = false;
+        if (endTurnButton != null) endTurnButton.interactable = false;
+        CurrentState = (deadUnit == enemyUnit) ? BattleState.Victory : BattleState.Defeat;
+        OnBattleStateChanged?.Invoke(CurrentState);
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Core\CombatFX.cs ===
+using UnityEngine;
+
+public class CombatFX : MonoBehaviour
+{
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private float defaultVfxLifetime = 2f;
+
+    private void Awake()
+    {
+        if (sfxSource == null)
+        {
+            sfxSource = GetComponent<AudioSource>();
+        }
+    }
+
+    public void PlayCast(AbilityDefinition ability)
+    {
+        if (ability == null || ability.castSfx == null || sfxSource == null) return;
+        sfxSource.PlayOneShot(ability.castSfx);
+    }
+
+    public void PlayHit(AbilityDefinition ability, Transform target)
+    {
+        if (ability == null) return;
+
+        if (ability.hitSfx != null && sfxSource != null)
+        {
+            sfxSource.PlayOneShot(ability.hitSfx);
+        }
+
+        if (ability.hitVfxPrefab != null && target != null)
+        {
+            GameObject vfx = Instantiate(ability.hitVfxPrefab, target.position, Quaternion.identity);
+            Destroy(vfx, defaultVfxLifetime);
+        }
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Core\UnitCombat.cs ===
+using System;
+using UnityEngine;
+
+[RequireComponent(typeof(StatusController))]
+public class UnitCombat : MonoBehaviour
+{
+    public string UnitName { get; private set; }
+    public int MaxHP { get; private set; }
+    public int CurrentHP { get; private set; }
+    public int CurrentArmor { get; private set; }
+    public bool IsDead => CurrentHP <= 0;
+
+    public StatusController Statuses { get; private set; }
+
+    public event Action OnStatsChanged;
+    public event Action<UnitCombat> OnUnitDied;
+
+    private void Awake()
+    {
+        Statuses = GetComponent<StatusController>();
+    }
+
+    public void Initialize(string nameOverride, int startingMaxHP)
+    {
+        UnitName = nameOverride;
+        MaxHP = startingMaxHP;
+        CurrentHP = MaxHP;
+        CurrentArmor = 0;
+
+        if (Statuses != null)
+        {
+            Statuses.ClearAll();
+        }
+
+        OnStatsChanged?.Invoke();
+    }
+
+    public void OnTurnStart()
+    {
+        if (Statuses != null)
+        {
+            Statuses.ProcessTurnStartEffects(this);
+        }
+    }
+
+    public void AddArmor(int amount)
+    {
+        if (amount <= 0 || IsDead) return;
+        CurrentArmor += amount;
+        CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} gained +{amount} Armor (Armor: {CurrentArmor}).</color>");
+        OnStatsChanged?.Invoke();
+    }
+
+    public void RemoveArmor(int amount, string sourceLabel = "Armor Break")
+    {
+        if (amount <= 0 || IsDead || CurrentArmor <= 0) return;
+        int removed = Mathf.Min(CurrentArmor, amount);
+        CurrentArmor -= removed;
+        CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} lost -{removed} Armor from {sourceLabel} (Armor: {CurrentArmor}).</color>");
+        OnStatsChanged?.Invoke();
+    }
+
+    public void Heal(int rawAmount, string sourceLabel = null)
+    {
+        if (rawAmount <= 0 || IsDead) return;
+
+        int finalHeal = Statuses != null ? Statuses.ModifyIncomingHeal(rawAmount) : rawAmount;
+        int actualHealed = Mathf.Min(MaxHP - CurrentHP, finalHeal);
+        CurrentHP = Mathf.Min(MaxHP, CurrentHP + finalHeal);
+
+        string sourceNote = !string.IsNullOrEmpty(sourceLabel) ? $" from {sourceLabel}" : "";
+        string burnNote = (finalHeal < rawAmount) ? " (-25% Burn)" : "";
+        CombatLog.Add($"<color=#{TooltipFormatter.HealthHex}>{UnitName} healed +{actualHealed} HP{sourceNote}{burnNote} (HP: {CurrentHP}/{MaxHP}).</color>");
+
+        OnStatsChanged?.Invoke();
+    }
+
+    public void TakePhysicalDamage(int rawDamage, string sourceLabel = "Physical Attack")
+    {
+        TakeMitigatedDamage(rawDamage, sourceLabel, TooltipFormatter.PhysicalHex, "DMG");
+    }
+
+    public void TakeMagicalDamage(int rawDamage, string sourceLabel = "Magical Attack")
+    {
+        TakeMitigatedDamage(rawDamage, sourceLabel, TooltipFormatter.MagicalHex, "Magical DMG");
+    }
+
+    private void TakeMitigatedDamage(int rawDamage, string sourceLabel, string dmgColorHex, string dmgLabel)
+    {
+        if (rawDamage <= 0 || IsDead) return;
+
+        int absorbed = Mathf.Min(CurrentArmor, rawDamage);
+        CurrentArmor -= absorbed;
+        int remainingDamage = rawDamage - absorbed;
+
+        if (remainingDamage > 0)
+        {
+            CurrentHP = Mathf.Max(0, CurrentHP - remainingDamage);
+        }
+
+        if (absorbed > 0 && remainingDamage > 0)
+        {
+            CombatLog.Add($"{UnitName} took <color=#{dmgColorHex}>{remainingDamage} {dmgLabel}</color> from {sourceLabel} (<color=#{TooltipFormatter.ArmorHex}>{absorbed} absorbed</color>) -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
+        }
+        else if (absorbed > 0)
+        {
+            CombatLog.Add($"{UnitName}'s Armor <color=#{TooltipFormatter.ArmorHex}>absorbed all {absorbed} {dmgLabel}</color> from {sourceLabel} (HP: {CurrentHP}/{MaxHP}).");
+        }
+        else
+        {
+            CombatLog.Add($"{UnitName} took <color=#{dmgColorHex}>{remainingDamage} {dmgLabel}</color> from {sourceLabel} -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
+        }
+
+        OnStatsChanged?.Invoke();
+        CheckDeath();
+    }
+
+    public void TakeTrueDamage(int damage, string sourceLabel = "True Damage")
+    {
+        if (damage <= 0 || IsDead) return;
+
+        CurrentHP = Mathf.Max(0, CurrentHP - damage);
+        CombatLog.Add($"{UnitName} took <color=#{TooltipFormatter.TrueDmgHex}><b>{damage} True DMG</b></color> from {sourceLabel} (ignored Armor) -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
+
+        OnStatsChanged?.Invoke();
+        CheckDeath();
+    }
+
+    private void CheckDeath()
+    {
+        if (CurrentHP <= 0)
+        {
+            CombatLog.Add($"<b><color=#FFD166>{UnitName} was defeated!</color></b>");
+            OnUnitDied?.Invoke(this);
+        }
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Dice\DiceInstance.cs ===
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+[RequireComponent(typeof(Button), typeof(Image), typeof(CanvasGroup))]
+public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+{
+    public int Value { get; private set; }
+    public bool IsSelected { get; private set; }
+    public BaseActionSlot CurrentSlot { get; private set; }
+    public bool IsPlacedInSlot => CurrentSlot != null;
+
+    [Header("Visuals")]
+    [SerializeField] private Sprite[] diceFaces;
+    [SerializeField] private TextMeshProUGUI valueText;
+    [SerializeField] private Color normalColor = Color.white;
+    [SerializeField] private Color selectedColor = new Color(1f, 0.85f, 0.3f, 1f);
+
+    private Image diceImage;
+    private Button button;
+    private CanvasGroup canvasGroup;
+    private RectTransform rectTransform;
+    private Canvas rootCanvas;
+
+    private Transform trayParent;
+    private int traySiblingIndex;
+    private Vector2 traySize;
+
+    public event Action<DiceInstance> OnDiceClicked;
+
+    private void Awake()
+    {
+        diceImage = GetComponent<Image>();
+        button = GetComponent<Button>();
+        canvasGroup = GetComponent<CanvasGroup>();
+        rectTransform = GetComponent<RectTransform>();
+        rootCanvas = GetComponentInParent<Canvas>();
+
+        trayParent = transform.parent;
+        traySiblingIndex = transform.GetSiblingIndex();
+        traySize = rectTransform.sizeDelta;
+
+        if (valueText == null)
+        {
+            valueText = GetComponentInChildren<TextMeshProUGUI>();
+        }
+
+        button.onClick.AddListener(HandleClick);
+    }
+
+    public void Roll()
+    {
+        Value = UnityEngine.Random.Range(1, 7);
+        IsSelected = false;
+        CurrentSlot = null;
+
+        bool hasSprites = diceFaces != null && diceFaces.Length >= 6 && diceFaces[Value - 1] != null;
+
+        if (hasSprites)
+        {
+            diceImage.sprite = diceFaces[Value - 1];
+        }
+
+        if (valueText != null)
+        {
+            valueText.gameObject.SetActive(!hasSprites);
+            valueText.text = Value.ToString();
+        }
+
+        ReturnToTray();
+    }
+
+    public void SetSelected(bool selected)
+    {
+        IsSelected = selected;
+        diceImage.color = IsSelected ? selectedColor : normalColor;
+    }
+
+    public void AttachToSlot(BaseActionSlot slot, Transform slotContainer)
+    {
+        if (CurrentSlot != null && CurrentSlot != slot)
+        {
+            CurrentSlot.DetachDice(this);
+        }
+
+        CurrentSlot = slot;
+        IsSelected = false;
+        diceImage.color = normalColor;
+        canvasGroup.blocksRaycasts = true;
+        canvasGroup.alpha = 1f;
+
+        transform.SetParent(slotContainer, false);
+        rectTransform.sizeDelta = new Vector2(44f, 44f);
+        gameObject.SetActive(true);
+    }
+
+    public void ReturnToTray()
+    {
+        if (CurrentSlot != null)
+        {
+            BaseActionSlot prev = CurrentSlot;
+            CurrentSlot = null;
+            prev.DetachDice(this);
+        }
+
+        IsSelected = false;
+        diceImage.color = normalColor;
+        canvasGroup.blocksRaycasts = true;
+        canvasGroup.alpha = 1f;
+
+        if (trayParent != null)
+        {
+            transform.SetParent(trayParent, false);
+            transform.SetSiblingIndex(traySiblingIndex);
+            rectTransform.sizeDelta = traySize;
+        }
+
+        gameObject.SetActive(true);
+    }
+
+    private void HandleClick()
+    {
+        // Clicking a die inside a slot immediately returns it to the tray
+        if (IsPlacedInSlot)
+        {
+            ReturnToTray();
+            return;
+        }
+
+        OnDiceClicked?.Invoke(this);
+    }
+
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        // If the die was in a slot, detach it when starting a drag
+        if (CurrentSlot != null)
+        {
+            BaseActionSlot prev = CurrentSlot;
+            CurrentSlot = null;
+            prev.DetachDice(this);
+        }
+
+        if (!IsSelected)
+        {
+            OnDiceClicked?.Invoke(this);
+        }
+
+        if (rootCanvas != null)
+        {
+            transform.SetParent(rootCanvas.transform, true);
+        }
+
+        rectTransform.sizeDelta = traySize;
+        canvasGroup.blocksRaycasts = false;
+        canvasGroup.alpha = 0.85f;
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        rectTransform.position = eventData.position;
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        // If the new slot's OnDrop did not accept this die, return it to the tray
+        if (CurrentSlot == null)
+        {
+            ReturnToTray();
+        }
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Dice\DiceTray.cs ===
+using System.Collections.Generic;
+using UnityEngine;
+
+public class DiceTray : MonoBehaviour
+{
+    [SerializeField] private List<DiceInstance> dicePool = new List<DiceInstance>();
+
+    public DiceInstance SelectedDice { get; private set; }
+
+    private void Awake()
+    {
+        foreach (var die in dicePool)
+        {
+            die.OnDiceClicked += HandleDiceSelected;
+        }
+    }
+
+    public void RollNewTurn() => RollAll();
+
+    public void RollAll()
+    {
+        SelectedDice = null;
+        foreach (var die in dicePool)
+        {
+            die.Roll();
+        }
+    }
+
+    private void HandleDiceSelected(DiceInstance clickedDie)
+    {
+        if (clickedDie.IsPlacedInSlot) return;
+
+        if (SelectedDice == clickedDie)
+        {
+            clickedDie.SetSelected(false);
+            SelectedDice = null;
+            return;
+        }
+
+        if (SelectedDice != null)
+        {
+            SelectedDice.SetSelected(false);
+        }
+
+        SelectedDice = clickedDie;
+        SelectedDice.SetSelected(true);
+    }
+
+    public void ClearSelection()
+    {
+        if (SelectedDice != null)
+        {
+            SelectedDice.SetSelected(false);
+            SelectedDice = null;
+        }
+    }
+
+    public DiceInstance GetDiceAt(int index)
+    {
+        if (index < 0 || index >= dicePool.Count) return null;
+        return dicePool[index];
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Enemy\EnemyAIController.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+[Serializable]
+public struct EnemyIntent
+{
+    public string description;
+    public EnemyMoveSet move;
+}
+
+[RequireComponent(typeof(UnitCombat))]
+public class EnemyAIController : MonoBehaviour
+{
+    [Header("Data Source")]
+    [SerializeField] private EnemyDefinition enemyDefinition;
+
+    private UnitCombat selfCombat;
+    private UnitCombat cachedPlayerTarget;
+    private int turnIndex;
+    private readonly Dictionary<EnemyConditionalRuleDefinition, int> ruleCooldowns = new Dictionary<EnemyConditionalRuleDefinition, int>();
+
+    public EnemyDefinition Definition => enemyDefinition;
+    public EnemyIntent CurrentIntent { get; private set; }
+    public event Action<EnemyIntent> OnIntentUpdated;
+
+    private void Awake()
+    {
+        selfCombat = GetComponent<UnitCombat>();
+    }
+
+    public void SetDefinition(EnemyDefinition def)
+    {
+        enemyDefinition = def;
+        ResetRotation();
+    }
+
+    public void ResetRotation()
+    {
+        turnIndex = 0;
+        ruleCooldowns.Clear();
+        PrepareNextIntent();
+    }
+
+    public void SetTarget(UnitCombat playerTarget)
+    {
+        cachedPlayerTarget = playerTarget;
+    }
+
+    public void PrepareNextIntent()
+    {
+        var keys = ruleCooldowns.Keys.ToList();
+        foreach (var k in keys)
+        {
+            if (ruleCooldowns[k] > 0) ruleCooldowns[k]--;
+        }
+
+        if (enemyDefinition == null)
+        {
+            CurrentIntent = new EnemyIntent { description = "IDLE", move = null };
+            OnIntentUpdated?.Invoke(CurrentIntent);
+            return;
+        }
+
+        EnemyMoveSet chosenMove = PickConditionalMove();
+
+        if (chosenMove == null && enemyDefinition.rotation != null && enemyDefinition.rotation.Count > 0)
+        {
+            chosenMove = enemyDefinition.rotation[turnIndex % enemyDefinition.rotation.Count];
+            turnIndex++;
+        }
+
+        CurrentIntent = new EnemyIntent
+        {
+            description = chosenMove != null ? chosenMove.GetDisplayDescription() : "WAIT",
+            move = chosenMove
+        };
+
+        OnIntentUpdated?.Invoke(CurrentIntent);
+    }
+
+    private EnemyMoveSet PickConditionalMove()
+    {
+        if (enemyDefinition.conditionalRules == null || enemyDefinition.conditionalRules.Count == 0)
+            return null;
+
+        var sortedRules = enemyDefinition.conditionalRules
+            .Where(r => r != null && r.move != null)
+            .OrderByDescending(r => r.priority);
+
+        foreach (var rule in sortedRules)
+        {
+            if (ruleCooldowns.TryGetValue(rule, out int cd) && cd > 0)
+                continue;
+
+            if (EvaluateCondition(rule))
+            {
+                if (rule.cooldownTurns > 0)
+                    ruleCooldowns[rule] = rule.cooldownTurns;
+                return rule.move;
+            }
+        }
+
+        return null;
+    }
+
+    private bool EvaluateCondition(EnemyConditionalRuleDefinition rule)
+    {
+        if (selfCombat == null) return false;
+
+        float selfHPPct = selfCombat.MaxHP > 0 ? (selfCombat.CurrentHP / (float)selfCombat.MaxHP) * 100f : 0f;
+
+        switch (rule.condition)
+        {
+            case EnemyConditionType.None:
+                return true;
+
+            case EnemyConditionType.SelfHPBelowPercent:
+                return selfHPPct <= rule.threshold;
+
+            case EnemyConditionType.SelfHPAbovePercent:
+                return selfHPPct >= rule.threshold;
+
+            case EnemyConditionType.SelfHasAnyDebuff:
+                return GetTotalDebuffStacks(selfCombat) > 0;
+
+            case EnemyConditionType.SelfDebuffStacksAtLeast:
+                return GetTotalDebuffStacks(selfCombat) >= Mathf.RoundToInt(rule.threshold);
+
+            case EnemyConditionType.TargetHPBelowPercent:
+                if (cachedPlayerTarget == null || cachedPlayerTarget.MaxHP <= 0) return false;
+                float targetHPPct = (cachedPlayerTarget.CurrentHP / (float)cachedPlayerTarget.MaxHP) * 100f;
+                return targetHPPct <= rule.threshold;
+
+            default:
+                return false;
+        }
+    }
+
+    private int GetTotalDebuffStacks(UnitCombat unit)
+    {
+        if (unit == null || unit.Statuses == null) return 0;
+        int total = 0;
+        foreach (var kvp in unit.Statuses.ActiveStatuses)
+        {
+            if (kvp.Key != null && kvp.Key.isDebuff && kvp.Value > 0)
+                total += kvp.Value;
+        }
+        return total;
+    }
+
+    public void ExecuteCurrentIntent(UnitCombat playerTarget, CombatFX fx = null)
+    {
+        cachedPlayerTarget = playerTarget;
+        if (selfCombat.IsDead || playerTarget.IsDead || CurrentIntent.move == null) return;
+
+        foreach (var ability in CurrentIntent.move.actions)
+        {
+            if (selfCombat.IsDead || playerTarget.IsDead) break;
+            if (ability == null) continue;
+
+            AbilityExecutor.Execute(ability, selfCombat, playerTarget, fx);
+        }
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Enemy\EnemyConditionalRuleDefinition.cs ===
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "NewConditionalRule", menuName = "Roll && Ruin/Enemy Conditional Rule")]
+public class EnemyConditionalRuleDefinition : ScriptableObject
+{
+    [Header("Rule Identity")]
+    public string ruleName = "Low HP Heal";
+
+    [Header("Condition")]
+    public EnemyConditionType condition = EnemyConditionType.SelfHPBelowPercent;
+    [Tooltip("Threshold: percentage for HP (e.g. 40 = 40%), stack count for debuffs.")]
+    public float threshold = 40f;
+    [Tooltip("Turns before this rule can trigger again (0 = no cooldown).")]
+    public int cooldownTurns = 2;
+    [Tooltip("Higher priority is checked first.")]
+    public int priority = 10;
+
+    [Header("Move To Execute")]
+    public EnemyMoveSet move;
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Enemy\EnemyDefinition.cs ===
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public enum EnemyConditionType
+{
+    None,
+    SelfHPBelowPercent,      // e.g. HP <= 40%
+    SelfHPAbovePercent,      // e.g. HP >= 80%
+    SelfHasAnyDebuff,        // has at least 1 debuff
+    SelfDebuffStacksAtLeast, // total debuff stacks >= X
+    TargetHPBelowPercent     // player HP <= X%
+}
+
+[Serializable]
+public class EnemyMoveSet
+{
+    [Tooltip("Abilities executed in order during this turn.")]
+    public List<AbilityDefinition> actions = new List<AbilityDefinition>();
+
+    public string GetDisplayDescription()
+    {
+        if (actions == null || actions.Count == 0) return "WAIT";
+
+        List<string> parts = new List<string>();
+        foreach (var ability in actions)
+        {
+            if (ability == null) continue;
+            parts.Add(BuildAbilityShortDescription(ability));
+        }
+        return parts.Count > 0 ? string.Join(" + ", parts) : "WAIT";
+    }
+
+    private string BuildAbilityShortDescription(AbilityDefinition ability)
+    {
+        if (!ability.HasSteps) return ability.displayName.ToUpper();
+
+        List<string> parts = new List<string>();
+        foreach (var step in ability.steps)
+        {
+            if (step == null) continue;
+            int power = step.flatPower;
+
+            if (power > 0 || step.effectType != AbilityEffectType.ApplyStatus)
+            {
+                string label = !string.IsNullOrEmpty(step.stepLabel)
+                    ? step.stepLabel.ToUpper()
+                    : step.effectType.ToString().ToUpper();
+                parts.Add(power > 0 ? $"{label} {power}" : label);
+            }
+
+            if (step.statusApplications != null)
+            {
+                foreach (var s in step.statusApplications)
+                {
+                    if (s == null || s.status == null || s.stacks <= 0) continue;
+                    parts.Add($"{s.status.displayName.ToUpper()} {s.stacks}");
+                }
+            }
+        }
+
+        return parts.Count > 0 ? string.Join(" + ", parts) : ability.displayName.ToUpper();
+    }
+}
+
+[CreateAssetMenu(fileName = "NewEnemy", menuName = "Roll && Ruin/Enemy Definition")]
+public class EnemyDefinition : ScriptableObject
+{
+    [Header("Identity")]
+    public string enemyName = "Test Enemy";
+    public int maxHP = 100;
+    public Sprite portrait;
+
+    [Header("Default Action Sequence")]
+    public List<EnemyMoveSet> rotation = new List<EnemyMoveSet>();
+
+    [Header("Conditional AI Rules")]
+    [Tooltip("Checked before the default rotation (by priority).")]
+    public List<EnemyConditionalRuleDefinition> conditionalRules = new List<EnemyConditionalRuleDefinition>();
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Slots\AbilityActionSlot.cs ===
+using System.Collections.Generic;
+using UnityEngine;
+
+public class AbilityActionSlot : BaseActionSlot
+{
+    [SerializeField] private AbilityDefinition ability;
+
+    public AbilityDefinition Ability => ability;
+    public bool IsOccupied => assignedDice.Count > 0;
+    public int PlacedDieValue => assignedDice.Count > 0 ? assignedDice[0].Value : 0;
+
+    public void SetAbility(AbilityDefinition def)
+    {
+        ability = def;
+        UpdatePreview();
+    }
+
+    public override bool CanAcceptDice(int dieValue)
+    {
+        if (ability == null) return false;
+        if (ability.isSingleUse && IsOccupied) return false;
+        if (!ability.isSingleUse && ability.maxDiceCount > 0 && assignedDice.Count >= ability.maxDiceCount) return false;
+        return ability.CanAcceptDie(dieValue);
+    }
+
+    public int GetComboBonus()
+    {
+        if (ability == null) return 0;
+        return ability.GetComboBonus(assignedDice.Count);
+    }
+
+    public float GetComboMultiplier()
+    {
+        if (ability == null) return 1f;
+        return ability.GetComboMultiplier(assignedDice.Count);
+    }
+
+    public int CalculatePower()
+    {
+        if (ability == null || assignedDice.Count == 0 || !ability.HasSteps) return 0;
+
+        AbilityEffectStep primary = ability.PrimaryStep;
+        if (primary == null) return 0;
+
+        if (ability.isSingleUse)
+        {
+            return primary.GetPower(assignedDice[0].Value);
+        }
+
+        if (!primary.scalesWithDie)
+        {
+            return Mathf.Max(0, primary.flatPower);
+        }
+
+        int baseValue;
+        if (ability.multiDiceCalculation == MultiDiceCalculation.Multiply)
+        {
+            baseValue = 1;
+            foreach (var d in assignedDice)
+                baseValue *= d.Value;
+        }
+        else
+        {
+            baseValue = 0;
+            foreach (var d in assignedDice)
+                baseValue += d.Value;
+        }
+
+        float mult = GetComboMultiplier();
+        int total = Mathf.RoundToInt((baseValue + GetComboBonus() + primary.flatPower) * mult);
+        return Mathf.Max(0, total);
+    }
+
+    protected override void OnDiceAccepted(DiceInstance die)
+    {
+        UpdatePreview();
+    }
+
+    protected override void OnDiceRemoved(DiceInstance die)
+    {
+        UpdatePreview();
+    }
+
+    protected override void NotifyRejected(int dieValue)
+    {
+        if (ability == null) return;
+
+        if (ability.isSingleUse && IsOccupied)
+        {
+            CombatLog.Add($"<color=#FF6B6B>{ability.displayName} only accepts 1 die (slot is already occupied).</color>");
+        }
+        else if (!ability.isSingleUse && ability.maxDiceCount > 0 && assignedDice.Count >= ability.maxDiceCount)
+        {
+            CombatLog.Add($"<color=#FF6B6B>{ability.displayName} already has the maximum number of dice ({ability.maxDiceCount}).</color>");
+        }
+        else
+        {
+            CombatLog.Add($"<color=#FF6B6B>{ability.displayName} requires dice: ({ability.GetDiceRuleText()}), but got {dieValue}.</color>");
+        }
+    }
+
+    protected override void UpdatePreview()
+    {
+        if (previewText == null || ability == null) return;
+
+        string title = ability.displayName.ToUpper();
+
+        if (!IsOccupied)
+        {
+            previewText.text = $"<b>{title}</b>\n({ability.GetDiceRuleText()})";
+            return;
+        }
+
+        AbilityEffectStep primary = ability.PrimaryStep;
+        if (primary == null)
+        {
+            previewText.text = $"<b>{title}</b>\nREADY";
+            return;
+        }
+
+        int power = CalculatePower();
+        float mult = GetComboMultiplier();
+        string multLabel = mult != 1f ? $" (x{mult})" : "";
+        string statusPreview = GetStatusPreviewText();
+
+        if (primary.effectType == AbilityEffectType.Armor)
+        {
+            previewText.text = $"<b>{title}</b>\n{power} ARMOR{multLabel}{statusPreview}";
+        }
+        else if (primary.effectType == AbilityEffectType.StripArmor)
+        {
+            previewText.text = $"<b>{title}</b>\n-{power} ARMOR{multLabel}{statusPreview}";
+        }
+        else if (primary.effectType == AbilityEffectType.Heal)
+        {
+            previewText.text = $"<b>{title}</b>\n+{power} HP{multLabel}{statusPreview}";
+        }
+        else if (primary.effectType == AbilityEffectType.Cleanse)
+        {
+            previewText.text = $"<b>{title}</b>\n-{power} DEBUFFS{multLabel}{statusPreview}";
+        }
+        else if (primary.effectType == AbilityEffectType.Damage)
+        {
+            int combo = GetComboBonus();
+            string dmgLabel = primary.damageType switch
+            {
+                DamageType.True => "TRUE DMG",
+                DamageType.Magical => "MAGIC DMG",
+                _ => "DMG"
+            };
+
+            if (combo > 0)
+                previewText.text = $"<b>{title}</b>\n{power} {dmgLabel} (+{combo}){multLabel}{statusPreview}";
+            else
+                previewText.text = $"<b>{title}</b>\n{power} {dmgLabel}{multLabel}{statusPreview}";
+        }
+        else
+        {
+            previewText.text = $"<b>{title}</b>\n{(string.IsNullOrEmpty(statusPreview) ? "READY" : statusPreview.TrimStart())}";
+        }
+    }
+
+    private string GetStatusPreviewText()
+    {
+        if (ability == null || !ability.HasSteps)
+            return string.Empty;
+
+        int dieVal = PlacedDieValue;
+        List<string> parts = new List<string>();
+
+        foreach (var step in ability.steps)
+        {
+            if (step == null || step.statusApplications == null) continue;
+            foreach (var app in step.statusApplications)
+            {
+                if (app == null || app.status == null) continue;
+                int stacks = app.GetStacksForDie(dieVal);
+                if (stacks > 0)
+                {
+                    string colorHex = ColorUtility.ToHtmlStringRGB(app.status.displayColor);
+                    parts.Add($"<color=#{colorHex}>+{stacks} {app.status.displayName.ToUpper()}</color>");
+                }
+            }
+        }
+
+        return parts.Count > 0 ? $"\n{string.Join(", ", parts)}" : string.Empty;
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Slots\BaseActionSlot.cs ===
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
+{
+    [Header("Slot UI")]
+    [SerializeField] protected TextMeshProUGUI previewText;
+    [SerializeField] protected RectTransform placedDiceContainer;
+
+    protected readonly List<DiceInstance> assignedDice = new List<DiceInstance>();
+    private DiceTray cachedDiceTray;
+    private bool isPointerOver;
+
+    protected virtual void Awake()
+    {
+        if (placedDiceContainer == null)
+        {
+            GameObject containerObj = new GameObject("PlacedDiceContainer", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            containerObj.transform.SetParent(transform, false);
+
+            placedDiceContainer = containerObj.GetComponent<RectTransform>();
+            placedDiceContainer.anchorMin = new Vector2(0f, 0f);
+            placedDiceContainer.anchorMax = new Vector2(1f, 0.55f);
+            placedDiceContainer.offsetMin = new Vector2(4f, 6f);
+            placedDiceContainer.offsetMax = new Vector2(-4f, -2f);
+
+            HorizontalLayoutGroup layout = containerObj.GetComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = 4f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+
+            if (previewText != null)
+            {
+                RectTransform textRect = previewText.GetComponent<RectTransform>();
+                textRect.anchorMin = new Vector2(0f, 0.5f);
+                textRect.anchorMax = new Vector2(1f, 1f);
+                textRect.offsetMin = new Vector2(4f, 0f);
+                textRect.offsetMax = new Vector2(-4f, -4f);
+            }
+        }
+    }
+
+    private void Update()
+    {
+        if (!isPointerOver || Keyboard.current == null) return;
+
+        int dieIndex = -1;
+        if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame)
+            dieIndex = 0;
+        else if (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame)
+            dieIndex = 1;
+        else if (Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame)
+            dieIndex = 2;
+
+        if (dieIndex == -1) return;
+
+        if (cachedDiceTray == null)
+            cachedDiceTray = FindFirstObjectByType<DiceTray>();
+
+        if (cachedDiceTray == null) return;
+
+        DiceInstance die = cachedDiceTray.GetDiceAt(dieIndex);
+        if (die == null) return;
+
+        // If this die is already in this slot, return it to the tray
+        if (die.CurrentSlot == this)
+        {
+            die.ReturnToTray();
+            return;
+        }
+
+        // Otherwise, assign it to this slot
+        if (TryAssignDice(die))
+        {
+            cachedDiceTray.ClearSelection();
+        }
+    }
+
+    public abstract bool CanAcceptDice(int dieValue);
+    protected abstract void OnDiceAccepted(DiceInstance die);
+    protected abstract void OnDiceRemoved(DiceInstance die);
+    protected abstract void UpdatePreview();
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        isPointerOver = true;
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        isPointerOver = false;
+    }
+
+    public void OnDrop(PointerEventData eventData)
+    {
+        if (eventData.pointerDrag == null) return;
+
+        DiceInstance die = eventData.pointerDrag.GetComponent<DiceInstance>();
+        TryAssignDice(die);
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (cachedDiceTray == null)
+        {
+            cachedDiceTray = FindFirstObjectByType<DiceTray>();
+        }
+
+        if (cachedDiceTray == null || cachedDiceTray.SelectedDice == null) return;
+
+        DiceInstance die = cachedDiceTray.SelectedDice;
+        if (TryAssignDice(die))
+        {
+            cachedDiceTray.ClearSelection();
+        }
+    }
+
+    private bool TryAssignDice(DiceInstance die)
+    {
+        if (die == null || die.CurrentSlot == this) return false;
+
+        if (!CanAcceptDice(die.Value))
+        {
+            NotifyRejected(die.Value);
+            return false;
+        }
+
+        if (die.CurrentSlot != null)
+        {
+            die.CurrentSlot.DetachDice(die);
+        }
+
+        assignedDice.Add(die);
+        die.AttachToSlot(this, placedDiceContainer);
+
+        LayoutElement le = die.GetComponent<LayoutElement>();
+        if (le == null) le = die.gameObject.AddComponent<LayoutElement>();
+        le.preferredWidth = 40f;
+        le.preferredHeight = 40f;
+
+        OnDiceAccepted(die);
+        UpdatePreview();
+        return true;
+    }
+
+    protected virtual void NotifyRejected(int dieValue)
+    {
+        CombatLog.Add($"<color=#FF6B6B>Cannot use die {dieValue} in this slot.</color>");
+    }
+
+    public void DetachDice(DiceInstance die)
+    {
+        if (assignedDice.Remove(die))
+        {
+            OnDiceRemoved(die);
+            UpdatePreview();
+        }
+    }
+
+    public virtual void ResetSlot()
+    {
+        assignedDice.Clear();
+        UpdatePreview();
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Statuses\StatusController.cs ===
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public class StatusController : MonoBehaviour
+{
+    [Header("Data Source")]
+    [SerializeField] private StatusDatabase database;
+
+    private readonly Dictionary<StatusDefinition, int> activeStatuses = new Dictionary<StatusDefinition, int>();
+
+    public IReadOnlyDictionary<StatusDefinition, int> ActiveStatuses => activeStatuses;
+
+    public int BurnStacks => GetStacksById("burn");
+    public int PoisonStacks => GetStacksById("poison");
+    public int BleedStacks => GetStacksById("bleed");
+    public int RegenerationStacks => GetStacksById("regeneration");
+    public int ClarityStacks => GetStacksById("clarity");
+
+    public event Action OnStatusesChanged;
+
+    private string OwnerName => GetComponent<UnitCombat>() != null ? GetComponent<UnitCombat>().UnitName : gameObject.name;
+
+    public int GetStacks(StatusDefinition def)
+    {
+        if (def == null) return 0;
+        return activeStatuses.TryGetValue(def, out int count) ? count : 0;
+    }
+
+    public int GetStacksById(string id)
+    {
+        if (database == null) return 0;
+        return GetStacks(database.GetById(id));
+    }
+
+    public void AddStatus(StatusDefinition def, int amount)
+    {
+        if (def == null || amount <= 0) return;
+
+        if (def.isDebuff && GetStacksById("clarity") > 0)
+        {
+            amount = Mathf.Max(0, amount - 1);
+            if (amount == 0)
+            {
+                CombatLog.Add($"<color=#CAF0F8>{OwnerName}'s Clarity blocked {def.displayName}!</color>");
+                return;
+            }
+        }
+
+        int prev = GetStacks(def);
+        int next = def.maxStacks > 0 ? Mathf.Min(def.maxStacks, prev + amount) : prev + amount;
+        activeStatuses[def] = next;
+
+        int applied = next - prev;
+        string colorHex = ColorUtility.ToHtmlStringRGB(def.displayColor);
+        string maxLabel = def.maxStacks > 0 ? $"/{def.maxStacks}" : "";
+        OnStatusesChanged?.Invoke();
+        CombatLog.Add($"<color=#{colorHex}>{OwnerName} gained +{applied} {def.displayName} ({next}{maxLabel}).</color>");
+    }
+
+    public void AddStatusById(string id, int amount)
+    {
+        if (database == null) return;
+        AddStatus(database.GetById(id), amount);
+    }
+
+    public void AddBurn(int amount) => AddStatusById("burn", amount);
+    public void AddPoison(int amount) => AddStatusById("poison", amount);
+    public void AddBleed(int amount) => AddStatusById("bleed", amount);
+
+    public void ClearAll()
+    {
+        activeStatuses.Clear();
+        OnStatusesChanged?.Invoke();
+    }
+
+    public void ReduceAllStatuses(int amount)
+    {
+        if (amount <= 0) return;
+
+        int remaining = amount;
+        int totalRemoved = 0;
+
+        var debuffsByPriority = activeStatuses
+            .Where(kvp => kvp.Key != null && kvp.Key.isDebuff && kvp.Value > 0)
+            .OrderByDescending(kvp => kvp.Key.cleansePriority)
+            .Select(kvp => kvp.Key)
+            .ToList();
+
+        foreach (var def in debuffsByPriority)
+        {
+            if (remaining <= 0) break;
+            int current = activeStatuses[def];
+            int removed = Mathf.Min(current, remaining);
+            activeStatuses[def] = current - removed;
+            if (activeStatuses[def] <= 0) activeStatuses.Remove(def);
+            remaining -= removed;
+            totalRemoved += removed;
+        }
+
+        OnStatusesChanged?.Invoke();
+
+        if (totalRemoved > 0)
+        {
+            CombatLog.Add($"<color=#90E0EF>{OwnerName} cleansed {totalRemoved} debuff stack(s).</color>");
+        }
+        else
+        {
+            CombatLog.Add($"<color=#90E0EF>{OwnerName} used Cleanse (no active debuffs).</color>");
+        }
+    }
+
+    public int ModifyIncomingHeal(int rawHeal)
+    {
+        if (rawHeal <= 0) return rawHeal;
+
+        float multiplier = 1f;
+        foreach (var kvp in activeStatuses)
+        {
+            if (kvp.Key != null && kvp.Value > 0)
+            {
+                multiplier *= kvp.Key.incomingHealMultiplier;
+            }
+        }
+
+        return Mathf.FloorToInt(rawHeal * multiplier);
+    }
+
+    public int ModifyOutgoingDamage(int rawDamage)
+    {
+        if (rawDamage <= 0) return rawDamage;
+
+        float multiplier = 1f;
+        foreach (var kvp in activeStatuses)
+        {
+            if (kvp.Key != null && kvp.Value > 0)
+            {
+                multiplier *= kvp.Key.outgoingDamageMultiplier;
+            }
+        }
+
+        return Mathf.FloorToInt(rawDamage * multiplier);
+    }
+
+    public void ProcessTurnStartEffects(UnitCombat owner)
+    {
+        ExecuteByTiming(owner, StatusTriggerTiming.TurnStart);
+    }
+
+    public void TriggerBleedOnAttack(UnitCombat owner)
+    {
+        ExecuteByTiming(owner, StatusTriggerTiming.OnActiveAttack);
+    }
+
+    private void ExecuteByTiming(UnitCombat owner, StatusTriggerTiming timing)
+    {
+        var snapshot = activeStatuses
+            .Where(kvp => kvp.Key != null && kvp.Value > 0 && kvp.Key.triggerTiming == timing)
+            .ToList();
+
+        foreach (var kvp in snapshot)
+        {
+            if (owner.IsDead) break;
+
+            StatusDefinition def = kvp.Key;
+            int current = kvp.Value;
+
+            if (def.clearAllOnTrigger)
+            {
+                activeStatuses.Remove(def);
+            }
+            else
+            {
+                int next = Mathf.Max(0, current - def.decayPerTrigger);
+                if (next == 0) activeStatuses.Remove(def);
+                else activeStatuses[def] = next;
+            }
+
+            OnStatusesChanged?.Invoke();
+
+            if (def.damagePerStack > 0)
+            {
+                int dmg = current * def.damagePerStack;
+                if (def.damageType == DamageType.True)
+                    owner.TakeTrueDamage(dmg, def.displayName);
+                else if (def.damageType == DamageType.Magical)
+                    owner.TakeMagicalDamage(dmg, def.displayName);
+                else
+                    owner.TakePhysicalDamage(dmg, def.displayName);
+            }
+
+            if (!owner.IsDead && def.healPerStack > 0)
+            {
+                owner.Heal(current * def.healPerStack, def.displayName);
+            }
+        }
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Statuses\StatusDatabase.cs ===
+using System.Collections.Generic;
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "StatusDatabase", menuName = "Roll && Ruin/Status Database")]
+public class StatusDatabase : ScriptableObject
+{
+    public List<StatusDefinition> statuses = new List<StatusDefinition>();
+
+    private Dictionary<string, StatusDefinition> lookup;
+
+    public StatusDefinition GetById(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return null;
+
+        if (lookup == null)
+        {
+            lookup = new Dictionary<string, StatusDefinition>();
+            foreach (var s in statuses)
+            {
+                if (s != null && !string.IsNullOrEmpty(s.id) && !lookup.ContainsKey(s.id))
+                {
+                    lookup.Add(s.id, s);
+                }
+            }
+        }
+
+        lookup.TryGetValue(id, out var def);
+        return def;
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Statuses\StatusDefinition.cs ===
+using UnityEngine;
+
+public enum StatusTriggerTiming
+{
+    TurnStart,
+    OnActiveAttack,
+    Passive
+}
+
+[CreateAssetMenu(fileName = "NewStatus", menuName = "Roll && Ruin/Status Definition")]
+public class StatusDefinition : ScriptableObject
+{
+    [Header("Identity")]
+    public string id;
+    public string displayName;
+    [Tooltip("Available placeholders: {name}, {max}, {dmg}, {dmgType}, {totalDmg}, {heal}, {totalHeal}, {decay}, {dmgMod}, {healMod}")]
+    [TextArea(2, 4)]
+    public string tooltipDescription;
+
+    [Header("Visuals")]
+    public Color displayColor = Color.white;
+    public Sprite icon;
+
+    [Header("Stacking & Cleanse")]
+    [Tooltip("0 = unlimited stacks")]
+    public int maxStacks = 0;
+    public bool isDebuff = true;
+    [Tooltip("Higher priority = Cleanse removes this status first.")]
+    public int cleansePriority = 1;
+
+    [Header("Trigger Behavior")]
+    public StatusTriggerTiming triggerTiming = StatusTriggerTiming.TurnStart;
+    public int damagePerStack = 0;
+    public DamageType damageType = DamageType.Physical;
+    public int healPerStack = 0;
+    public int decayPerTrigger = 1;
+    public bool clearAllOnTrigger = false;
+
+    [Header("Passive Modifiers")]
+    [Range(0f, 2f)] public float outgoingDamageMultiplier = 1f;
+    [Range(0f, 2f)] public float incomingHealMultiplier = 1f;
+
+    [Header("Feedback")]
+    public AudioClip applySfx;
+    public AudioClip triggerSfx;
+
+    public string GetFormattedTooltip(int currentStacks = 0)
+    {
+        if (string.IsNullOrEmpty(tooltipDescription))
+            return string.Empty;
+
+        string colorHex = ColorUtility.ToHtmlStringRGB(displayColor);
+        string coloredName = $"<color=#{colorHex}>{displayName}</color>";
+
+        string dmgType = damageType switch
+        {
+            DamageType.True => "True DMG",
+            DamageType.Magical => "Magical DMG",
+            _ => "Physical DMG"
+        };
+
+        int totalDmg = currentStacks * damagePerStack;
+        int totalHeal = currentStacks * healPerStack;
+        int dmgModPct = Mathf.RoundToInt(Mathf.Abs(outgoingDamageMultiplier - 1f) * 100f);
+        int healModPct = Mathf.RoundToInt(Mathf.Abs(incomingHealMultiplier - 1f) * 100f);
+        string maxText = maxStacks > 0 ? maxStacks.ToString() : "âž";
+
+        return tooltipDescription
+            .Replace("{name}", coloredName)
+            .Replace("{max}", maxText)
+            .Replace("{dmg}", damagePerStack.ToString())
+            .Replace("{dmgType}", dmgType)
+            .Replace("{totalDmg}", totalDmg.ToString())
+            .Replace("{heal}", healPerStack.ToString())
+            .Replace("{totalHeal}", totalHeal.ToString())
+            .Replace("{decay}", decayPerTrigger.ToString())
+            .Replace("{dmgMod}", dmgModPct.ToString())
+            .Replace("{healMod}", healModPct.ToString());
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\ActionSlotSpawner.cs ===
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class ActionSlotSpawner : MonoBehaviour
+{
+    [Header("Equipped Abilities (Core + Chosen Skills)")]
+    [SerializeField] private List<AbilityDefinition> equippedAbilities = new List<AbilityDefinition>();
+
+    [Header("Prefab & Container")]
+    [SerializeField] private GameObject actionSlotPrefab;
+    [SerializeField] private Transform slotsContainer;
+
+    private readonly List<GameObject> spawnedSlots = new List<GameObject>();
+
+    private void Start()
+    {
+        RebuildSlots();
+    }
+
+    [ContextMenu("Rebuild Slots")]
+    public void RebuildSlots()
+    {
+        if (actionSlotPrefab == null || slotsContainer == null)
+        {
+            Debug.LogWarning("ActionSlotSpawner: Missing prefab or container reference.");
+            return;
+        }
+
+        // Clear all container children (so old/test buttons do not remain)
+        for (int i = slotsContainer.childCount - 1; i >= 0; i--)
+        {
+            GameObject child = slotsContainer.GetChild(i).gameObject;
+            if (Application.isPlaying) Destroy(child);
+            else DestroyImmediate(child);
+        }
+        spawnedSlots.Clear();
+
+        // Generate a slot for each ability in the list
+        foreach (var ability in equippedAbilities)
+        {
+            if (ability == null) continue;
+
+            GameObject slotObj = Instantiate(actionSlotPrefab, slotsContainer);
+            slotObj.name = $"{ability.displayName}Slot";
+
+            // Set ability name and dice rules on the button text
+            TMP_Text label = slotObj.GetComponentInChildren<TMP_Text>();
+            if (label != null)
+            {
+                label.text = $"{ability.displayName.ToUpper()}\n({ability.GetDiceRuleText()})";
+            }
+
+            // Optionally tint the background/frame if a display color is assigned
+            Image bg = slotObj.GetComponent<Image>();
+            if (bg != null && ability.displayColor != Color.white)
+            {
+                bg.color = Color.Lerp(Color.white, ability.displayColor, 0.2f);
+            }
+
+            // Automatically hook up tooltip from AbilityDefinition
+            TooltipTrigger trigger = slotObj.GetComponent<TooltipTrigger>();
+            if (trigger != null)
+            {
+                trigger.SetAbility(ability);
+            }
+
+            // Automatically hook up dice acceptance logic
+            AbilityActionSlot actionSlot = slotObj.GetComponent<AbilityActionSlot>();
+            if (actionSlot != null)
+            {
+                actionSlot.SetAbility(ability);
+            }
+
+            spawnedSlots.Add(slotObj);
+        }
+    }
+
+    public List<AbilityActionSlot> GetActiveSlots()
+    {
+        var list = new List<AbilityActionSlot>();
+        foreach (var go in spawnedSlots)
+        {
+            if (go == null) continue;
+            var slot = go.GetComponent<AbilityActionSlot>();
+            if (slot != null) list.Add(slot);
+        }
+        return list;
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\BattleHUD.cs ===
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class BattleHUD : MonoBehaviour
+{
+    [Header("Core References")]
+    [SerializeField] private BattleManager battleManager;
+    [SerializeField] private UnitCombat playerUnit;
+    [SerializeField] private UnitCombat enemyUnit;
+    [SerializeField] private EnemyAIController enemyAI;
+
+    [Header("Player UI")]
+    [SerializeField] private TextMeshProUGUI playerStatsText;
+    [SerializeField] private TextMeshProUGUI playerStatusesText;
+    [SerializeField] private Slider playerHPBar;
+    [SerializeField] private GameObject playerArmorBadge;
+    [SerializeField] private TextMeshProUGUI playerArmorText;
+
+    [Header("Enemy UI")]
+    [SerializeField] private TextMeshProUGUI enemyStatsText;
+    [SerializeField] private TextMeshProUGUI enemyStatusesText;
+    [SerializeField] private TextMeshProUGUI enemyIntentText;
+    [SerializeField] private Slider enemyHPBar;
+    [SerializeField] private GameObject enemyArmorBadge;
+    [SerializeField] private TextMeshProUGUI enemyArmorText;
+
+    [Header("Turn & Match Banner")]
+    [SerializeField] private TextMeshProUGUI turnBannerText;
+    [SerializeField] private Button restartButton;
+
+    private StatusController playerStatuses;
+    private StatusController enemyStatuses;
+
+    private void Awake()
+    {
+        if (restartButton != null)
+        {
+            restartButton.onClick.AddListener(OnRestartClicked);
+            restartButton.gameObject.SetActive(false);
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (playerUnit != null)
+        {
+            playerUnit.OnStatsChanged += RefreshPlayerUI;
+            playerStatuses = playerUnit.GetComponent<StatusController>();
+            if (playerStatuses != null) playerStatuses.OnStatusesChanged += RefreshPlayerUI;
+        }
+
+        if (enemyUnit != null)
+        {
+            enemyUnit.OnStatsChanged += RefreshEnemyUI;
+            enemyStatuses = enemyUnit.GetComponent<StatusController>();
+            if (enemyStatuses != null) enemyStatuses.OnStatusesChanged += RefreshEnemyUI;
+        }
+
+        if (enemyAI != null)
+        {
+            enemyAI.OnIntentUpdated += RefreshEnemyIntent;
+        }
+
+        if (battleManager != null)
+        {
+            battleManager.OnBattleStateChanged += RefreshBattleState;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (playerUnit != null)
+        {
+            playerUnit.OnStatsChanged -= RefreshPlayerUI;
+        }
+        if (playerStatuses != null)
+        {
+            playerStatuses.OnStatusesChanged -= RefreshPlayerUI;
+        }
+
+        if (enemyUnit != null)
+        {
+            enemyUnit.OnStatsChanged -= RefreshEnemyUI;
+        }
+        if (enemyStatuses != null)
+        {
+            enemyStatuses.OnStatusesChanged -= RefreshEnemyUI;
+        }
+
+        if (enemyAI != null)
+        {
+            enemyAI.OnIntentUpdated -= RefreshEnemyIntent;
+        }
+
+        if (battleManager != null)
+        {
+            battleManager.OnBattleStateChanged -= RefreshBattleState;
+        }
+    }
+
+    private void Start()
+    {
+        RefreshPlayerUI();
+        RefreshEnemyUI();
+        if (enemyAI != null) RefreshEnemyIntent(enemyAI.CurrentIntent);
+        if (battleManager != null) RefreshBattleState(battleManager.CurrentState);
+    }
+
+    private void RefreshPlayerUI()
+    {
+        if (playerUnit == null) return;
+
+        if (playerStatsText != null)
+        {
+            playerStatsText.text = $"{playerUnit.UnitName}\nHP: {playerUnit.CurrentHP}/{playerUnit.MaxHP}";
+        }
+
+        if (playerHPBar != null)
+        {
+            playerHPBar.maxValue = playerUnit.MaxHP;
+            playerHPBar.value = playerUnit.CurrentHP;
+        }
+
+        if (playerArmorBadge != null)
+        {
+            playerArmorBadge.SetActive(playerUnit.CurrentArmor > 0);
+        }
+
+        if (playerArmorText != null)
+        {
+            playerArmorText.text = $"ARMOR: {playerUnit.CurrentArmor}";
+        }
+
+        if (playerStatusesText != null && playerStatuses != null)
+        {
+            playerStatusesText.text = FormatStatuses(playerStatuses);
+        }
+    }
+
+    private void RefreshEnemyUI()
+    {
+        if (enemyUnit == null) return;
+
+        if (enemyStatsText != null)
+        {
+            enemyStatsText.text = $"{enemyUnit.UnitName}\nHP: {enemyUnit.CurrentHP}/{enemyUnit.MaxHP}";
+        }
+
+        if (enemyHPBar != null)
+        {
+            enemyHPBar.maxValue = enemyUnit.MaxHP;
+            enemyHPBar.value = enemyUnit.CurrentHP;
+        }
+
+        if (enemyArmorBadge != null)
+        {
+            enemyArmorBadge.SetActive(enemyUnit.CurrentArmor > 0);
+        }
+
+        if (enemyArmorText != null)
+        {
+            enemyArmorText.text = $"ARMOR: {enemyUnit.CurrentArmor}";
+        }
+
+        if (enemyStatusesText != null && enemyStatuses != null)
+        {
+            enemyStatusesText.text = FormatStatuses(enemyStatuses);
+        }
+    }
+
+    private void RefreshEnemyIntent(EnemyIntent intent)
+    {
+        if (enemyIntentText == null) return;
+        enemyIntentText.text = $"NEXT: {intent.description}";
+    }
+
+    private void RefreshBattleState(BattleState state)
+    {
+        if (turnBannerText != null)
+        {
+            turnBannerText.text = state switch
+            {
+                BattleState.PlayerTurn => "YOUR TURN",
+                BattleState.EnemyTurn => "ENEMY TURN",
+                BattleState.Victory => "VICTORY!",
+                BattleState.Defeat => "DEFEAT",
+                _ => ""
+            };
+        }
+
+        if (restartButton != null)
+        {
+            bool matchOver = state == BattleState.Victory || state == BattleState.Defeat;
+            restartButton.gameObject.SetActive(matchOver);
+        }
+    }
+
+    private void OnRestartClicked()
+    {
+        if (battleManager != null)
+        {
+            battleManager.StartBattle();
+        }
+    }
+
+    private string FormatStatuses(StatusController s)
+    {
+        if (s == null || s.ActiveStatuses == null || s.ActiveStatuses.Count == 0)
+        {
+            return "<color=#A8DADC>No active statuses</color>";
+        }
+
+        List<string> parts = new List<string>();
+        foreach (var kvp in s.ActiveStatuses)
+        {
+            StatusDefinition def = kvp.Key;
+            int stacks = kvp.Value;
+            if (def == null || stacks <= 0) continue;
+
+            string colorHex = ColorUtility.ToHtmlStringRGB(def.displayColor);
+            string stackText = def.maxStacks > 0 ? $"{stacks}/{def.maxStacks}" : stacks.ToString();
+            parts.Add($"<color=#{colorHex}>{def.displayName}: {stackText}</color>");
+        }
+
+        return parts.Count > 0
+            ? string.Join("  |  ", parts)
+            : "<color=#A8DADC>No active statuses</color>";
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\CombatLog.cs ===
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+
+public class CombatLog : MonoBehaviour
+{
+    public static CombatLog Instance { get; private set; }
+
+    [SerializeField] private TextMeshProUGUI logText;
+    [SerializeField] private int maxLines = 12;
+
+    private readonly List<string> entries = new List<string>();
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
+
+    public static void Add(string message)
+    {
+        if (Instance == null || string.IsNullOrEmpty(message)) return;
+        Instance.AddEntry(message);
+    }
+
+    public static void Clear()
+    {
+        if (Instance == null) return;
+        Instance.entries.Clear();
+        if (Instance.logText != null)
+        {
+            Instance.logText.text = "";
+        }
+    }
+
+    private void AddEntry(string message)
+    {
+        entries.Add(message);
+        while (entries.Count > maxLines)
+        {
+            entries.RemoveAt(0);
+        }
+
+        if (logText != null)
+        {
+            logText.text = string.Join("\n", entries);
+        }
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\TooltipFormatter.cs ===
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+public static class TooltipFormatter
+{
+    // Central color palette (LoL-style)
+    public const string PhysicalHex = "F2A33A"; // LoL AD - warm gold-amber
+    public const string MagicalHex = "5CA8E6";  // LoL AP blue
+    public const string TrueDmgHex = "FFFFFF";  // Pure white
+    public const string ArmorHex = "94A3B8";    // Steel gray (Defend + Armor)
+    public const string HealthHex = "86A789";   // Muted green (HP / Heal / Regeneration)
+    public const string PoisonHex = "A3E635";   // Bright poison green (Poison / Blight)
+    public const string BurnHex = "EA580C";     // Fire orange (Burn)
+    public const string BleedHex = "A8202C";    // Dark blood red (Bleed)
+    public const string ClarityHex = "BAE6FD";  // Snowy light blue (Clarity / Purify)
+
+    // Order matters: longer phrases first
+    private static readonly (string Pattern, string ColorHex)[] Keywords = new[]
+    {
+        (@"\bPhysical DMG\b",   PhysicalHex),
+        (@"\bphysical DMG\b",   PhysicalHex),
+        (@"\bMagical DMG\b",    MagicalHex),
+        (@"\bmagical DMG\b",    MagicalHex),
+        (@"\bTrue DMG\b",       TrueDmgHex),
+        (@"\btrue DMG\b",       TrueDmgHex),
+        (@"\bArmor\b",          ArmorHex),
+        (@"\bRegeneration\b",   HealthHex),
+        (@"\bPoison\b",         PoisonHex),
+        (@"\bBurn\b",           BurnHex),
+        (@"\bBleed\b",          BleedHex),
+        (@"\bClarity\b",        ClarityHex),
+        (@"\bHP\b",             HealthHex),
+        (@"\bdebuff stacks?\b", ClarityHex),
+    };
+
+    public static string HighlightKeywords(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return string.Empty;
+
+        string result = text;
+        foreach (var (pattern, hex) in Keywords)
+        {
+            result = Regex.Replace(
+                result,
+                pattern,
+                m => $"<color=#{hex}><b>{m.Value}</b></color>",
+                RegexOptions.IgnoreCase
+            );
+        }
+        return result;
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\TooltipTrigger.cs ===
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+public class TooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+{
+    [Header("Option A: Dynamic Ability (Recommended for Action Slots)")]
+    [SerializeField] private AbilityDefinition abilityDefinition;
+
+    [Header("Option B: Dynamic Status (For Status Icons/HUD)")]
+    [SerializeField] private StatusDefinition statusDefinition;
+
+    [Header("Option C: Custom Static Text")]
+    [SerializeField] private string customTitle;
+    [TextArea(2, 4)]
+    [SerializeField] private string customBody;
+    [SerializeField] private Color customTitleColor = Color.white;
+
+    public void SetAbility(AbilityDefinition def)
+    {
+        abilityDefinition = def;
+        statusDefinition = null;
+    }
+
+    public void SetStatus(StatusDefinition def)
+    {
+        statusDefinition = def;
+        abilityDefinition = null;
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (TooltipUI.Instance == null) return;
+
+        if (abilityDefinition != null)
+        {
+            TooltipUI.Instance.Show(
+                abilityDefinition.displayName,
+                abilityDefinition.GetFormattedTooltip(),
+                abilityDefinition.displayColor
+            );
+        }
+        else if (statusDefinition != null)
+        {
+            TooltipUI.Instance.Show(
+                statusDefinition.displayName,
+                statusDefinition.GetFormattedTooltip(),
+                statusDefinition.displayColor
+            );
+        }
+        else if (!string.IsNullOrEmpty(customTitle) || !string.IsNullOrEmpty(customBody))
+        {
+            TooltipUI.Instance.Show(customTitle, customBody, customTitleColor);
+        }
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (TooltipUI.Instance != null)
+        {
+            TooltipUI.Instance.Hide();
+        }
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\TooltipUI.cs ===
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class TooltipUI : MonoBehaviour
+{
+    public static TooltipUI Instance { get; private set; }
+
+    [Header("References")]
+    [SerializeField] private GameObject panel;
+    [SerializeField] private TMP_Text titleText;
+    [SerializeField] private TMP_Text bodyText;
+
+    [Header("Offset")]
+    [SerializeField] private Vector2 cursorOffset = new Vector2(18f, -18f);
+
+    private RectTransform panelRect;
+    private Canvas parentCanvas;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        panelRect = panel != null ? panel.GetComponent<RectTransform>() : null;
+        parentCanvas = GetComponentInParent<Canvas>();
+        Hide();
+    }
+
+    private void Update()
+    {
+        if (panel == null || !panel.activeSelf || panelRect == null) return;
+
+        if (Mouse.current == null) return;
+        Vector2 pos = Mouse.current.position.ReadValue() + cursorOffset;
+
+        float width = panelRect.rect.width * (parentCanvas != null ? parentCanvas.scaleFactor : 1f);
+        float height = panelRect.rect.height * (parentCanvas != null ? parentCanvas.scaleFactor : 1f);
+
+        pos.x = Mathf.Clamp(pos.x, 8f, Screen.width - width - 8f);
+        pos.y = Mathf.Clamp(pos.y, 8f, Screen.height - height - 8f);
+
+        panelRect.position = pos;
+    }
+
+    public void Show(string title, string body, Color titleColor)
+    {
+        if (panel == null) return;
+
+        if (titleText != null)
+        {
+            titleText.text = title;
+            titleText.color = titleColor;
+        }
+
+        if (bodyText != null)
+        {
+            bodyText.text = TooltipFormatter.HighlightKeywords(body);
+        }
+
+        panel.SetActive(true);
+    }
+
+    public void Hide()
+    {
+        if (panel != null)
+        {
+            panel.SetActive(false);
+        }
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Welcome\Welcome2DScript.cs ===
+using UnityEngine;
+
+namespace Unity.U2D.Welcome
+{
+    [CreateAssetMenu(fileName = "Welcome2DScript", menuName = "Welcome/Welcome2DScript")]
+    class Welcome2DScript : ScriptableObject
+    {
+        public static void Open2DLandingPage()
+        {
+            Application.OpenURL("https://unity.com/features/2d");
+        }
+    }
+}
+

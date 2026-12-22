@@ -54,4 +54,10 @@ public class DiceTray : MonoBehaviour
             SelectedDice = null;
         }
     }
+
+    public DiceInstance GetDiceAt(int index)
+    {
+        if (index < 0 || index >= dicePool.Count) return null;
+        return dicePool[index];
+    }
 }

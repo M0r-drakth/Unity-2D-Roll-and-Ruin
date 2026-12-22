@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0923be848fda0c45a962611681af2eb, type: 3}
+  m_Name: CleanseDebuffs
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyConditionalRuleDefinition
+  ruleName: Cleanse Debuffs
+  condition: 4
+  threshold: 3
+  cooldownTurns: 2
+  priority: 12
+  move:
+    actions:
+    - {fileID: 11400000, guid: 6fa2710f57eeea643a96924f6d620980, type: 2}
