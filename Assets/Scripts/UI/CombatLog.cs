@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 
@@ -9,7 +12,14 @@ public class CombatLog : MonoBehaviour
     [SerializeField] private TextMeshProUGUI logText;
     [SerializeField] private int maxLines = 12;
 
+    [Header("File Logging")]
+    [SerializeField] private bool saveToFile = true;
+    [SerializeField] private string folderName = "CombatLogs";
+
     private readonly List<string> entries = new List<string>();
+    private string currentLogFilePath;
+
+    private static readonly Regex RichTextRegex = new Regex("<.*?>", RegexOptions.Compiled);
 
     private void Awake()
     {
@@ -19,6 +29,7 @@ public class CombatLog : MonoBehaviour
             return;
         }
         Instance = this;
+        StartNewLogFile();
     }
 
     public static void Add(string message)
@@ -35,6 +46,29 @@ public class CombatLog : MonoBehaviour
         {
             Instance.logText.text = "";
         }
+        Instance.StartNewLogFile();
+    }
+
+    private void StartNewLogFile()
+    {
+        if (!saveToFile) return;
+
+        try
+        {
+            string dir = Path.Combine(Application.persistentDataPath, folderName);
+            if (!Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            string timestamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
+            currentLogFilePath = Path.Combine(dir, $"combat_log_{timestamp}.txt");
+            File.WriteAllText(currentLogFilePath, $"=== Roll & Ruin Combat Log ({DateTime.Now}) ===\n");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"CombatLog: Could not create log file: {e.Message}");
+        }
     }
 
     private void AddEntry(string message)
@@ -49,5 +83,31 @@ public class CombatLog : MonoBehaviour
         {
             logText.text = string.Join("\n", entries);
         }
+
+        AppendToFile(message);
+    }
+
+    private void AppendToFile(string message)
+    {
+        if (!saveToFile || string.IsNullOrEmpty(currentLogFilePath)) return;
+
+        try
+        {
+            string cleanLine = RichTextRegex.Replace(message, string.Empty);
+            string time = DateTime.Now.ToString("HH:mm:ss");
+            File.AppendAllText(currentLogFilePath, $"[{time}] {cleanLine}\n");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"CombatLog: Failed to write to log file: {e.Message}");
+        }
+    }
+
+    [ContextMenu("Open Logs Folder")]
+    private void OpenLogsFolder()
+    {
+        string dir = Path.Combine(Application.persistentDataPath, folderName);
+        if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+        Application.OpenURL("file://" + dir);
     }
 }

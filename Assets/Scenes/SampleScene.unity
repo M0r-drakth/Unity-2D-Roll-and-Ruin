@@ -760,6 +760,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CombatLog
   logText: {fileID: 991758905}
   maxLines: 12
+  saveToFile: 1
+  folderName: CombatLogs
 --- !u!1 &306260297
 GameObject:
   m_ObjectHideFlags: 0
@@ -1158,6 +1160,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 67616b4dd8934204b85133aa0ea76e7c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitCombat
+  isPlayer: 1
   maxArmor: 50
 --- !u!114 &501669514
 MonoBehaviour:
@@ -3113,6 +3116,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 67616b4dd8934204b85133aa0ea76e7c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitCombat
+  isPlayer: 0
   maxArmor: 50
 --- !u!114 &948440602
 MonoBehaviour:
@@ -3244,6 +3248,7 @@ GameObject:
   - component: {fileID: 990916645}
   - component: {fileID: 990916644}
   - component: {fileID: 990916648}
+  - component: {fileID: 990916649}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -3361,6 +3366,23 @@ MonoBehaviour:
   titleText: {fileID: 807440258}
   bodyText: {fileID: 720791309}
   cursorOffset: {x: 18, y: 18}
+--- !u!114 &990916649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 990916643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b738370add39d654da2b0e46c55afc18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FloatingTextSpawner
+  floatingTextPrefab: {fileID: 3290046197429429108, guid: c72bd9c5dfee49a4a80af3e95fa8a5be, type: 3}
+  spawnParent: {fileID: 990916647}
+  playerAnchor: {fileID: 1957383425}
+  enemyAnchor: {fileID: 1940465228}
+  spawnOffset: {x: 0, y: 70, z: 0}
 --- !u!1 &991758903
 GameObject:
   m_ObjectHideFlags: 0

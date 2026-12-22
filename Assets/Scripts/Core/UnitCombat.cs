@@ -4,6 +4,9 @@ using UnityEngine;
 [RequireComponent(typeof(StatusController))]
 public class UnitCombat : MonoBehaviour
 {
+    [Header("Identity")]
+    [SerializeField] private bool isPlayer = false;
+
     [Header("Defense Limits")]
     [SerializeField] private int maxArmor = 50; // 0 = no cap
 
@@ -62,10 +65,12 @@ public class UnitCombat : MonoBehaviour
         else if (gained < amount && maxArmor > 0)
         {
             CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} gained +{gained} Armor (capped at {maxArmor}).</color>");
+            FloatingTextSpawner.Spawn(isPlayer, $"+{gained} ARMOR", TooltipFormatter.ArmorHex);
         }
         else
         {
             CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} gained +{gained} Armor (Armor: {CurrentArmor}).</color>");
+            FloatingTextSpawner.Spawn(isPlayer, $"+{gained} ARMOR", TooltipFormatter.ArmorHex);
         }
 
         OnStatsChanged?.Invoke();
@@ -77,6 +82,7 @@ public class UnitCombat : MonoBehaviour
         int removed = Mathf.Min(CurrentArmor, amount);
         CurrentArmor -= removed;
         CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} lost -{removed} Armor from {sourceLabel} (Armor: {CurrentArmor}).</color>");
+        FloatingTextSpawner.Spawn(isPlayer, $"-{removed} ARMOR", TooltipFormatter.ArmorHex);
         OnStatsChanged?.Invoke();
     }
 
@@ -91,6 +97,11 @@ public class UnitCombat : MonoBehaviour
         string sourceNote = !string.IsNullOrEmpty(sourceLabel) ? $" from {sourceLabel}" : "";
         string burnNote = (finalHeal < rawAmount) ? " (-25% Burn)" : "";
         CombatLog.Add($"<color=#{TooltipFormatter.HealthHex}>{UnitName} healed +{actualHealed} HP{sourceNote}{burnNote} (HP: {CurrentHP}/{MaxHP}).</color>");
+
+        if (actualHealed > 0)
+        {
+            FloatingTextSpawner.Spawn(isPlayer, $"+{actualHealed}", TooltipFormatter.HealthHex);
+        }
 
         OnStatsChanged?.Invoke();
     }
@@ -121,14 +132,17 @@ public class UnitCombat : MonoBehaviour
         if (absorbed > 0 && remainingDamage > 0)
         {
             CombatLog.Add($"{UnitName} took <color=#{dmgColorHex}>{remainingDamage} {dmgLabel}</color> from {sourceLabel} (<color=#{TooltipFormatter.ArmorHex}>{absorbed} absorbed</color>) -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
+            FloatingTextSpawner.Spawn(isPlayer, $"-{remainingDamage}", dmgColorHex);
         }
         else if (absorbed > 0)
         {
             CombatLog.Add($"{UnitName}'s Armor <color=#{TooltipFormatter.ArmorHex}>absorbed all {absorbed} {dmgLabel}</color> from {sourceLabel} (HP: {CurrentHP}/{MaxHP}).");
+            FloatingTextSpawner.Spawn(isPlayer, "BLOCKED", TooltipFormatter.ArmorHex);
         }
         else
         {
             CombatLog.Add($"{UnitName} took <color=#{dmgColorHex}>{remainingDamage} {dmgLabel}</color> from {sourceLabel} -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
+            FloatingTextSpawner.Spawn(isPlayer, $"-{remainingDamage}", dmgColorHex);
         }
 
         OnStatsChanged?.Invoke();
@@ -141,6 +155,7 @@ public class UnitCombat : MonoBehaviour
 
         CurrentHP = Mathf.Max(0, CurrentHP - damage);
         CombatLog.Add($"{UnitName} took <color=#{TooltipFormatter.TrueDmgHex}><b>{damage} True DMG</b></color> from {sourceLabel} (ignored Armor) -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
+        FloatingTextSpawner.Spawn(isPlayer, $"-{damage}", TooltipFormatter.TrueDmgHex);
 
         OnStatsChanged?.Invoke();
         CheckDeath();
