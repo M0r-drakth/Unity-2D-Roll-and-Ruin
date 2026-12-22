@@ -75,6 +75,11 @@ public class BattleManager : MonoBehaviour
         playerUnit.Initialize(playerName, playerMaxHP);
         enemyUnit.Initialize(enemyName, enemyHP);
 
+        if (enemyAI != null && enemyAI.Definition != null)
+        {
+            enemyUnit.SetPassives(enemyAI.Definition.reactivePassives);
+        }
+
         if (enemyAI != null)
         {
             enemyAI.SetTarget(playerUnit);
@@ -178,6 +183,8 @@ public class BattleManager : MonoBehaviour
 
         yield return new WaitForSeconds(betweenTurnsDelay);
 
+        // Decide move in real time based on current HP & statuses
+        enemyAI.PrepareNextIntent();
         enemyAI.ExecuteCurrentIntent(playerUnit, combatFX);
         Canvas.ForceUpdateCanvases();
         if (playerUnit.IsDead || enemyUnit.IsDead)
@@ -188,7 +195,6 @@ public class BattleManager : MonoBehaviour
 
         yield return new WaitForSeconds(betweenTurnsDelay);
 
-        enemyAI.PrepareNextIntent();
         StartPlayerTurn();
     }
 

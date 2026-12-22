@@ -18,7 +18,7 @@ MonoBehaviour:
   displayColor: {r: 1, g: 1, b: 1, a: 1}
   icon: {fileID: 0}
   castSfx: {fileID: 0}
-  hitSfx: {fileID: 0}
+  hitSfx: {fileID: 8300000, guid: 28479cab9bf49aa449f641d326b0894f, type: 3}
   hitVfxPrefab: {fileID: 0}
   diceRequirement: 0
   minDieValue: 1
@@ -33,7 +33,10 @@ MonoBehaviour:
     damageType: 1
     applyToSelf: 0
     scalesWithDie: 0
-    flatPower: 20
+    flatPower: 40
     powerByDie: []
-    statusApplications: []
+    statusApplications:
+    - status: {fileID: 11400000, guid: ebaa7ed32cd86404ea039d2c1a5b1dfe, type: 2}
+      stacks: 5
+      stackByDie: []
   tooltipDescription: 

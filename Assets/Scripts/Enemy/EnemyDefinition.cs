@@ -77,4 +77,8 @@ public class EnemyDefinition : ScriptableObject
     [Header("Conditional AI Rules")]
     [Tooltip("Checked before the default rotation (by priority).")]
     public List<EnemyConditionalRuleDefinition> conditionalRules = new List<EnemyConditionalRuleDefinition>();
+
+    [Header("Passive Abilities")]
+    [Tooltip("Passives that trigger automatically when their condition is met (e.g. Second Wind).")]
+    public List<ReactivePassive> reactivePassives = new List<ReactivePassive>();
 }

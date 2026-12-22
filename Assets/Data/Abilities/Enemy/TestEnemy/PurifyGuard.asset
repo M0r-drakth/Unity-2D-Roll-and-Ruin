@@ -33,7 +33,7 @@ MonoBehaviour:
     damageType: 0
     applyToSelf: 1
     scalesWithDie: 0
-    flatPower: 10
+    flatPower: 100
     powerByDie: []
     statusApplications: []
   - stepLabel: Guard
@@ -41,7 +41,7 @@ MonoBehaviour:
     damageType: 0
     applyToSelf: 1
     scalesWithDie: 0
-    flatPower: 16
+    flatPower: 25
     powerByDie: []
     statusApplications: []
   tooltipDescription: 

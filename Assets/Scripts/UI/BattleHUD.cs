@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class BattleHUD : MonoBehaviour
@@ -28,7 +29,10 @@ public class BattleHUD : MonoBehaviour
 
     [Header("Turn & Match Banner")]
     [SerializeField] private TextMeshProUGUI turnBannerText;
+    [SerializeField] private GameObject resultPanel;
     [SerializeField] private Button restartButton;
+    [SerializeField] private Button mainMenuButton;
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
 
     private StatusController playerStatuses;
     private StatusController enemyStatuses;
@@ -38,7 +42,16 @@ public class BattleHUD : MonoBehaviour
         if (restartButton != null)
         {
             restartButton.onClick.AddListener(OnRestartClicked);
-            restartButton.gameObject.SetActive(false);
+        }
+
+        if (mainMenuButton != null)
+        {
+            mainMenuButton.onClick.AddListener(OnMainMenuClicked);
+        }
+
+        if (resultPanel != null)
+        {
+            resultPanel.SetActive(false);
         }
     }
 
@@ -173,7 +186,7 @@ public class BattleHUD : MonoBehaviour
     private void RefreshEnemyIntent(EnemyIntent intent)
     {
         if (enemyIntentText == null) return;
-        enemyIntentText.text = $"NEXT: {intent.description}";
+        enemyIntentText.text = ""; // Hidden since AI decides in real time on its turn
     }
 
     private void RefreshBattleState(BattleState state)
@@ -190,10 +203,10 @@ public class BattleHUD : MonoBehaviour
             };
         }
 
-        if (restartButton != null)
+        if (resultPanel != null)
         {
             bool matchOver = state == BattleState.Victory || state == BattleState.Defeat;
-            restartButton.gameObject.SetActive(matchOver);
+            resultPanel.SetActive(matchOver);
         }
     }
 
@@ -203,6 +216,12 @@ public class BattleHUD : MonoBehaviour
         {
             battleManager.StartBattle();
         }
+    }
+
+    private void OnMainMenuClicked()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(mainMenuSceneName);
     }
 
     private string FormatStatuses(StatusController s)

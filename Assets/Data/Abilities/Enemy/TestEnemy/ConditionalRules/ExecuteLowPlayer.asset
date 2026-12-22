@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyConditionalRuleDefinition
   ruleName: Execute Low Player
   condition: 5
-  threshold: 35
-  cooldownTurns: 2
-  priority: 15
+  threshold: 40
+  cooldownTurns: 5
+  priority: 25
   move:
     actions:
     - {fileID: 11400000, guid: b41d12eba2444fa488b5a98067f9e711, type: 2}

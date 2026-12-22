@@ -17,6 +17,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     [SerializeField] private TextMeshProUGUI valueText;
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color selectedColor = new Color(1f, 0.85f, 0.3f, 1f);
+    [SerializeField] private Color placeholderColor = new Color(0.1f, 0.12f, 0.15f, 0.45f);
 
     private Image diceImage;
     private Button button;
@@ -27,6 +28,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     private Transform trayParent;
     private int traySiblingIndex;
     private Vector2 traySize;
+    private GameObject placeholder;
 
     public event Action<DiceInstance> OnDiceClicked;
 
@@ -85,6 +87,8 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
             CurrentSlot.DetachDice(this);
         }
 
+        SpawnPlaceholder();
+
         CurrentSlot = slot;
         IsSelected = false;
         diceImage.color = normalColor;
@@ -113,11 +117,48 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         if (trayParent != null)
         {
             transform.SetParent(trayParent, false);
-            transform.SetSiblingIndex(traySiblingIndex);
+            if (placeholder != null)
+            {
+                transform.SetSiblingIndex(placeholder.transform.GetSiblingIndex());
+                ClearPlaceholder();
+            }
+            else
+            {
+                transform.SetSiblingIndex(traySiblingIndex);
+            }
             rectTransform.sizeDelta = traySize;
         }
 
         gameObject.SetActive(true);
+    }
+
+    private void SpawnPlaceholder()
+    {
+        if (placeholder != null || trayParent == null) return;
+
+        placeholder = new GameObject($"DiePlaceholder_{traySiblingIndex}", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+        placeholder.transform.SetParent(trayParent, false);
+        placeholder.transform.SetSiblingIndex(traySiblingIndex);
+
+        RectTransform phRect = placeholder.GetComponent<RectTransform>();
+        phRect.sizeDelta = traySize;
+
+        LayoutElement le = placeholder.GetComponent<LayoutElement>();
+        le.preferredWidth = traySize.x;
+        le.preferredHeight = traySize.y;
+
+        Image img = placeholder.GetComponent<Image>();
+        img.color = placeholderColor;
+        img.raycastTarget = false;
+    }
+
+    private void ClearPlaceholder()
+    {
+        if (placeholder != null)
+        {
+            Destroy(placeholder);
+            placeholder = null;
+        }
     }
 
     private void HandleClick()
@@ -146,6 +187,8 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         {
             OnDiceClicked?.Invoke(this);
         }
+
+        SpawnPlaceholder();
 
         if (rootCanvas != null)
         {

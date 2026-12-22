@@ -15,7 +15,7 @@ MonoBehaviour:
   ruleName: Cleanse Debuffs
   condition: 4
   threshold: 3
-  cooldownTurns: 2
+  cooldownTurns: 4
   priority: 12
   move:
     actions:

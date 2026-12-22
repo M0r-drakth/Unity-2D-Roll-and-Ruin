@@ -14,6 +14,10 @@ public static class AbilityExecutor
     {
         if (ability == null || caster == null || caster.IsDead || !ability.HasSteps) return;
 
+        string colorHex = ColorUtility.ToHtmlStringRGB(ability.displayColor);
+        string abilityLabel = string.IsNullOrEmpty(ability.displayName) ? "an ability" : ability.displayName;
+        CombatLog.Add($"<b>{caster.UnitName}</b> used <color=#{colorHex}><b>{abilityLabel}</b></color>!");
+
         fx?.PlayCast(ability);
 
         foreach (var step in ability.steps)
@@ -75,7 +79,7 @@ public static class AbilityExecutor
 
             case AbilityEffectType.Cleanse:
                 if (target != null && !target.IsDead && rawPower > 0 && target.Statuses != null)
-                    target.Statuses.ReduceAllStatuses(rawPower);
+                    target.Statuses.ReduceAllStatusesPercent(rawPower);
                 ApplyStatuses(statuses, target, dieValue, statusStacksOverride);
                 break;
 

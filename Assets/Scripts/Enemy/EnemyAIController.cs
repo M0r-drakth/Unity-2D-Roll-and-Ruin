@@ -40,7 +40,8 @@ public class EnemyAIController : MonoBehaviour
     {
         turnIndex = 0;
         ruleCooldowns.Clear();
-        PrepareNextIntent();
+        CurrentIntent = new EnemyIntent { description = "", move = null };
+        OnIntentUpdated?.Invoke(CurrentIntent);
     }
 
     public void SetTarget(UnitCombat playerTarget)

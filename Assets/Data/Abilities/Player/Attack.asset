@@ -18,7 +18,7 @@ MonoBehaviour:
   displayColor: {r: 0.9490196, g: 0.6392157, b: 0.22745098, a: 1}
   icon: {fileID: 0}
   castSfx: {fileID: 0}
-  hitSfx: {fileID: 0}
+  hitSfx: {fileID: 8300000, guid: 4a716d80ea9207b45b0892649c5787b7, type: 3}
   hitVfxPrefab: {fileID: 0}
   diceRequirement: 0
   minDieValue: 1
@@ -28,11 +28,11 @@ MonoBehaviour:
   multiDiceCalculation: 0
   comboBonuses:
   - minDiceCount: 2
-    bonusValue: 3
-    multiplier: 1
+    bonusValue: 0
+    multiplier: 1.5
   - minDiceCount: 3
-    bonusValue: 8
-    multiplier: 1
+    bonusValue: 0
+    multiplier: 2
   steps:
   - stepLabel: Attack
     effectType: 0
@@ -44,6 +44,6 @@ MonoBehaviour:
     statusApplications: []
   tooltipDescription: 'Multi-use (ANY).
 
-    Deal <color=#F4A261><b>Physical DMG</b></color> equal to the <b>sum of dice</b>.
+    Deal Physical DMG equal to the sum of your dice.
 
-    <b>Combo:</b> 2 dice = <b>+3 DMG</b> | 3 dice = <b>+8 DMG</b>.'
+    {combo}'

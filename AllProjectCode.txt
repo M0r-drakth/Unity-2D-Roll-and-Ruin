@@ -140,6 +140,80 @@ public class AssetsEditorEnemyDefinitionEditor
     
 }
 
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Editor\DieValueMappingDrawer.cs ===
+using UnityEditor;
+using UnityEngine;
+
+[CustomPropertyDrawer(typeof(DieValueMapping))]
+public class DieValueMappingDrawer : PropertyDrawer
+{
+    public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
+    {
+        float line = EditorGUIUtility.singleLineHeight;
+        float spacing = EditorGUIUtility.standardVerticalSpacing;
+
+        if (!property.isExpanded)
+            return line;
+
+        bool isRange = property.FindPropertyRelative("isRange").boolValue;
+        int lines = isRange ? 5 : 4; // foldout + isRange + dieValue + (maxDieValue) + resultValue
+        return line * lines + spacing * (lines - 1);
+    }
+
+    public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
+    {
+        EditorGUI.BeginProperty(position, label, property);
+
+        float line = EditorGUIUtility.singleLineHeight;
+        float spacing = EditorGUIUtility.standardVerticalSpacing;
+
+        SerializedProperty isRangeProp = property.FindPropertyRelative("isRange");
+        SerializedProperty dieValueProp = property.FindPropertyRelative("dieValue");
+        SerializedProperty maxDieValueProp = property.FindPropertyRelative("maxDieValue");
+        SerializedProperty resultValueProp = property.FindPropertyRelative("resultValue");
+
+        // Dynamic summary in the header, e.g. "Element 0  (1-2 -> 1)"
+        string rangeText = isRangeProp.boolValue
+            ? $"{dieValueProp.intValue}-{maxDieValueProp.intValue}"
+            : $"{dieValueProp.intValue}";
+        GUIContent customLabel = new GUIContent($"{label.text}  ({rangeText} -> {resultValueProp.intValue})");
+
+        Rect rect = new Rect(position.x, position.y, position.width, line);
+        property.isExpanded = EditorGUI.Foldout(rect, property.isExpanded, customLabel, true);
+
+        if (property.isExpanded)
+        {
+            EditorGUI.indentLevel++;
+            float y = rect.yMax + spacing;
+
+            DrawLine(ref y, position, line, spacing, isRangeProp, new GUIContent("Is Range"));
+
+            if (isRangeProp.boolValue)
+            {
+                DrawLine(ref y, position, line, spacing, dieValueProp, new GUIContent("Min Die Value"));
+                DrawLine(ref y, position, line, spacing, maxDieValueProp, new GUIContent("Max Die Value"));
+            }
+            else
+            {
+                DrawLine(ref y, position, line, spacing, dieValueProp, new GUIContent("Die Value"));
+            }
+
+            DrawLine(ref y, position, line, spacing, resultValueProp, new GUIContent("Result Value"));
+
+            EditorGUI.indentLevel--;
+        }
+
+        EditorGUI.EndProperty();
+    }
+
+    private void DrawLine(ref float y, Rect position, float line, float spacing, SerializedProperty prop, GUIContent label)
+    {
+        Rect r = new Rect(position.x, y, position.width, line);
+        EditorGUI.PropertyField(r, prop, label);
+        y += line + spacing;
+    }
+}
+
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Editor\EnemyDefinitionEditor.cs ===
 using UnityEditor;
 using UnityEngine;
@@ -152,6 +226,7 @@ public class EnemyDefinitionEditor : Editor
     private SerializedProperty portraitProp;
     private SerializedProperty rotationProp;
     private SerializedProperty conditionalRulesProp;
+    private SerializedProperty reactivePassivesProp;
 
     private void OnEnable()
     {
@@ -160,20 +235,21 @@ public class EnemyDefinitionEditor : Editor
         portraitProp = serializedObject.FindProperty("portrait");
         rotationProp = serializedObject.FindProperty("rotation");
         conditionalRulesProp = serializedObject.FindProperty("conditionalRules");
+        reactivePassivesProp = serializedObject.FindProperty("reactivePassives");
     }
 
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
 
-        // Identity (header comes from [Header("Identity")] in EnemyDefinition)
+        // Identity
         EditorGUILayout.PropertyField(enemyNameProp);
         EditorGUILayout.PropertyField(maxHPProp);
         EditorGUILayout.PropertyField(portraitProp);
 
         EditorGUILayout.Space();
 
-        // Default Action Sequence (header comes from [Header("Default Action Sequence")] in EnemyDefinition)
+        // Default Action Sequence
         EditorGUILayout.PropertyField(rotationProp, true);
 
         EditorGUILayout.Space();
@@ -181,6 +257,11 @@ public class EnemyDefinitionEditor : Editor
         // AI Overrides
         EditorGUILayout.LabelField("AI Overrides", EditorStyles.boldLabel);
         DrawConditionalRulesList();
+
+        EditorGUILayout.Space();
+
+        // Reactive Passives
+        EditorGUILayout.PropertyField(reactivePassivesProp, true);
 
         serializedObject.ApplyModifiedProperties();
     }
@@ -222,7 +303,6 @@ public class EnemyDefinitionEditor : Editor
             conditionalRulesProp.arraySize--;
         }
         EditorGUI.EndDisabledGroup();
-        EditorGUILayout.EndHorizontal();
         EditorGUI.indentLevel--;
     }
 }
@@ -356,8 +436,22 @@ public enum MultiDiceCalculation
 [Serializable]
 public class DieValueMapping
 {
-    public int dieValue = 1;
+    public bool isRange = false;
+    public int dieValue = 1;     // used as exact value when isRange == false, or min value when isRange == true
+    public int maxDieValue = 6;  // used only when isRange == true
     public int resultValue = 1;
+
+    public bool Matches(int rolledDie)
+    {
+        if (isRange)
+            return rolledDie >= dieValue && rolledDie <= maxDieValue;
+        return rolledDie == dieValue;
+    }
+
+    public string GetRangeText()
+    {
+        return isRange ? $"{dieValue}-{maxDieValue}" : dieValue.ToString();
+    }
 }
 
 [Serializable]
@@ -374,7 +468,7 @@ public class StatusApplication
     public StatusDefinition status;
     public int stacks = 1;
 
-    [Tooltip("Optional table: specific die -> exact stack count (e.g. 1->5, 2->2, 3->10). For multi-use abilities, the first placed die is checked.")]
+    [Tooltip("Optional table: specific die or range -> exact stack count (e.g. 1-2->1, 3-4->2, 5->3). For multi-use abilities, the first placed die is checked.")]
     public List<DieValueMapping> stackByDie = new List<DieValueMapping>();
 
     public int GetStacksForDie(int dieValue)
@@ -383,7 +477,7 @@ public class StatusApplication
         {
             for (int i = 0; i < stackByDie.Count; i++)
             {
-                if (stackByDie[i].dieValue == dieValue)
+                if (stackByDie[i].Matches(dieValue))
                     return stackByDie[i].resultValue;
             }
         }
@@ -403,7 +497,7 @@ public class StatusApplication
                     ? $"<color=#{resultColorHex}><b>{stackByDie[i].resultValue}</b></color>"
                     : stackByDie[i].resultValue.ToString();
 
-                parts.Add($"{stackByDie[i].dieValue}â†’{resultText}");
+                parts.Add($"{stackByDie[i].GetRangeText()}â†’{resultText}");
             }
             return string.Join(", ", parts);
         }
@@ -429,7 +523,7 @@ public class AbilityEffectStep
     public bool scalesWithDie = false;
     public int flatPower = 0;
 
-    [Tooltip("Optional table for single-use: specific die -> step power.")]
+    [Tooltip("Optional table for single-use: specific die or range -> step power.")]
     public List<DieValueMapping> powerByDie = new List<DieValueMapping>();
 
     [Tooltip("Statuses applied by this step (defaults to the same target as the step effect).")]
@@ -444,7 +538,7 @@ public class AbilityEffectStep
         {
             for (int i = 0; i < powerByDie.Count; i++)
             {
-                if (powerByDie[i].dieValue == dieValue)
+                if (powerByDie[i].Matches(dieValue))
                     return Mathf.Max(0, powerByDie[i].resultValue);
             }
         }
@@ -717,7 +811,7 @@ public static class AbilityExecutor
 
             case AbilityEffectType.Cleanse:
                 if (target != null && !target.IsDead && rawPower > 0 && target.Statuses != null)
-                    target.Statuses.ReduceAllStatuses(rawPower);
+                    target.Statuses.ReduceAllStatusesPercent(rawPower);
                 ApplyStatuses(statuses, target, dieValue, statusStacksOverride);
                 break;
 
@@ -851,6 +945,11 @@ public class BattleManager : MonoBehaviour
         playerUnit.Initialize(playerName, playerMaxHP);
         enemyUnit.Initialize(enemyName, enemyHP);
 
+        if (enemyAI != null && enemyAI.Definition != null)
+        {
+            enemyUnit.SetPassives(enemyAI.Definition.reactivePassives);
+        }
+
         if (enemyAI != null)
         {
             enemyAI.SetTarget(playerUnit);
@@ -954,6 +1053,8 @@ public class BattleManager : MonoBehaviour
 
         yield return new WaitForSeconds(betweenTurnsDelay);
 
+        // Decide move in real time based on current HP & statuses
+        enemyAI.PrepareNextIntent();
         enemyAI.ExecuteCurrentIntent(playerUnit, combatFX);
         Canvas.ForceUpdateCanvases();
         if (playerUnit.IsDead || enemyUnit.IsDead)
@@ -964,7 +1065,6 @@ public class BattleManager : MonoBehaviour
 
         yield return new WaitForSeconds(betweenTurnsDelay);
 
-        enemyAI.PrepareNextIntent();
         StartPlayerTurn();
     }
 
@@ -1030,15 +1130,44 @@ public class CombatFX : MonoBehaviour
 
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Core\UnitCombat.cs ===
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+
+public enum PassiveTriggerType
+{
+    BelowHpPercent,   // e.g. HP <= 40%
+    OnLethalDamage    // triggers instead of dying, blocks remaining damage
+}
+
+[Serializable]
+public class ReactivePassive
+{
+    public string passiveName = "Second Wind";
+    public PassiveTriggerType triggerType = PassiveTriggerType.BelowHpPercent;
+
+    [Range(0f, 1f)]
+    public float hpThresholdPercent = 0.40f;
+
+    public int maxUses = 1;
+    public AbilityDefinition abilityToTrigger;
+
+    [HideInInspector] public int usesRemaining;
+}
 
 [RequireComponent(typeof(StatusController))]
 public class UnitCombat : MonoBehaviour
 {
+    [Header("Identity")]
+    [SerializeField] private bool isPlayer = false;
+
+    [Header("Defense Limits")]
+    [SerializeField] private int maxArmor = 50; // 0 = no cap
+
     public string UnitName { get; private set; }
     public int MaxHP { get; private set; }
     public int CurrentHP { get; private set; }
     public int CurrentArmor { get; private set; }
+    public int MaxArmor => maxArmor;
     public bool IsDead => CurrentHP <= 0;
 
     public StatusController Statuses { get; private set; }
@@ -1046,9 +1175,13 @@ public class UnitCombat : MonoBehaviour
     public event Action OnStatsChanged;
     public event Action<UnitCombat> OnUnitDied;
 
+    private List<ReactivePassive> reactivePassives = new List<ReactivePassive>();
+    private CombatFX cachedFX;
+
     private void Awake()
     {
         Statuses = GetComponent<StatusController>();
+        cachedFX = FindFirstObjectByType<CombatFX>();
     }
 
     public void Initialize(string nameOverride, int startingMaxHP)
@@ -1063,7 +1196,29 @@ public class UnitCombat : MonoBehaviour
             Statuses.ClearAll();
         }
 
+        reactivePassives.Clear();
+
         OnStatsChanged?.Invoke();
+    }
+
+    public void SetPassives(List<ReactivePassive> passives)
+    {
+        reactivePassives = new List<ReactivePassive>();
+        if (passives == null) return;
+
+        foreach (var p in passives)
+        {
+            if (p == null) continue;
+            reactivePassives.Add(new ReactivePassive
+            {
+                passiveName = p.passiveName,
+                triggerType = p.triggerType,
+                hpThresholdPercent = p.hpThresholdPercent,
+                maxUses = p.maxUses,
+                abilityToTrigger = p.abilityToTrigger,
+                usesRemaining = p.maxUses
+            });
+        }
     }
 
     public void OnTurnStart()
@@ -1077,8 +1232,26 @@ public class UnitCombat : MonoBehaviour
     public void AddArmor(int amount)
     {
         if (amount <= 0 || IsDead) return;
-        CurrentArmor += amount;
-        CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} gained +{amount} Armor (Armor: {CurrentArmor}).</color>");
+
+        int prevArmor = CurrentArmor;
+        CurrentArmor = maxArmor > 0 ? Mathf.Min(maxArmor, CurrentArmor + amount) : CurrentArmor + amount;
+        int gained = CurrentArmor - prevArmor;
+
+        if (gained <= 0 && maxArmor > 0)
+        {
+            CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} is already at max Armor ({maxArmor}).</color>");
+        }
+        else if (gained < amount && maxArmor > 0)
+        {
+            CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} gained +{gained} Armor (capped at {maxArmor}).</color>");
+            FloatingTextSpawner.Spawn(isPlayer, $"+{gained} ARMOR", TooltipFormatter.ArmorHex);
+        }
+        else
+        {
+            CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} gained +{gained} Armor (Armor: {CurrentArmor}).</color>");
+            FloatingTextSpawner.Spawn(isPlayer, $"+{gained} ARMOR", TooltipFormatter.ArmorHex);
+        }
+
         OnStatsChanged?.Invoke();
     }
 
@@ -1088,6 +1261,7 @@ public class UnitCombat : MonoBehaviour
         int removed = Mathf.Min(CurrentArmor, amount);
         CurrentArmor -= removed;
         CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} lost -{removed} Armor from {sourceLabel} (Armor: {CurrentArmor}).</color>");
+        FloatingTextSpawner.Spawn(isPlayer, $"-{removed} ARMOR", TooltipFormatter.ArmorHex);
         OnStatsChanged?.Invoke();
     }
 
@@ -1102,6 +1276,11 @@ public class UnitCombat : MonoBehaviour
         string sourceNote = !string.IsNullOrEmpty(sourceLabel) ? $" from {sourceLabel}" : "";
         string burnNote = (finalHeal < rawAmount) ? " (-25% Burn)" : "";
         CombatLog.Add($"<color=#{TooltipFormatter.HealthHex}>{UnitName} healed +{actualHealed} HP{sourceNote}{burnNote} (HP: {CurrentHP}/{MaxHP}).</color>");
+
+        if (actualHealed > 0)
+        {
+            FloatingTextSpawner.Spawn(isPlayer, $"+{actualHealed}", TooltipFormatter.HealthHex);
+        }
 
         OnStatsChanged?.Invoke();
     }
@@ -1126,20 +1305,27 @@ public class UnitCombat : MonoBehaviour
 
         if (remainingDamage > 0)
         {
+            if (TryTriggerSaveOrThresholdPassive(remainingDamage))
+            {
+                return;
+            }
             CurrentHP = Mathf.Max(0, CurrentHP - remainingDamage);
         }
 
         if (absorbed > 0 && remainingDamage > 0)
         {
             CombatLog.Add($"{UnitName} took <color=#{dmgColorHex}>{remainingDamage} {dmgLabel}</color> from {sourceLabel} (<color=#{TooltipFormatter.ArmorHex}>{absorbed} absorbed</color>) -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
+            FloatingTextSpawner.Spawn(isPlayer, $"-{remainingDamage}", dmgColorHex);
         }
         else if (absorbed > 0)
         {
             CombatLog.Add($"{UnitName}'s Armor <color=#{TooltipFormatter.ArmorHex}>absorbed all {absorbed} {dmgLabel}</color> from {sourceLabel} (HP: {CurrentHP}/{MaxHP}).");
+            FloatingTextSpawner.Spawn(isPlayer, "BLOCKED", TooltipFormatter.ArmorHex);
         }
         else
         {
             CombatLog.Add($"{UnitName} took <color=#{dmgColorHex}>{remainingDamage} {dmgLabel}</color> from {sourceLabel} -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
+            FloatingTextSpawner.Spawn(isPlayer, $"-{remainingDamage}", dmgColorHex);
         }
 
         OnStatsChanged?.Invoke();
@@ -1150,11 +1336,56 @@ public class UnitCombat : MonoBehaviour
     {
         if (damage <= 0 || IsDead) return;
 
+        if (TryTriggerSaveOrThresholdPassive(damage))
+        {
+            return;
+        }
+
         CurrentHP = Mathf.Max(0, CurrentHP - damage);
         CombatLog.Add($"{UnitName} took <color=#{TooltipFormatter.TrueDmgHex}><b>{damage} True DMG</b></color> from {sourceLabel} (ignored Armor) -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
+        FloatingTextSpawner.Spawn(isPlayer, $"-{damage}", TooltipFormatter.TrueDmgHex);
 
         OnStatsChanged?.Invoke();
         CheckDeath();
+    }
+
+    private bool TryTriggerSaveOrThresholdPassive(int incomingDamageAfterArmor)
+    {
+        if (reactivePassives == null || reactivePassives.Count == 0) return false;
+
+        int projectedHP = CurrentHP - incomingDamageAfterArmor;
+        float projectedPercent = MaxHP > 0 ? (float)projectedHP / MaxHP : 0f;
+
+        foreach (var passive in reactivePassives)
+        {
+            if (passive == null || passive.usesRemaining <= 0) continue;
+
+            bool shouldTrigger =
+                (passive.triggerType == PassiveTriggerType.OnLethalDamage && projectedHP <= 0) ||
+                (passive.triggerType == PassiveTriggerType.BelowHpPercent && projectedPercent <= passive.hpThresholdPercent);
+
+            if (!shouldTrigger) continue;
+
+            passive.usesRemaining--;
+
+            if (projectedHP <= 0)
+            {
+                CurrentHP = 1;
+            }
+
+            CombatLog.Add($"<b><color=#FFD166>{UnitName} triggered {passive.passiveName}!</color></b>");
+            FloatingTextSpawner.Spawn(isPlayer, passive.passiveName.ToUpper() + "!", "FFD166");
+
+            if (passive.abilityToTrigger != null)
+            {
+                AbilityExecutor.Execute(passive.abilityToTrigger, this, this, cachedFX);
+            }
+
+            OnStatsChanged?.Invoke();
+            return projectedHP <= 0;
+        }
+
+        return false;
     }
 
     private void CheckDeath()
@@ -1187,6 +1418,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     [SerializeField] private TextMeshProUGUI valueText;
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color selectedColor = new Color(1f, 0.85f, 0.3f, 1f);
+    [SerializeField] private Color placeholderColor = new Color(0.1f, 0.12f, 0.15f, 0.45f);
 
     private Image diceImage;
     private Button button;
@@ -1197,6 +1429,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     private Transform trayParent;
     private int traySiblingIndex;
     private Vector2 traySize;
+    private GameObject placeholder;
 
     public event Action<DiceInstance> OnDiceClicked;
 
@@ -1255,6 +1488,8 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
             CurrentSlot.DetachDice(this);
         }
 
+        SpawnPlaceholder();
+
         CurrentSlot = slot;
         IsSelected = false;
         diceImage.color = normalColor;
@@ -1283,11 +1518,48 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         if (trayParent != null)
         {
             transform.SetParent(trayParent, false);
-            transform.SetSiblingIndex(traySiblingIndex);
+            if (placeholder != null)
+            {
+                transform.SetSiblingIndex(placeholder.transform.GetSiblingIndex());
+                ClearPlaceholder();
+            }
+            else
+            {
+                transform.SetSiblingIndex(traySiblingIndex);
+            }
             rectTransform.sizeDelta = traySize;
         }
 
         gameObject.SetActive(true);
+    }
+
+    private void SpawnPlaceholder()
+    {
+        if (placeholder != null || trayParent == null) return;
+
+        placeholder = new GameObject($"DiePlaceholder_{traySiblingIndex}", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+        placeholder.transform.SetParent(trayParent, false);
+        placeholder.transform.SetSiblingIndex(traySiblingIndex);
+
+        RectTransform phRect = placeholder.GetComponent<RectTransform>();
+        phRect.sizeDelta = traySize;
+
+        LayoutElement le = placeholder.GetComponent<LayoutElement>();
+        le.preferredWidth = traySize.x;
+        le.preferredHeight = traySize.y;
+
+        Image img = placeholder.GetComponent<Image>();
+        img.color = placeholderColor;
+        img.raycastTarget = false;
+    }
+
+    private void ClearPlaceholder()
+    {
+        if (placeholder != null)
+        {
+            Destroy(placeholder);
+            placeholder = null;
+        }
     }
 
     private void HandleClick()
@@ -1316,6 +1588,8 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         {
             OnDiceClicked?.Invoke(this);
         }
+
+        SpawnPlaceholder();
 
         if (rootCanvas != null)
         {
@@ -1677,6 +1951,10 @@ public class EnemyDefinition : ScriptableObject
     [Header("Conditional AI Rules")]
     [Tooltip("Checked before the default rotation (by priority).")]
     public List<EnemyConditionalRuleDefinition> conditionalRules = new List<EnemyConditionalRuleDefinition>();
+
+    [Header("Reactive Passives")]
+    [Tooltip("Passives that trigger automatically when their condition is met (e.g. Second Wind).")]
+    public List<ReactivePassive> reactivePassives = new List<ReactivePassive>();
 }
 
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Slots\AbilityActionSlot.cs ===
@@ -1819,7 +2097,7 @@ public class AbilityActionSlot : BaseActionSlot
         }
         else if (primary.effectType == AbilityEffectType.Cleanse)
         {
-            previewText.text = $"<b>{title}</b>\n-{power} DEBUFFS{multLabel}{statusPreview}";
+            previewText.text = $"<b>{title}</b>\n-{power}% DEBUFFS{multLabel}{statusPreview}";
         }
         else if (primary.effectType == AbilityEffectType.Damage)
         {
@@ -2086,12 +2364,14 @@ public class StatusController : MonoBehaviour
 
         if (def.isDebuff && GetStacksById("clarity") > 0)
         {
-            amount = Mathf.Max(0, amount - 1);
-            if (amount == 0)
+            int originalAmount = amount;
+            amount = Mathf.FloorToInt(amount * 0.5f);
+            if (amount <= 0)
             {
-                CombatLog.Add($"<color=#CAF0F8>{OwnerName}'s Clarity blocked {def.displayName}!</color>");
+                CombatLog.Add($"<color=#{TooltipFormatter.ClarityHex}>{OwnerName}'s Clarity blocked {def.displayName}!</color>");
                 return;
             }
+            CombatLog.Add($"<color=#{TooltipFormatter.ClarityHex}>{OwnerName}'s Clarity reduced {def.displayName} ({originalAmount} -> {amount}).</color>");
         }
 
         int prev = GetStacks(def);
@@ -2119,6 +2399,24 @@ public class StatusController : MonoBehaviour
     {
         activeStatuses.Clear();
         OnStatusesChanged?.Invoke();
+    }
+
+    public void ReduceAllStatusesPercent(int percent)
+    {
+        if (percent <= 0) return;
+
+        int totalDebuffs = activeStatuses
+            .Where(kvp => kvp.Key != null && kvp.Key.isDebuff && kvp.Value > 0)
+            .Sum(kvp => kvp.Value);
+
+        if (totalDebuffs <= 0)
+        {
+            CombatLog.Add($"<color=#{TooltipFormatter.ClarityHex}>{OwnerName} used Cleanse (no active debuffs).</color>");
+            return;
+        }
+
+        int toRemove = Mathf.Max(1, Mathf.RoundToInt(totalDebuffs * (percent / 100f)));
+        ReduceAllStatuses(toRemove);
     }
 
     public void ReduceAllStatuses(int amount)
@@ -2149,11 +2447,11 @@ public class StatusController : MonoBehaviour
 
         if (totalRemoved > 0)
         {
-            CombatLog.Add($"<color=#90E0EF>{OwnerName} cleansed {totalRemoved} debuff stack(s).</color>");
+            CombatLog.Add($"<color=#{TooltipFormatter.ClarityHex}>{OwnerName} cleansed {totalRemoved} debuff stack(s).</color>");
         }
         else
         {
-            CombatLog.Add($"<color=#90E0EF>{OwnerName} used Cleanse (no active debuffs).</color>");
+            CombatLog.Add($"<color=#{TooltipFormatter.ClarityHex}>{OwnerName} used Cleanse (no active debuffs).</color>");
         }
     }
 
@@ -2627,7 +2925,7 @@ public class BattleHUD : MonoBehaviour
     private void RefreshEnemyIntent(EnemyIntent intent)
     {
         if (enemyIntentText == null) return;
-        enemyIntentText.text = $"NEXT: {intent.description}";
+        enemyIntentText.text = ""; // Hidden since AI decides in real time on its turn
     }
 
     private void RefreshBattleState(BattleState state)
@@ -2685,7 +2983,10 @@ public class BattleHUD : MonoBehaviour
 }
 
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\CombatLog.cs ===
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 
@@ -2696,7 +2997,14 @@ public class CombatLog : MonoBehaviour
     [SerializeField] private TextMeshProUGUI logText;
     [SerializeField] private int maxLines = 12;
 
+    [Header("File Logging")]
+    [SerializeField] private bool saveToFile = true;
+    [SerializeField] private string folderName = "CombatLogs";
+
     private readonly List<string> entries = new List<string>();
+    private string currentLogFilePath;
+
+    private static readonly Regex RichTextRegex = new Regex("<.*?>", RegexOptions.Compiled);
 
     private void Awake()
     {
@@ -2706,6 +3014,7 @@ public class CombatLog : MonoBehaviour
             return;
         }
         Instance = this;
+        StartNewLogFile();
     }
 
     public static void Add(string message)
@@ -2722,6 +3031,29 @@ public class CombatLog : MonoBehaviour
         {
             Instance.logText.text = "";
         }
+        Instance.StartNewLogFile();
+    }
+
+    private void StartNewLogFile()
+    {
+        if (!saveToFile) return;
+
+        try
+        {
+            string dir = Path.Combine(Application.persistentDataPath, folderName);
+            if (!Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            string timestamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
+            currentLogFilePath = Path.Combine(dir, $"combat_log_{timestamp}.txt");
+            File.WriteAllText(currentLogFilePath, $"=== Roll & Ruin Combat Log ({DateTime.Now}) ===\n");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"CombatLog: Could not create log file: {e.Message}");
+        }
     }
 
     private void AddEntry(string message)
@@ -2736,6 +3068,248 @@ public class CombatLog : MonoBehaviour
         {
             logText.text = string.Join("\n", entries);
         }
+
+        AppendToFile(message);
+    }
+
+    private void AppendToFile(string message)
+    {
+        if (!saveToFile || string.IsNullOrEmpty(currentLogFilePath)) return;
+
+        try
+        {
+            string cleanLine = RichTextRegex.Replace(message, string.Empty);
+            string time = DateTime.Now.ToString("HH:mm:ss");
+            File.AppendAllText(currentLogFilePath, $"[{time}] {cleanLine}\n");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"CombatLog: Failed to write to log file: {e.Message}");
+        }
+    }
+
+    [ContextMenu("Open Logs Folder")]
+    private void OpenLogsFolder()
+    {
+        string dir = Path.Combine(Application.persistentDataPath, folderName);
+        if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+        Application.OpenURL("file://" + dir);
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\FloatingText.cs ===
+using TMPro;
+using UnityEngine;
+
+public class FloatingText : MonoBehaviour
+{
+    [SerializeField] private TextMeshProUGUI textMesh;
+    [SerializeField] private float floatSpeed = 65f;
+    [SerializeField] private float lifetime = 0.9f;
+    [SerializeField] private float randomHorizontalSpread = 35f;
+
+    private float elapsed;
+    private Vector3 moveDirection;
+    private Color startColor;
+
+    public void Setup(string text, Color color)
+    {
+        if (textMesh == null) textMesh = GetComponentInChildren<TextMeshProUGUI>();
+        textMesh.text = text;
+        textMesh.color = color;
+        startColor = color;
+
+        float xOffset = Random.Range(-randomHorizontalSpread, randomHorizontalSpread);
+        moveDirection = new Vector3(xOffset, floatSpeed, 0f);
+    }
+
+    private void Update()
+    {
+        elapsed += Time.deltaTime;
+        transform.position += moveDirection * Time.deltaTime;
+
+        float alpha = Mathf.Clamp01(1f - (elapsed / lifetime));
+        if (textMesh != null)
+        {
+            Color c = startColor;
+            c.a = alpha;
+            textMesh.color = c;
+        }
+
+        if (elapsed >= lifetime)
+        {
+            Destroy(gameObject);
+        }
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\FloatingTextSpawner.cs ===
+using UnityEngine;
+
+public class FloatingTextSpawner : MonoBehaviour
+{
+    public static FloatingTextSpawner Instance { get; private set; }
+
+    [Header("Prefab")]
+    [SerializeField] private FloatingText floatingTextPrefab;
+    [SerializeField] private Transform spawnParent; // np. TwĂłj Canvas
+
+    [Header("Unit Anchors")]
+    [SerializeField] private RectTransform playerAnchor;
+    [SerializeField] private RectTransform enemyAnchor;
+    [SerializeField] private Vector3 spawnOffset = new Vector3(0f, 70f, 0f);
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        if (spawnParent == null) spawnParent = transform;
+    }
+
+    public static void Spawn(bool isPlayer, string text, string hexColor)
+    {
+        if (Instance == null || Instance.floatingTextPrefab == null) return;
+
+        RectTransform anchor = isPlayer ? Instance.playerAnchor : Instance.enemyAnchor;
+        if (anchor == null) return;
+
+        if (!ColorUtility.TryParseHtmlString("#" + hexColor, out Color color))
+        {
+            color = Color.white;
+        }
+
+        FloatingText instance = Instantiate(Instance.floatingTextPrefab, Instance.spawnParent);
+        instance.transform.position = anchor.position + Instance.spawnOffset;
+        instance.Setup(text, color);
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\MainMenuController.cs ===
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class MainMenuController : MonoBehaviour
+{
+    [Header("Scene Navigation")]
+    [SerializeField] private string gameplaySceneName = "TestFight";
+
+    [Header("UI Panels")]
+    [SerializeField] private GameObject mainButtonsPanel;
+    [SerializeField] private GameObject instructionsPanel;
+
+    private void Start()
+    {
+        ShowMainMenu();
+    }
+
+    public void PlayGame()
+    {
+        SceneManager.LoadScene(gameplaySceneName);
+    }
+
+    public void OpenInstructions()
+    {
+        if (mainButtonsPanel != null) mainButtonsPanel.SetActive(false);
+        if (instructionsPanel != null) instructionsPanel.SetActive(true);
+    }
+
+    public void CloseInstructions()
+    {
+        ShowMainMenu();
+    }
+
+    public void ShowMainMenu()
+    {
+        if (mainButtonsPanel != null) mainButtonsPanel.SetActive(true);
+        if (instructionsPanel != null) instructionsPanel.SetActive(false);
+    }
+
+    public void QuitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\PauseMenuController.cs ===
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+public class PauseMenuController : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private GameObject pausePanel;
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
+
+    public bool IsPaused { get; private set; }
+
+    private void Start()
+    {
+        if (pausePanel != null)
+            pausePanel.SetActive(false);
+
+        Time.timeScale = 1f;
+        IsPaused = false;
+    }
+
+    private void Update()
+    {
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            TogglePause();
+        }
+    }
+
+    public void TogglePause()
+    {
+        if (IsPaused) Resume();
+        else Pause();
+    }
+
+    public void Pause()
+    {
+        IsPaused = true;
+        if (pausePanel != null)
+            pausePanel.SetActive(true);
+        Time.timeScale = 0f;
+    }
+
+    public void Resume()
+    {
+        IsPaused = false;
+        if (pausePanel != null)
+            pausePanel.SetActive(false);
+        Time.timeScale = 1f;
+    }
+
+    public void RestartFight()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    public void ReturnToMainMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(mainMenuSceneName);
+    }
+
+    public void QuitGame()
+    {
+        Time.timeScale = 1f;
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 }
 

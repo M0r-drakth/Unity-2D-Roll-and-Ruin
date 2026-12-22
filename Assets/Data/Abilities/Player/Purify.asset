@@ -20,8 +20,8 @@ MonoBehaviour:
   castSfx: {fileID: 0}
   hitSfx: {fileID: 0}
   hitVfxPrefab: {fileID: 0}
-  diceRequirement: 1
-  minDieValue: 3
+  diceRequirement: 0
+  minDieValue: 1
   maxDieValue: 6
   allowedValues: 
   maxDiceCount: 0
@@ -34,17 +34,49 @@ MonoBehaviour:
     applyToSelf: 1
     scalesWithDie: 1
     flatPower: 0
-    powerByDie: []
+    powerByDie:
+    - isRange: 0
+      dieValue: 1
+      maxDieValue: 6
+      resultValue: 25
+    - isRange: 0
+      dieValue: 2
+      maxDieValue: 6
+      resultValue: 30
+    - isRange: 0
+      dieValue: 3
+      maxDieValue: 6
+      resultValue: 35
+    - isRange: 0
+      dieValue: 4
+      maxDieValue: 6
+      resultValue: 40
+    - isRange: 0
+      dieValue: 5
+      maxDieValue: 6
+      resultValue: 45
+    - isRange: 0
+      dieValue: 6
+      maxDieValue: 6
+      resultValue: 60
     statusApplications:
     - status: {fileID: 11400000, guid: 02e4c7232e7fc11409ffcfd243e0d619, type: 2}
       stacks: 0
       stackByDie:
-      - dieValue: 3
+      - isRange: 1
+        dieValue: 1
+        maxDieValue: 2
         resultValue: 1
-      - dieValue: 4
+      - isRange: 1
+        dieValue: 3
+        maxDieValue: 4
         resultValue: 2
-      - dieValue: 5
-        resultValue: 2
-      - dieValue: 6
+      - isRange: 1
+        dieValue: 5
+        maxDieValue: 6
         resultValue: 3
-  tooltipDescription: "Single-use (3\u20136).\nRemove <color=#90E0EF><b>debuff stacks</b></color> equal to the die value (<b>3\u20136</b>), starting from highest priority.\n{statuses}"
+  tooltipDescription: 'Single-use (3-6).
+
+    Removes 25%-60% of all <color=#90E0EF><b>debuff stacks</b></color> based on the die value (3->35%, 4->40%, 5->45%, 6->60%), starting from highest priority.
+
+    {statuses}'

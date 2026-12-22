@@ -33,10 +33,10 @@ MonoBehaviour:
     damageType: 2
     applyToSelf: 0
     scalesWithDie: 0
-    flatPower: 14
+    flatPower: 15
     powerByDie: []
     statusApplications:
     - status: {fileID: 11400000, guid: f3cdc6197e73a0f4ab38cc25a8febe53, type: 2}
-      stacks: 7
+      stacks: 5
       stackByDie: []
   tooltipDescription: 

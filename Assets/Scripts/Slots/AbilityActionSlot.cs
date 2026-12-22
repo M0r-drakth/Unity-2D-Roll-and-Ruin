@@ -137,7 +137,7 @@ public class AbilityActionSlot : BaseActionSlot
         }
         else if (primary.effectType == AbilityEffectType.Cleanse)
         {
-            previewText.text = $"<b>{title}</b>\n-{power} DEBUFFS{multLabel}{statusPreview}";
+            previewText.text = $"<b>{title}</b>\n-{power}% DEBUFFS{multLabel}{statusPreview}";
         }
         else if (primary.effectType == AbilityEffectType.Damage)
         {

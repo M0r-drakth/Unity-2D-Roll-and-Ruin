@@ -17,7 +17,7 @@ MonoBehaviour:
   isSingleUse: 1
   displayColor: {r: 1, g: 1, b: 1, a: 1}
   icon: {fileID: 0}
-  castSfx: {fileID: 0}
+  castSfx: {fileID: 8300000, guid: b0addfa9a92bc0f4195fb6cd3bbe50f7, type: 3}
   hitSfx: {fileID: 0}
   hitVfxPrefab: {fileID: 0}
   diceRequirement: 0
@@ -33,10 +33,32 @@ MonoBehaviour:
     damageType: 0
     applyToSelf: 1
     scalesWithDie: 0
-    flatPower: 18
+    flatPower: 50
     powerByDie: []
     statusApplications:
     - status: {fileID: 11400000, guid: e265ae7ce4e16f44baaaf50c2f4d3698, type: 2}
-      stacks: 6
+      stacks: 10
+      stackByDie: []
+  - stepLabel: Armor
+    effectType: 1
+    damageType: 0
+    applyToSelf: 1
+    scalesWithDie: 0
+    flatPower: 25
+    powerByDie: []
+    statusApplications:
+    - status: {fileID: 11400000, guid: e265ae7ce4e16f44baaaf50c2f4d3698, type: 2}
+      stacks: 10
+      stackByDie: []
+  - stepLabel: Cleanse
+    effectType: 5
+    damageType: 0
+    applyToSelf: 1
+    scalesWithDie: 0
+    flatPower: 50
+    powerByDie: []
+    statusApplications:
+    - status: {fileID: 11400000, guid: e265ae7ce4e16f44baaaf50c2f4d3698, type: 2}
+      stacks: 10
       stackByDie: []
   tooltipDescription: 

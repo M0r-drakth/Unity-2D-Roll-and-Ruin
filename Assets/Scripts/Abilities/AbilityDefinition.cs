@@ -37,8 +37,22 @@ public enum MultiDiceCalculation
 [Serializable]
 public class DieValueMapping
 {
-    public int dieValue = 1;
+    public bool isRange = false;
+    public int dieValue = 1;     // used as exact value when isRange == false, or min value when isRange == true
+    public int maxDieValue = 6;  // used only when isRange == true
     public int resultValue = 1;
+
+    public bool Matches(int rolledDie)
+    {
+        if (isRange)
+            return rolledDie >= dieValue && rolledDie <= maxDieValue;
+        return rolledDie == dieValue;
+    }
+
+    public string GetRangeText()
+    {
+        return isRange ? $"{dieValue}-{maxDieValue}" : dieValue.ToString();
+    }
 }
 
 [Serializable]
@@ -55,7 +69,7 @@ public class StatusApplication
     public StatusDefinition status;
     public int stacks = 1;
 
-    [Tooltip("Optional table: specific die -> exact stack count (e.g. 1->5, 2->2, 3->10). For multi-use abilities, the first placed die is checked.")]
+    [Tooltip("Optional table: specific die or range -> exact stack count (e.g. 1-2->1, 3-4->2, 5->3). For multi-use abilities, the first placed die is checked.")]
     public List<DieValueMapping> stackByDie = new List<DieValueMapping>();
 
     public int GetStacksForDie(int dieValue)
@@ -64,7 +78,7 @@ public class StatusApplication
         {
             for (int i = 0; i < stackByDie.Count; i++)
             {
-                if (stackByDie[i].dieValue == dieValue)
+                if (stackByDie[i].Matches(dieValue))
                     return stackByDie[i].resultValue;
             }
         }
@@ -84,7 +98,7 @@ public class StatusApplication
                     ? $"<color=#{resultColorHex}><b>{stackByDie[i].resultValue}</b></color>"
                     : stackByDie[i].resultValue.ToString();
 
-                parts.Add($"{stackByDie[i].dieValue}→{resultText}");
+                parts.Add($"{stackByDie[i].GetRangeText()}→{resultText}");
             }
             return string.Join(", ", parts);
         }
@@ -110,7 +124,7 @@ public class AbilityEffectStep
     public bool scalesWithDie = false;
     public int flatPower = 0;
 
-    [Tooltip("Optional table for single-use: specific die -> step power.")]
+    [Tooltip("Optional table for single-use: specific die or range -> step power.")]
     public List<DieValueMapping> powerByDie = new List<DieValueMapping>();
 
     [Tooltip("Statuses applied by this step (defaults to the same target as the step effect).")]
@@ -125,7 +139,7 @@ public class AbilityEffectStep
         {
             for (int i = 0; i < powerByDie.Count; i++)
             {
-                if (powerByDie[i].dieValue == dieValue)
+                if (powerByDie[i].Matches(dieValue))
                     return Mathf.Max(0, powerByDie[i].resultValue);
             }
         }

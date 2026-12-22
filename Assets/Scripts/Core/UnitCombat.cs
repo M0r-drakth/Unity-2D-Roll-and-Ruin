@@ -1,5 +1,27 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+
+public enum PassiveTriggerType
+{
+    BelowHpPercent,   // e.g. HP <= 40%
+    OnLethalDamage    // triggers instead of dying, blocks remaining damage
+}
+
+[Serializable]
+public class ReactivePassive
+{
+    public string passiveName = "Second Wind";
+    public PassiveTriggerType triggerType = PassiveTriggerType.BelowHpPercent;
+
+    [Range(0f, 1f)]
+    public float hpThresholdPercent = 0.40f;
+
+    public int maxUses = 1;
+    public AbilityDefinition abilityToTrigger;
+
+    [HideInInspector] public int usesRemaining;
+}
 
 [RequireComponent(typeof(StatusController))]
 public class UnitCombat : MonoBehaviour
@@ -22,9 +44,13 @@ public class UnitCombat : MonoBehaviour
     public event Action OnStatsChanged;
     public event Action<UnitCombat> OnUnitDied;
 
+    private List<ReactivePassive> reactivePassives = new List<ReactivePassive>();
+    private CombatFX cachedFX;
+
     private void Awake()
     {
         Statuses = GetComponent<StatusController>();
+        cachedFX = FindFirstObjectByType<CombatFX>();
     }
 
     public void Initialize(string nameOverride, int startingMaxHP)
@@ -39,7 +65,29 @@ public class UnitCombat : MonoBehaviour
             Statuses.ClearAll();
         }
 
+        reactivePassives.Clear();
+
         OnStatsChanged?.Invoke();
+    }
+
+    public void SetPassives(List<ReactivePassive> passives)
+    {
+        reactivePassives = new List<ReactivePassive>();
+        if (passives == null) return;
+
+        foreach (var p in passives)
+        {
+            if (p == null) continue;
+            reactivePassives.Add(new ReactivePassive
+            {
+                passiveName = p.passiveName,
+                triggerType = p.triggerType,
+                hpThresholdPercent = p.hpThresholdPercent,
+                maxUses = p.maxUses,
+                abilityToTrigger = p.abilityToTrigger,
+                usesRemaining = p.maxUses
+            });
+        }
     }
 
     public void OnTurnStart()
@@ -126,6 +174,10 @@ public class UnitCombat : MonoBehaviour
 
         if (remainingDamage > 0)
         {
+            if (TryTriggerSaveOrThresholdPassive(remainingDamage))
+            {
+                return;
+            }
             CurrentHP = Mathf.Max(0, CurrentHP - remainingDamage);
         }
 
@@ -153,12 +205,56 @@ public class UnitCombat : MonoBehaviour
     {
         if (damage <= 0 || IsDead) return;
 
+        if (TryTriggerSaveOrThresholdPassive(damage))
+        {
+            return;
+        }
+
         CurrentHP = Mathf.Max(0, CurrentHP - damage);
         CombatLog.Add($"{UnitName} took <color=#{TooltipFormatter.TrueDmgHex}><b>{damage} True DMG</b></color> from {sourceLabel} (ignored Armor) -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
         FloatingTextSpawner.Spawn(isPlayer, $"-{damage}", TooltipFormatter.TrueDmgHex);
 
         OnStatsChanged?.Invoke();
         CheckDeath();
+    }
+
+    private bool TryTriggerSaveOrThresholdPassive(int incomingDamageAfterArmor)
+    {
+        if (reactivePassives == null || reactivePassives.Count == 0) return false;
+
+        int projectedHP = CurrentHP - incomingDamageAfterArmor;
+        float projectedPercent = MaxHP > 0 ? (float)projectedHP / MaxHP : 0f;
+
+        foreach (var passive in reactivePassives)
+        {
+            if (passive == null || passive.usesRemaining <= 0) continue;
+
+            bool shouldTrigger =
+                (passive.triggerType == PassiveTriggerType.OnLethalDamage && projectedHP <= 0) ||
+                (passive.triggerType == PassiveTriggerType.BelowHpPercent && projectedPercent <= passive.hpThresholdPercent);
+
+            if (!shouldTrigger) continue;
+
+            passive.usesRemaining--;
+
+            if (projectedHP <= 0)
+            {
+                CurrentHP = 1;
+            }
+
+            CombatLog.Add($"<b><color=#FFD166>{UnitName} triggered {passive.passiveName}!</color></b>");
+            FloatingTextSpawner.Spawn(isPlayer, passive.passiveName.ToUpper() + "!", "FFD166");
+
+            if (passive.abilityToTrigger != null)
+            {
+                AbilityExecutor.Execute(passive.abilityToTrigger, this, this, cachedFX);
+            }
+
+            OnStatsChanged?.Invoke();
+            return projectedHP <= 0;
+        }
+
+        return false;
     }
 
     private void CheckDeath()

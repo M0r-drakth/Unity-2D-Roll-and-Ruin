@@ -24,6 +24,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 8beb706a9f428154baea7e677128f61c, type: 2}
   conditionalRules:
   - {fileID: 11400000, guid: c494cb46023085446aa843850c7c198c, type: 2}
-  - {fileID: 11400000, guid: 673ad2d9845cfd3449a9a69f3aeaa024, type: 2}
   - {fileID: 11400000, guid: 831b2d77285dd45428720131032d0719, type: 2}
   - {fileID: 11400000, guid: f26ed131b96aa794ab97439ebb362c2f, type: 2}
+  reactivePassives:
+  - passiveName: Second Wind
+    triggerType: 1
+    hpThresholdPercent: 0
+    maxUses: 2
+    abilityToTrigger: {fileID: 11400000, guid: 02f20f94e08cf794a8de07395ad95042, type: 2}
+    usesRemaining: 0

@@ -42,4 +42,8 @@ MonoBehaviour:
     flatPower: 0
     powerByDie: []
     statusApplications: []
-  tooltipDescription: "Multi-use (1\u20136).\nGain <color=#4CC9F0><b>Armor</b></color> equal to your dice <b>multiplied together</b> (e.g. 2 & 3 = 6 Armor)."
+  tooltipDescription: 'Multi-use (1-6).
+
+    Gain <color=#4CC9F0><b>Armor</b></color> equal to the sum of your dice.
+
+    {combo}'

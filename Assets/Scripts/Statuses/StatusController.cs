@@ -40,12 +40,14 @@ public class StatusController : MonoBehaviour
 
         if (def.isDebuff && GetStacksById("clarity") > 0)
         {
-            amount = Mathf.Max(0, amount - 1);
-            if (amount == 0)
+            int originalAmount = amount;
+            amount = Mathf.FloorToInt(amount * 0.5f);
+            if (amount <= 0)
             {
-                CombatLog.Add($"<color=#CAF0F8>{OwnerName}'s Clarity blocked {def.displayName}!</color>");
+                CombatLog.Add($"<color=#{TooltipFormatter.ClarityHex}>{OwnerName}'s Clarity blocked {def.displayName}!</color>");
                 return;
             }
+            CombatLog.Add($"<color=#{TooltipFormatter.ClarityHex}>{OwnerName}'s Clarity reduced {def.displayName} ({originalAmount} -> {amount}).</color>");
         }
 
         int prev = GetStacks(def);
@@ -73,6 +75,24 @@ public class StatusController : MonoBehaviour
     {
         activeStatuses.Clear();
         OnStatusesChanged?.Invoke();
+    }
+
+    public void ReduceAllStatusesPercent(int percent)
+    {
+        if (percent <= 0) return;
+
+        int totalDebuffs = activeStatuses
+            .Where(kvp => kvp.Key != null && kvp.Key.isDebuff && kvp.Value > 0)
+            .Sum(kvp => kvp.Value);
+
+        if (totalDebuffs <= 0)
+        {
+            CombatLog.Add($"<color=#{TooltipFormatter.ClarityHex}>{OwnerName} used Cleanse (no active debuffs).</color>");
+            return;
+        }
+
+        int toRemove = Mathf.Max(1, Mathf.RoundToInt(totalDebuffs * (percent / 100f)));
+        ReduceAllStatuses(toRemove);
     }
 
     public void ReduceAllStatuses(int amount)
@@ -103,11 +123,11 @@ public class StatusController : MonoBehaviour
 
         if (totalRemoved > 0)
         {
-            CombatLog.Add($"<color=#90E0EF>{OwnerName} cleansed {totalRemoved} debuff stack(s).</color>");
+            CombatLog.Add($"<color=#{TooltipFormatter.ClarityHex}>{OwnerName} cleansed {totalRemoved} debuff stack(s).</color>");
         }
         else
         {
-            CombatLog.Add($"<color=#90E0EF>{OwnerName} used Cleanse (no active debuffs).</color>");
+            CombatLog.Add($"<color=#{TooltipFormatter.ClarityHex}>{OwnerName} used Cleanse (no active debuffs).</color>");
         }
     }
 
