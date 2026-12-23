@@ -4,13 +4,16 @@ using System.IO;
 using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class CombatLog : MonoBehaviour
 {
     public static CombatLog Instance { get; private set; }
 
+    [Header("UI References")]
     [SerializeField] private TextMeshProUGUI logText;
-    [SerializeField] private int maxLines = 12;
+    [SerializeField] private ScrollRect scrollRect;
+    [SerializeField] private int maxLines = 100;
 
     [Header("File Logging")]
     [SerializeField] private bool saveToFile = true;
@@ -47,6 +50,7 @@ public class CombatLog : MonoBehaviour
             Instance.logText.text = "";
         }
         Instance.StartNewLogFile();
+        Instance.ScrollToBottom();
     }
 
     private void StartNewLogFile()
@@ -85,6 +89,14 @@ public class CombatLog : MonoBehaviour
         }
 
         AppendToFile(message);
+        ScrollToBottom();
+    }
+
+    private void ScrollToBottom()
+    {
+        if (scrollRect == null) return;
+        Canvas.ForceUpdateCanvases();
+        scrollRect.verticalNormalizedPosition = 0f;
     }
 
     private void AppendToFile(string message)

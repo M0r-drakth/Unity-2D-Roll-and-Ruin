@@ -35,20 +35,32 @@ MonoBehaviour:
     scalesWithDie: 0
     flatPower: 0
     powerByDie:
-    - dieValue: 1
+    - isRange: 0
+      dieValue: 1
+      maxDieValue: 6
       resultValue: 2
-    - dieValue: 3
+    - isRange: 0
+      dieValue: 3
+      maxDieValue: 6
       resultValue: 4
-    - dieValue: 5
+    - isRange: 0
+      dieValue: 5
+      maxDieValue: 6
       resultValue: 7
     statusApplications:
     - status: {fileID: 11400000, guid: f3cdc6197e73a0f4ab38cc25a8febe53, type: 2}
       stacks: 0
       stackByDie:
-      - dieValue: 1
+      - isRange: 0
+        dieValue: 1
+        maxDieValue: 6
         resultValue: 1
-      - dieValue: 3
+      - isRange: 0
+        dieValue: 3
+        maxDieValue: 6
         resultValue: 3
-      - dieValue: 5
+      - isRange: 0
+        dieValue: 5
+        maxDieValue: 6
         resultValue: 5
-  tooltipDescription: "Single-use (1, 3, 5).\nDeal <color=#C77DFF><b>Magical DMG</b></color> based on die:\n1 \u2192 <b>2</b>  |  3 \u2192 <b>4</b>  |  5 \u2192 <b>7</b>\n{statuses}"
+  tooltipDescription: "Single-use (1, 3, 5).\nDeal <color=#C77DFF><b>Magical DMG</b></color> based on die:\n1 \u2192 <b>2</b>  |  3 \u2192 <b>4</b>  |  5 \u2192 <b>7</b>\n\n{statuses}\n\n<color=#A0A0A0><i>Technically counts as cooking.</i></color>"

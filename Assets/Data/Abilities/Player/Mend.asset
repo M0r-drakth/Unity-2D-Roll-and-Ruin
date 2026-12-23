@@ -42,24 +42,42 @@ MonoBehaviour:
     - status: {fileID: 11400000, guid: e265ae7ce4e16f44baaaf50c2f4d3698, type: 2}
       stacks: 0
       stackByDie:
-      - dieValue: 1
+      - isRange: 0
+        dieValue: 1
+        maxDieValue: 6
         resultValue: 1
-      - dieValue: 2
+      - isRange: 0
+        dieValue: 2
+        maxDieValue: 6
         resultValue: 1
-      - dieValue: 3
+      - isRange: 0
+        dieValue: 3
+        maxDieValue: 6
         resultValue: 2
-      - dieValue: 4
+      - isRange: 0
+        dieValue: 4
+        maxDieValue: 6
         resultValue: 2
-      - dieValue: 5
+      - isRange: 0
+        dieValue: 5
+        maxDieValue: 6
         resultValue: 3
-      - dieValue: 6
+      - isRange: 0
+        dieValue: 6
+        maxDieValue: 6
         resultValue: 3
   tooltipDescription: 'Multi-use (max 2, ANY).
 
     Heal <color=#6BCB77><b>HP</b></color> equal to the <b>sum of dice</b>.
 
+
     <b>Combo (2 dice):</b> total heal is <b>doubled</b> (e.g. 2 + 4 = 12 HP).
+
 
     {statuses}
 
-    <i>(Stacks based on the first die placed.)</i>'
+
+    <i>(Stacks based on the first die placed.)</i>
+
+
+    <color=#A0A0A0><i>Stop bleeding. It''s embarrassing.</i></color>'

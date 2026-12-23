@@ -518,7 +518,8 @@ MonoBehaviour:
   turnBannerText: {fileID: 1930636379}
   resultPanel: {fileID: 1484240688}
   restartButton: {fileID: 651543179}
-  quitButton: {fileID: 2062124061}
+  mainMenuButton: {fileID: 2062124061}
+  mainMenuSceneName: MainMenu
 --- !u!114 &231550161
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -681,6 +682,8 @@ GameObject:
   - component: {fileID: 243820024}
   - component: {fileID: 243820023}
   - component: {fileID: 243820025}
+  - component: {fileID: 243820027}
+  - component: {fileID: 243820026}
   m_Layer: 5
   m_Name: CombatLogPanel
   m_TagString: Untagged
@@ -759,9 +762,54 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatLog
   logText: {fileID: 991758905}
-  maxLines: 12
+  scrollRect: {fileID: 243820027}
+  maxLines: 100
   saveToFile: 1
   folderName: CombatLogs
+--- !u!114 &243820026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 243820021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RectMask2D
+  m_Padding: {x: 0, y: 0, z: 0, w: 0}
+  m_Softness: {x: 0, y: 0}
+--- !u!114 &243820027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 243820021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1aa08ab6e0800fa44ae55d278d1423e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ScrollRect
+  m_Content: {fileID: 991758904}
+  m_Horizontal: 0
+  m_Vertical: 1
+  m_MovementType: 1
+  m_Elasticity: 0.1
+  m_Inertia: 1
+  m_DecelerationRate: 0.135
+  m_ScrollSensitivity: 1
+  m_Viewport: {fileID: 243820022}
+  m_HorizontalScrollbar: {fileID: 0}
+  m_VerticalScrollbar: {fileID: 0}
+  m_HorizontalScrollbarVisibility: 0
+  m_VerticalScrollbarVisibility: 0
+  m_HorizontalScrollbarSpacing: 0
+  m_VerticalScrollbarSpacing: 0
+  m_OnValueChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &306260297
 GameObject:
   m_ObjectHideFlags: 0
@@ -1406,6 +1454,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitCombat
   isPlayer: 1
   maxArmor: 50
+  visualFX: {fileID: 1957383428}
 --- !u!114 &501669514
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3955,6 +4004,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitCombat
   isPlayer: 0
   maxArmor: 50
+  visualFX: {fileID: 1940465231}
 --- !u!114 &948440602
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4248,6 +4298,7 @@ GameObject:
   - component: {fileID: 991758904}
   - component: {fileID: 991758906}
   - component: {fileID: 991758905}
+  - component: {fileID: 991758907}
   m_Layer: 5
   m_Name: CombatLogText
   m_TagString: Untagged
@@ -4271,9 +4322,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -28, y: -20}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0.00012207031}
+  m_SizeDelta: {x: -28, y: 0}
+  m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &991758905
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4374,6 +4425,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 991758903}
   m_CullTransparentMesh: 1
+--- !u!114 &991758907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 991758903}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
+  m_HorizontalFit: 0
+  m_VerticalFit: 2
 --- !u!1 &1036610382
 GameObject:
   m_ObjectHideFlags: 0
@@ -6213,6 +6278,7 @@ GameObject:
   - component: {fileID: 1940465228}
   - component: {fileID: 1940465230}
   - component: {fileID: 1940465229}
+  - component: {fileID: 1940465231}
   m_Layer: 5
   m_Name: EnemyVisual
   m_TagString: Untagged
@@ -6277,6 +6343,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1940465227}
   m_CullTransparentMesh: 1
+--- !u!114 &1940465231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1940465227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b34b298bb53d4454cb840dad2293de02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitVisualFX
+  rectTransform: {fileID: 0}
+  targetImage: {fileID: 0}
+  defaultShakeDuration: 0.18
+  defaultShakeStrength: 10
+  defaultFlashDuration: 0.2
 --- !u!1 &1957383424
 GameObject:
   m_ObjectHideFlags: 0
@@ -6288,6 +6371,7 @@ GameObject:
   - component: {fileID: 1957383425}
   - component: {fileID: 1957383427}
   - component: {fileID: 1957383426}
+  - component: {fileID: 1957383428}
   m_Layer: 5
   m_Name: PlayerVisual
   m_TagString: Untagged
@@ -6352,6 +6436,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1957383424}
   m_CullTransparentMesh: 1
+--- !u!114 &1957383428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1957383424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b34b298bb53d4454cb840dad2293de02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitVisualFX
+  rectTransform: {fileID: 0}
+  targetImage: {fileID: 0}
+  defaultShakeDuration: 0.18
+  defaultShakeStrength: 10
+  defaultFlashDuration: 0.2
 --- !u!1 &2019564620
 GameObject:
   m_ObjectHideFlags: 0
@@ -6585,7 +6686,7 @@ GameObject:
   - component: {fileID: 2062124061}
   - component: {fileID: 2062124060}
   m_Layer: 5
-  m_Name: QuitButton
+  m_Name: MainMenuButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

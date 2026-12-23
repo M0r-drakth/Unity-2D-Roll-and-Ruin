@@ -44,12 +44,9 @@ MonoBehaviour:
     damageType: 0
     applyToSelf: 1
     scalesWithDie: 0
-    flatPower: 25
+    flatPower: 30
     powerByDie: []
-    statusApplications:
-    - status: {fileID: 11400000, guid: e265ae7ce4e16f44baaaf50c2f4d3698, type: 2}
-      stacks: 10
-      stackByDie: []
+    statusApplications: []
   - stepLabel: Cleanse
     effectType: 5
     damageType: 0
@@ -57,8 +54,5 @@ MonoBehaviour:
     scalesWithDie: 0
     flatPower: 50
     powerByDie: []
-    statusApplications:
-    - status: {fileID: 11400000, guid: e265ae7ce4e16f44baaaf50c2f4d3698, type: 2}
-      stacks: 10
-      stackByDie: []
+    statusApplications: []
   tooltipDescription: 

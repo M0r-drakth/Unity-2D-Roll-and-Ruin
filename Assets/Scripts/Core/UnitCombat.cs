@@ -32,6 +32,9 @@ public class UnitCombat : MonoBehaviour
     [Header("Defense Limits")]
     [SerializeField] private int maxArmor = 50; // 0 = no cap
 
+    [Header("Visual FX")]
+    [SerializeField] private UnitVisualFX visualFX;
+
     public string UnitName { get; private set; }
     public int MaxHP { get; private set; }
     public int CurrentHP { get; private set; }
@@ -114,11 +117,13 @@ public class UnitCombat : MonoBehaviour
         {
             CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} gained +{gained} Armor (capped at {maxArmor}).</color>");
             FloatingTextSpawner.Spawn(isPlayer, $"+{gained} ARMOR", TooltipFormatter.ArmorHex);
+            visualFX?.PlayFlash(new Color(0.58f, 0.80f, 1f), 0.25f);
         }
         else
         {
             CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} gained +{gained} Armor (Armor: {CurrentArmor}).</color>");
             FloatingTextSpawner.Spawn(isPlayer, $"+{gained} ARMOR", TooltipFormatter.ArmorHex);
+            visualFX?.PlayFlash(new Color(0.58f, 0.80f, 1f), 0.25f);
         }
 
         OnStatsChanged?.Invoke();
@@ -131,6 +136,8 @@ public class UnitCombat : MonoBehaviour
         CurrentArmor -= removed;
         CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} lost -{removed} Armor from {sourceLabel} (Armor: {CurrentArmor}).</color>");
         FloatingTextSpawner.Spawn(isPlayer, $"-{removed} ARMOR", TooltipFormatter.ArmorHex);
+        visualFX?.PlayHitShake(0.6f);
+        visualFX?.PlayFlash(new Color(0.58f, 0.64f, 0.72f), 0.18f);
         OnStatsChanged?.Invoke();
     }
 
@@ -149,6 +156,7 @@ public class UnitCombat : MonoBehaviour
         if (actualHealed > 0)
         {
             FloatingTextSpawner.Spawn(isPlayer, $"+{actualHealed}", TooltipFormatter.HealthHex);
+            visualFX?.PlayFlash(new Color(0.52f, 0.90f, 0.55f), 0.25f);
         }
 
         OnStatsChanged?.Invoke();
@@ -185,16 +193,31 @@ public class UnitCombat : MonoBehaviour
         {
             CombatLog.Add($"{UnitName} took <color=#{dmgColorHex}>{remainingDamage} {dmgLabel}</color> from {sourceLabel} (<color=#{TooltipFormatter.ArmorHex}>{absorbed} absorbed</color>) -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
             FloatingTextSpawner.Spawn(isPlayer, $"-{remainingDamage}", dmgColorHex);
+            if (visualFX != null)
+            {
+                visualFX.PlayHitShake(remainingDamage >= 15 ? 1.5f : 1f);
+                visualFX.PlayFlash(new Color(1f, 0.35f, 0.35f), 0.18f);
+            }
         }
         else if (absorbed > 0)
         {
             CombatLog.Add($"{UnitName}'s Armor <color=#{TooltipFormatter.ArmorHex}>absorbed all {absorbed} {dmgLabel}</color> from {sourceLabel} (HP: {CurrentHP}/{MaxHP}).");
             FloatingTextSpawner.Spawn(isPlayer, "BLOCKED", TooltipFormatter.ArmorHex);
+            if (visualFX != null)
+            {
+                visualFX.PlayHitShake(0.5f);
+                visualFX.PlayFlash(new Color(0.58f, 0.80f, 1f), 0.18f);
+            }
         }
         else
         {
             CombatLog.Add($"{UnitName} took <color=#{dmgColorHex}>{remainingDamage} {dmgLabel}</color> from {sourceLabel} -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
             FloatingTextSpawner.Spawn(isPlayer, $"-{remainingDamage}", dmgColorHex);
+            if (visualFX != null)
+            {
+                visualFX.PlayHitShake(remainingDamage >= 15 ? 1.5f : 1f);
+                visualFX.PlayFlash(new Color(1f, 0.35f, 0.35f), 0.18f);
+            }
         }
 
         OnStatsChanged?.Invoke();
@@ -213,6 +236,12 @@ public class UnitCombat : MonoBehaviour
         CurrentHP = Mathf.Max(0, CurrentHP - damage);
         CombatLog.Add($"{UnitName} took <color=#{TooltipFormatter.TrueDmgHex}><b>{damage} True DMG</b></color> from {sourceLabel} (ignored Armor) -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
         FloatingTextSpawner.Spawn(isPlayer, $"-{damage}", TooltipFormatter.TrueDmgHex);
+
+        if (visualFX != null)
+        {
+            visualFX.PlayHitShake(damage >= 15 ? 1.5f : 1f);
+            visualFX.PlayFlash(Color.white, 0.18f);
+        }
 
         OnStatsChanged?.Invoke();
         CheckDeath();
@@ -244,6 +273,12 @@ public class UnitCombat : MonoBehaviour
 
             CombatLog.Add($"<b><color=#FFD166>{UnitName} triggered {passive.passiveName}!</color></b>");
             FloatingTextSpawner.Spawn(isPlayer, passive.passiveName.ToUpper() + "!", "FFD166");
+
+            if (visualFX != null)
+            {
+                visualFX.PlayHitShake(1.2f);
+                visualFX.PlayFlash(new Color(1f, 0.82f, 0.40f), 0.35f);
+            }
 
             if (passive.abilityToTrigger != null)
             {

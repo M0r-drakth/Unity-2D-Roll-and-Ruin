@@ -191,7 +191,8 @@ public class AbilityDefinition : ScriptableObject
 
     [Header("Tooltip Template")]
     [Tooltip("Placeholders: {name}, {dice}, {useType}, {statuses}, {combo}")]
-    [TextArea(2, 4)]
+    [InspectorName("Description")]
+    [TextArea(8, 20)]
     public string tooltipDescription;
 
     public bool HasSteps => steps != null && steps.Count > 0;

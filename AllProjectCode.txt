@@ -132,14 +132,6 @@ public class AbilityEffectStepDrawer : PropertyDrawer
     }
 }
 
-=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Editor\AssetsEditorEnemyDefinitionEditor.cs ===
-using UnityEngine;
-
-public class AssetsEditorEnemyDefinitionEditor
-{
-    
-}
-
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Editor\DieValueMappingDrawer.cs ===
 using UnityEditor;
 using UnityEngine;
@@ -260,8 +252,9 @@ public class EnemyDefinitionEditor : Editor
 
         EditorGUILayout.Space();
 
-        // Reactive Passives
-        EditorGUILayout.PropertyField(reactivePassivesProp, true);
+        // Passive Abilities
+        EditorGUILayout.LabelField("Passive Abilities", EditorStyles.boldLabel);
+        DrawPassiveAbilitiesList();
 
         serializedObject.ApplyModifiedProperties();
     }
@@ -303,6 +296,73 @@ public class EnemyDefinitionEditor : Editor
             conditionalRulesProp.arraySize--;
         }
         EditorGUI.EndDisabledGroup();
+        EditorGUILayout.EndHorizontal();
+        EditorGUI.indentLevel--;
+    }
+
+    private void DrawPassiveAbilitiesList()
+    {
+        EditorGUILayout.BeginHorizontal();
+        reactivePassivesProp.isExpanded = EditorGUILayout.Foldout(
+            reactivePassivesProp.isExpanded,
+            "Passives",
+            true
+        );
+        int newSize = EditorGUILayout.IntField(reactivePassivesProp.arraySize, GUILayout.Width(48f));
+        if (newSize >= 0 && newSize != reactivePassivesProp.arraySize)
+        {
+            reactivePassivesProp.arraySize = newSize;
+        }
+        EditorGUILayout.EndHorizontal();
+
+        if (!reactivePassivesProp.isExpanded)
+            return;
+
+        EditorGUI.indentLevel++;
+        for (int i = 0; i < reactivePassivesProp.arraySize; i++)
+        {
+            SerializedProperty item = reactivePassivesProp.GetArrayElementAtIndex(i);
+            SerializedProperty nameProp = item.FindPropertyRelative("passiveName");
+            SerializedProperty triggerTypeProp = item.FindPropertyRelative("triggerType");
+            SerializedProperty thresholdProp = item.FindPropertyRelative("hpThresholdPercent");
+            SerializedProperty maxUsesProp = item.FindPropertyRelative("maxUses");
+            SerializedProperty abilityProp = item.FindPropertyRelative("abilityToTrigger");
+
+            string label = (nameProp != null && !string.IsNullOrEmpty(nameProp.stringValue))
+                ? nameProp.stringValue
+                : $"Passive {i + 1}";
+
+            item.isExpanded = EditorGUILayout.Foldout(item.isExpanded, label, true);
+            if (item.isExpanded)
+            {
+                EditorGUI.indentLevel++;
+                EditorGUILayout.PropertyField(nameProp);
+                EditorGUILayout.PropertyField(triggerTypeProp);
+
+                if (triggerTypeProp != null && (PassiveTriggerType)triggerTypeProp.enumValueIndex == PassiveTriggerType.BelowHpPercent)
+                {
+                    EditorGUILayout.PropertyField(thresholdProp);
+                }
+
+                EditorGUILayout.PropertyField(maxUsesProp);
+                EditorGUILayout.PropertyField(abilityProp);
+                EditorGUI.indentLevel--;
+            }
+        }
+
+        EditorGUILayout.BeginHorizontal();
+        GUILayout.FlexibleSpace();
+        if (GUILayout.Button("+", GUILayout.Width(24f)))
+        {
+            reactivePassivesProp.arraySize++;
+        }
+        EditorGUI.BeginDisabledGroup(reactivePassivesProp.arraySize == 0);
+        if (GUILayout.Button("-", GUILayout.Width(24f)))
+        {
+            reactivePassivesProp.arraySize--;
+        }
+        EditorGUI.EndDisabledGroup();
+        EditorGUILayout.EndHorizontal();
         EditorGUI.indentLevel--;
     }
 }
@@ -749,6 +809,10 @@ public static class AbilityExecutor
         int? statusStacksOverride = null)
     {
         if (ability == null || caster == null || caster.IsDead || !ability.HasSteps) return;
+
+        string colorHex = ColorUtility.ToHtmlStringRGB(ability.displayColor);
+        string abilityLabel = string.IsNullOrEmpty(ability.displayName) ? "an ability" : ability.displayName;
+        CombatLog.Add($"<b>{caster.UnitName}</b> used <color=#{colorHex}><b>{abilityLabel}</b></color>!");
 
         fx?.PlayCast(ability);
 
@@ -1724,7 +1788,8 @@ public class EnemyAIController : MonoBehaviour
     {
         turnIndex = 0;
         ruleCooldowns.Clear();
-        PrepareNextIntent();
+        CurrentIntent = new EnemyIntent { description = "", move = null };
+        OnIntentUpdated?.Invoke(CurrentIntent);
     }
 
     public void SetTarget(UnitCombat playerTarget)
@@ -1952,7 +2017,7 @@ public class EnemyDefinition : ScriptableObject
     [Tooltip("Checked before the default rotation (by priority).")]
     public List<EnemyConditionalRuleDefinition> conditionalRules = new List<EnemyConditionalRuleDefinition>();
 
-    [Header("Reactive Passives")]
+    [Header("Passive Abilities")]
     [Tooltip("Passives that trigger automatically when their condition is met (e.g. Second Wind).")]
     public List<ReactivePassive> reactivePassives = new List<ReactivePassive>();
 }
@@ -2753,6 +2818,7 @@ public class ActionSlotSpawner : MonoBehaviour
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class BattleHUD : MonoBehaviour
@@ -2780,7 +2846,10 @@ public class BattleHUD : MonoBehaviour
 
     [Header("Turn & Match Banner")]
     [SerializeField] private TextMeshProUGUI turnBannerText;
+    [SerializeField] private GameObject resultPanel;
     [SerializeField] private Button restartButton;
+    [SerializeField] private Button mainMenuButton;
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
 
     private StatusController playerStatuses;
     private StatusController enemyStatuses;
@@ -2790,7 +2859,16 @@ public class BattleHUD : MonoBehaviour
         if (restartButton != null)
         {
             restartButton.onClick.AddListener(OnRestartClicked);
-            restartButton.gameObject.SetActive(false);
+        }
+
+        if (mainMenuButton != null)
+        {
+            mainMenuButton.onClick.AddListener(OnMainMenuClicked);
+        }
+
+        if (resultPanel != null)
+        {
+            resultPanel.SetActive(false);
         }
     }
 
@@ -2942,10 +3020,10 @@ public class BattleHUD : MonoBehaviour
             };
         }
 
-        if (restartButton != null)
+        if (resultPanel != null)
         {
             bool matchOver = state == BattleState.Victory || state == BattleState.Defeat;
-            restartButton.gameObject.SetActive(matchOver);
+            resultPanel.SetActive(matchOver);
         }
     }
 
@@ -2955,6 +3033,12 @@ public class BattleHUD : MonoBehaviour
         {
             battleManager.StartBattle();
         }
+    }
+
+    private void OnMainMenuClicked()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(mainMenuSceneName);
     }
 
     private string FormatStatuses(StatusController s)
@@ -3505,21 +3589,6 @@ public class TooltipUI : MonoBehaviour
         if (panel != null)
         {
             panel.SetActive(false);
-        }
-    }
-}
-
-=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Welcome\Welcome2DScript.cs ===
-using UnityEngine;
-
-namespace Unity.U2D.Welcome
-{
-    [CreateAssetMenu(fileName = "Welcome2DScript", menuName = "Welcome/Welcome2DScript")]
-    class Welcome2DScript : ScriptableObject
-    {
-        public static void Open2DLandingPage()
-        {
-            Application.OpenURL("https://unity.com/features/2d");
         }
     }
 }

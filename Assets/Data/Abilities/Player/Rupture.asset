@@ -35,24 +35,40 @@ MonoBehaviour:
     scalesWithDie: 0
     flatPower: 0
     powerByDie:
-    - dieValue: 2
+    - isRange: 0
+      dieValue: 2
+      maxDieValue: 6
       resultValue: 4
-    - dieValue: 4
+    - isRange: 0
+      dieValue: 4
+      maxDieValue: 6
       resultValue: 6
-    - dieValue: 6
+    - isRange: 0
+      dieValue: 6
+      maxDieValue: 6
       resultValue: 8
     statusApplications:
     - status: {fileID: 11400000, guid: ebaa7ed32cd86404ea039d2c1a5b1dfe, type: 2}
       stacks: 0
       stackByDie:
-      - dieValue: 2
+      - isRange: 0
+        dieValue: 2
+        maxDieValue: 6
         resultValue: 2
-      - dieValue: 4
+      - isRange: 0
+        dieValue: 4
+        maxDieValue: 6
         resultValue: 3
-      - dieValue: 6
+      - isRange: 0
+        dieValue: 6
+        maxDieValue: 6
         resultValue: 4
   tooltipDescription: 'Single-use (2, 4, 6).
 
     Deal <color=#F4A261><b>Physical DMG</b></color> equal to the die value (<b>2 / 4 / 6</b>).
 
-    {statuses}'
+
+    {statuses}
+
+
+    <color=#A0A0A0><i>Wait until they try to swing.</i></color>'

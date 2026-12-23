@@ -35,20 +35,32 @@ MonoBehaviour:
     scalesWithDie: 0
     flatPower: 0
     powerByDie:
-    - dieValue: 1
+    - isRange: 0
+      dieValue: 1
+      maxDieValue: 6
       resultValue: 2
-    - dieValue: 2
+    - isRange: 0
+      dieValue: 2
+      maxDieValue: 6
       resultValue: 4
-    - dieValue: 6
+    - isRange: 0
+      dieValue: 6
+      maxDieValue: 6
       resultValue: 10
     statusApplications:
     - status: {fileID: 11400000, guid: 8288c7ff61755394bb77cd3c3d704976, type: 2}
       stacks: 0
       stackByDie:
-      - dieValue: 1
+      - isRange: 0
+        dieValue: 1
+        maxDieValue: 6
         resultValue: 2
-      - dieValue: 2
+      - isRange: 0
+        dieValue: 2
+        maxDieValue: 6
         resultValue: 3
-      - dieValue: 6
+      - isRange: 0
+        dieValue: 6
+        maxDieValue: 6
         resultValue: 6
-  tooltipDescription: "Single-use (1, 2, 6).\nDeal <color=#FF4D6D><b>True DMG</b></color> (ignores Armor) based on die:\n1 \u2192 <b>2</b>  |  2 \u2192 <b>4</b>  |  6 \u2192 <b>10</b>\n{statuses}"
+  tooltipDescription: "Single-use (1, 2, 6).\nDeal <color=#FF4D6D><b>True DMG</b></color> (ignores Armor) based on die:\n1 \u2192 <b>2</b>  |  2 \u2192 <b>4</b>  |  6 \u2192 <b>10</b>\n\n{statuses}\n\n<color=#A0A0A0><i>Slowly unsubscribes them from living.</i></color>"
