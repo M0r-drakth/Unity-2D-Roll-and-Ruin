@@ -29,6 +29,8 @@ public class TooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        AudioManager.Instance?.PlayCardHover();
+
         if (TooltipUI.Instance == null) return;
 
         if (abilityDefinition != null)

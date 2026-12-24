@@ -29,14 +29,33 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private Button endTurnButton;
 
     [Header("Turn Pacing")]
-    [SerializeField] private float actionDelay = 1f;
-    [SerializeField] private float betweenTurnsDelay = 1.5f;
-    [SerializeField] private float turnStartDelay = 1.2f;
+    [SerializeField] private float actionDelay = 1.2f;
+    [SerializeField] private float betweenTurnsDelay = 1.4f;
+    [SerializeField] private float turnStartDelay = 1.4f;
+    [Tooltip("Delay (seconds) after death before showing the Victory/Defeat panel and playing its stinger.")]
+    [SerializeField] private float endScreenDelay = 1.2f;
+
+    [Header("Audio Pacing")]
+    [Tooltip("Max duration (seconds) the cast SFX is allowed to play before fading out.")]
+    [SerializeField] private float castDuration = 0.6f;
+    [Tooltip("Pause (seconds) between the end of the cast SFX and the hit SFX/effect.")]
+    [SerializeField] private float castToHitDelay = 0.15f;
+    [Tooltip("Max duration (seconds) the hit SFX is allowed to play before fading out.")]
+    [SerializeField] private float hitDuration = 1.1f;
+    [Tooltip("Max duration (seconds) a status trigger SFX (Burn, Poison, Bleed, etc.) is allowed to play.")]
+    [SerializeField] private float statusTriggerDuration = 0.6f;
+    [Tooltip("Max duration (seconds) a status apply SFX is allowed to play.")]
+    [SerializeField] private float statusApplyDuration = 0.4f;
+    [Tooltip("Pause (seconds) between each status ticking at turn start.")]
+    [SerializeField] private float statusTickDelay = 0.25f;
+    [Tooltip("Fade-out time (seconds) when a clip is cut early so there is no harsh click.")]
+    [SerializeField] private float fadeOutDuration = 0.05f;
 
     [Header("FX")]
     [SerializeField] private CombatFX combatFX;
 
     private bool isResolvingTurn = false;
+    private Coroutine endBattleRoutine;
 
     public BattleState CurrentState { get; private set; }
     public event Action<BattleState> OnBattleStateChanged;
@@ -50,6 +69,21 @@ public class BattleManager : MonoBehaviour
 
         if (playerUnit != null) playerUnit.OnUnitDied += HandleUnitDied;
         if (enemyUnit != null) enemyUnit.OnUnitDied += HandleUnitDied;
+
+        ConfigureStatusAudioPacing();
+    }
+
+    private void OnValidate()
+    {
+        ConfigureStatusAudioPacing();
+    }
+
+    private void ConfigureStatusAudioPacing()
+    {
+        if (combatFX != null)
+        {
+            combatFX.ConfigureStatusAudio(statusApplyDuration, statusTriggerDuration, fadeOutDuration);
+        }
     }
 
     private void Start()
@@ -60,7 +94,9 @@ public class BattleManager : MonoBehaviour
     public void StartBattle()
     {
         StopAllCoroutines();
+        endBattleRoutine = null;
         isResolvingTurn = false;
+        ConfigureStatusAudioPacing();
 
         CombatLog.Clear();
         CombatLog.Add("<b>--- BATTLE STARTED ---</b>");
@@ -99,12 +135,18 @@ public class BattleManager : MonoBehaviour
     {
         CurrentState = BattleState.PlayerTurn;
         OnBattleStateChanged?.Invoke(CurrentState);
+        AudioManager.Instance?.PlayTurnStart(true);
 
         CombatLog.Add("<b><color=#FFD166>--- YOUR TURN ---</color></b>");
         Canvas.ForceUpdateCanvases();
         yield return new WaitForSeconds(turnStartDelay * 0.5f);
 
-        playerUnit.OnTurnStart();
+        yield return StartCoroutine(playerUnit.OnTurnStartRoutine(
+            combatFX,
+            statusTriggerDuration,
+            statusTickDelay,
+            fadeOutDuration));
+
         Canvas.ForceUpdateCanvases();
         if (playerUnit.IsDead) yield break;
 
@@ -151,13 +193,18 @@ public class BattleManager : MonoBehaviour
             if (slot == null || !slot.IsOccupied || slot.Ability == null) continue;
             if (playerUnit.IsDead || enemyUnit.IsDead) yield break;
 
-            AbilityExecutor.Execute(
+            yield return StartCoroutine(AbilityExecutor.ExecuteRoutine(
                 slot.Ability,
                 playerUnit,
                 enemyUnit,
                 combatFX,
                 slot.PlacedDieValue,
-                slot.CalculatePower());
+                slot.CalculatePower(),
+                null,
+                castDuration,
+                castToHitDelay,
+                hitDuration,
+                fadeOutDuration));
 
             Canvas.ForceUpdateCanvases();
             yield return new WaitForSeconds(actionDelay);
@@ -168,12 +215,18 @@ public class BattleManager : MonoBehaviour
     {
         CurrentState = BattleState.EnemyTurn;
         OnBattleStateChanged?.Invoke(CurrentState);
+        AudioManager.Instance?.PlayTurnStart(false);
 
         CombatLog.Add("<b><color=#FF8FA3>--- ENEMY TURN ---</color></b>");
         Canvas.ForceUpdateCanvases();
         yield return new WaitForSeconds(turnStartDelay);
 
-        enemyUnit.OnTurnStart();
+        yield return StartCoroutine(enemyUnit.OnTurnStartRoutine(
+            combatFX,
+            statusTriggerDuration,
+            statusTickDelay,
+            fadeOutDuration));
+
         Canvas.ForceUpdateCanvases();
         if (enemyUnit.IsDead)
         {
@@ -185,7 +238,14 @@ public class BattleManager : MonoBehaviour
 
         // Decide move in real time based on current HP & statuses
         enemyAI.PrepareNextIntent();
-        enemyAI.ExecuteCurrentIntent(playerUnit, combatFX);
+        yield return StartCoroutine(enemyAI.ExecuteCurrentIntentRoutine(
+            playerUnit,
+            combatFX,
+            castDuration,
+            castToHitDelay,
+            hitDuration,
+            fadeOutDuration));
+
         Canvas.ForceUpdateCanvases();
         if (playerUnit.IsDead || enemyUnit.IsDead)
         {
@@ -211,10 +271,34 @@ public class BattleManager : MonoBehaviour
     private void HandleUnitDied(UnitCombat deadUnit)
     {
         if (CurrentState == BattleState.Victory || CurrentState == BattleState.Defeat) return;
+        if (endBattleRoutine != null) return;
 
         isResolvingTurn = false;
         if (endTurnButton != null) endTurnButton.interactable = false;
-        CurrentState = (deadUnit == enemyUnit) ? BattleState.Victory : BattleState.Defeat;
+
+        bool playerWon = (deadUnit == enemyUnit);
+        endBattleRoutine = StartCoroutine(ShowEndScreenRoutine(playerWon));
+    }
+
+    private IEnumerator ShowEndScreenRoutine(bool playerWon)
+    {
+        CurrentState = playerWon ? BattleState.Victory : BattleState.Defeat;
+
+        if (endScreenDelay > 0f)
+        {
+            yield return new WaitForSeconds(endScreenDelay);
+        }
+
+        if (playerWon)
+        {
+            AudioManager.Instance?.PlayVictory();
+        }
+        else
+        {
+            AudioManager.Instance?.PlayDefeat();
+        }
+
         OnBattleStateChanged?.Invoke(CurrentState);
+        endBattleRoutine = null;
     }
 }

@@ -33,25 +33,25 @@ public class EnemyMoveSet
 
     private string BuildAbilityShortDescription(AbilityDefinition ability)
     {
-        if (!ability.HasSteps) return ability.displayName.ToUpper();
+        if (!ability.HasEffects) return ability.displayName.ToUpper();
 
         List<string> parts = new List<string>();
-        foreach (var step in ability.steps)
+        foreach (var effect in ability.effects)
         {
-            if (step == null) continue;
-            int power = step.flatPower;
+            if (effect == null) continue;
+            int power = effect.flatPower;
 
-            if (power > 0 || step.effectType != AbilityEffectType.ApplyStatus)
+            if (power > 0 || effect.effectType != AbilityEffectType.ApplyStatus)
             {
-                string label = !string.IsNullOrEmpty(step.stepLabel)
-                    ? step.stepLabel.ToUpper()
-                    : step.effectType.ToString().ToUpper();
+                string label = !string.IsNullOrEmpty(effect.stepLabel)
+                    ? effect.stepLabel.ToUpper()
+                    : effect.effectType.ToString().ToUpper();
                 parts.Add(power > 0 ? $"{label} {power}" : label);
             }
 
-            if (step.statusApplications != null)
+            if (effect.statusApplications != null)
             {
-                foreach (var s in step.statusApplications)
+                foreach (var s in effect.statusApplications)
                 {
                     if (s == null || s.status == null || s.stacks <= 0) continue;
                     parts.Add($"{s.status.displayName.ToUpper()} {s.stacks}");

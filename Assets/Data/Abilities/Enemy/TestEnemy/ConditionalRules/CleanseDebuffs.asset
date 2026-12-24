@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyConditionalRuleDefinition
   ruleName: Cleanse Debuffs
   condition: 4
-  threshold: 3
-  cooldownTurns: 4
+  threshold: 10
+  cooldownTurns: 3
   priority: 12
   move:
     actions:

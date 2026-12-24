@@ -17,8 +17,8 @@ MonoBehaviour:
   isSingleUse: 1
   displayColor: {r: 0.65882355, g: 0.1254902, b: 0.17254902, a: 1}
   icon: {fileID: 0}
-  castSfx: {fileID: 0}
-  hitSfx: {fileID: 0}
+  castSfx: {fileID: 8300000, guid: 0ea56133e3006d447a730f851446746e, type: 3}
+  hitSfx: {fileID: 8300000, guid: d7d30b2cb513c9148968a14186361620, type: 3}
   hitVfxPrefab: {fileID: 0}
   diceRequirement: 2
   minDieValue: 1
@@ -27,7 +27,7 @@ MonoBehaviour:
   maxDiceCount: 0
   multiDiceCalculation: 0
   comboBonuses: []
-  steps:
+  effects:
   - stepLabel: DamagePhysical + Bleed
     effectType: 0
     damageType: 1

@@ -1,5 +1,6 @@
 ﻿=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Editor\AbilityDefinitionEditor.cs ===
 using UnityEditor;
+using UnityEngine;
 
 [CustomEditor(typeof(AbilityDefinition))]
 public class AbilityDefinitionEditor : Editor
@@ -23,9 +24,11 @@ public class AbilityDefinitionEditor : Editor
         EditorGUILayout.PropertyField(serializedObject.FindProperty("hitSfx"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("hitVfxPrefab"));
 
+        EditorGUILayout.Space(8f);
+
         // Dice Requirements
         var diceReqProp = serializedObject.FindProperty("diceRequirement");
-        EditorGUILayout.PropertyField(diceReqProp);
+        EditorGUILayout.PropertyField(diceReqProp, new GUIContent("Dice Requirement"));
 
         var reqType = (DiceRequirementType)diceReqProp.enumValueIndex;
         if (reqType == DiceRequirementType.Range)
@@ -46,11 +49,15 @@ public class AbilityDefinitionEditor : Editor
             EditorGUILayout.PropertyField(serializedObject.FindProperty("comboBonuses"), true);
         }
 
-        // Multi-Effect Steps
-        EditorGUILayout.PropertyField(serializedObject.FindProperty("steps"), true);
+        EditorGUILayout.Space(8f);
 
-        // Tooltip Template
-        EditorGUILayout.PropertyField(serializedObject.FindProperty("tooltipDescription"));
+        // Effects
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("effects"), new GUIContent("Effects"), true);
+
+        EditorGUILayout.Space(8f);
+
+        // Description
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("tooltipDescription"), new GUIContent("Description"));
 
         serializedObject.ApplyModifiedProperties();
     }
@@ -456,11 +463,77 @@ public class EnemyMoveSetDrawer : PropertyDrawer
     }
 }
 
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Editor\StatusApplicationDrawer.cs ===
+using System.Text.RegularExpressions;
+using UnityEditor;
+using UnityEngine;
+
+[CustomPropertyDrawer(typeof(StatusApplication))]
+public class StatusApplicationDrawer : PropertyDrawer
+{
+    public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
+    {
+        float line = EditorGUIUtility.singleLineHeight;
+        float spacing = EditorGUIUtility.standardVerticalSpacing;
+
+        if (!property.isExpanded)
+            return line;
+
+        float height = line; // foldout
+        height += spacing + EditorGUI.GetPropertyHeight(property.FindPropertyRelative("status"));
+        height += spacing + EditorGUI.GetPropertyHeight(property.FindPropertyRelative("stacks"));
+        height += spacing + EditorGUI.GetPropertyHeight(property.FindPropertyRelative("stackByDie"), true);
+        return height;
+    }
+
+    public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
+    {
+        EditorGUI.BeginProperty(position, label, property);
+
+        // Turn "Element 0" into "Status 1"
+        string customTitle = label.text;
+        Match match = Regex.Match(label.text, @"Element (\d+)");
+        if (match.Success && int.TryParse(match.Groups[1].Value, out int index))
+        {
+            customTitle = $"Status {index + 1}";
+        }
+
+        float line = EditorGUIUtility.singleLineHeight;
+        float spacing = EditorGUIUtility.standardVerticalSpacing;
+
+        Rect rect = new Rect(position.x, position.y, position.width, line);
+        property.isExpanded = EditorGUI.Foldout(rect, property.isExpanded, customTitle, true);
+
+        if (property.isExpanded)
+        {
+            EditorGUI.indentLevel++;
+            float y = rect.yMax + spacing;
+
+            DrawProp(ref y, position, property.FindPropertyRelative("status"), spacing);
+            DrawProp(ref y, position, property.FindPropertyRelative("stacks"), spacing);
+            DrawProp(ref y, position, property.FindPropertyRelative("stackByDie"), spacing, true);
+
+            EditorGUI.indentLevel--;
+        }
+
+        EditorGUI.EndProperty();
+    }
+
+    private void DrawProp(ref float y, Rect position, SerializedProperty prop, float spacing, bool includeChildren = false)
+    {
+        float h = EditorGUI.GetPropertyHeight(prop, includeChildren);
+        Rect r = new Rect(position.x, y, position.width, h);
+        EditorGUI.PropertyField(r, prop, includeChildren);
+        y += h + spacing;
+    }
+}
+
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Abilities\AbilityDefinition.cs ===
 using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public enum AbilityEffectType
 {
@@ -571,7 +644,7 @@ public class StatusApplication
 [Serializable]
 public class AbilityEffectStep
 {
-    [Tooltip("Optional step name in the Inspector (e.g. 'Guard', 'Bash', 'Strip').")]
+    [Tooltip("Optional label in the Inspector (e.g. 'Guard', 'Bash', 'Strip').")]
     public string stepLabel;
 
     public AbilityEffectType effectType = AbilityEffectType.Damage;
@@ -583,10 +656,10 @@ public class AbilityEffectStep
     public bool scalesWithDie = false;
     public int flatPower = 0;
 
-    [Tooltip("Optional table for single-use: specific die or range -> step power.")]
+    [Tooltip("Optional table for single-use: specific die or range -> effect power.")]
     public List<DieValueMapping> powerByDie = new List<DieValueMapping>();
 
-    [Tooltip("Statuses applied by this step (defaults to the same target as the step effect).")]
+    [Tooltip("Statuses applied by this effect (defaults to the same target as the effect).")]
     public List<StatusApplication> statusApplications = new List<StatusApplication>();
 
     public int GetPower(int dieValue, int? powerOverride = null)
@@ -629,7 +702,6 @@ public class AbilityDefinition : ScriptableObject
     [Tooltip("VFX prefab spawned on the target on hit.")]
     public GameObject hitVfxPrefab;
 
-    [Header("Dice Requirements")]
     public DiceRequirementType diceRequirement = DiceRequirementType.Any;
     public int minDieValue = 1;
     public int maxDieValue = 6;
@@ -645,16 +717,20 @@ public class AbilityDefinition : ScriptableObject
     [Tooltip("Bonuses for the number of placed dice (e.g. 2+ dice -> +3 or x2).")]
     public List<ComboBonusMapping> comboBonuses = new List<ComboBonusMapping>();
 
-    [Tooltip("All steps executed in order by this ability.")]
-    public List<AbilityEffectStep> steps = new List<AbilityEffectStep>();
+    [FormerlySerializedAs("steps")]
+    [Tooltip("All effects executed together by this ability.")]
+    public List<AbilityEffectStep> effects = new List<AbilityEffectStep>();
 
-    [Header("Tooltip Template")]
     [Tooltip("Placeholders: {name}, {dice}, {useType}, {statuses}, {combo}")]
-    [TextArea(2, 4)]
+    [TextArea(8, 20)]
     public string tooltipDescription;
 
-    public bool HasSteps => steps != null && steps.Count > 0;
-    public AbilityEffectStep PrimaryStep => HasSteps ? steps[0] : null;
+    public bool HasEffects => effects != null && effects.Count > 0;
+    public AbilityEffectStep PrimaryEffect => HasEffects ? effects[0] : null;
+
+    // Compatibility aliases so existing scripts keep compiling
+    public bool HasSteps => HasEffects;
+    public AbilityEffectStep PrimaryStep => PrimaryEffect;
 
     public string GetDiceRuleText()
     {
@@ -732,12 +808,12 @@ public class AbilityDefinition : ScriptableObject
         for (int i = 0; i < comboBonuses.Count; i++)
         {
             var c = comboBonuses[i];
-            List<string> effects = new List<string>();
-            if (c.multiplier != 1f) effects.Add($"x{c.multiplier}");
-            if (c.bonusValue != 0) effects.Add($"+{c.bonusValue}");
-            if (effects.Count == 0) continue;
+            List<string> effectsList = new List<string>();
+            if (c.multiplier != 1f) effectsList.Add($"x{c.multiplier}");
+            if (c.bonusValue != 0) effectsList.Add($"+{c.bonusValue}");
+            if (effectsList.Count == 0) continue;
 
-            parts.Add($"{c.minDiceCount}+ dice = {string.Join(" ", effects)}");
+            parts.Add($"{c.minDiceCount}+ dice = {string.Join(" ", effectsList)}");
         }
         return parts.Count > 0 ? "Combo: " + string.Join(", ", parts) + "." : string.Empty;
     }
@@ -753,16 +829,16 @@ public class AbilityDefinition : ScriptableObject
         string comboText = GetComboSummary();
 
         StringBuilder statusesBuilder = new StringBuilder();
-        if (steps != null)
+        if (effects != null)
         {
-            for (int s = 0; s < steps.Count; s++)
+            for (int e = 0; e < effects.Count; e++)
             {
-                var step = steps[s];
-                if (step == null || step.statusApplications == null) continue;
+                var effect = effects[e];
+                if (effect == null || effect.statusApplications == null) continue;
 
-                for (int i = 0; i < step.statusApplications.Count; i++)
+                for (int i = 0; i < effect.statusApplications.Count; i++)
                 {
-                    var app = step.statusApplications[i];
+                    var app = effect.statusApplications[i];
                     if (app == null || app.status == null) continue;
 
                     if (statusesBuilder.Length > 0)
@@ -794,6 +870,7 @@ public class AbilityDefinition : ScriptableObject
 }
 
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Abilities\AbilityExecutor.cs ===
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -808,34 +885,100 @@ public static class AbilityExecutor
         int? calculatedPowerOverride = null,
         int? statusStacksOverride = null)
     {
-        if (ability == null || caster == null || caster.IsDead || !ability.HasSteps) return;
+        if (ability == null || caster == null || caster.IsDead || !ability.HasEffects) return;
 
+        LogAbilityUse(ability, caster);
+        fx?.PlayCast(ability);
+
+        UnitCombat primaryHitTarget = ExecuteAllEffects(ability, caster, target, dieValue, calculatedPowerOverride, statusStacksOverride);
+
+        fx?.PlayHit(ability, primaryHitTarget != null ? primaryHitTarget.transform : caster.transform);
+    }
+
+    public static IEnumerator ExecuteRoutine(
+        AbilityDefinition ability,
+        UnitCombat caster,
+        UnitCombat target,
+        CombatFX fx,
+        int dieValue,
+        int? calculatedPowerOverride,
+        int? statusStacksOverride,
+        float castDuration,
+        float castToHitDelay,
+        float hitDuration,
+        float fadeOutDuration)
+    {
+        if (ability == null || caster == null || caster.IsDead || !ability.HasEffects) yield break;
+
+        LogAbilityUse(ability, caster);
+
+        if (ability.castSfx != null && fx != null)
+        {
+            fx.PlayCast(ability, castDuration, fadeOutDuration);
+
+            float actualCastWait = castDuration > 0f
+                ? Mathf.Min(ability.castSfx.length, castDuration)
+                : ability.castSfx.length;
+
+            float totalWait = actualCastWait + Mathf.Max(0f, castToHitDelay);
+            if (totalWait > 0f)
+            {
+                yield return new WaitForSeconds(totalWait);
+            }
+        }
+
+        if (caster == null || caster.IsDead) yield break;
+
+        UnitCombat primaryHitTarget = ExecuteAllEffects(ability, caster, target, dieValue, calculatedPowerOverride, statusStacksOverride);
+
+        if (fx != null)
+        {
+            fx.PlayHit(ability, primaryHitTarget != null ? primaryHitTarget.transform : caster.transform, hitDuration, fadeOutDuration);
+        }
+    }
+
+    private static void LogAbilityUse(AbilityDefinition ability, UnitCombat caster)
+    {
         string colorHex = ColorUtility.ToHtmlStringRGB(ability.displayColor);
         string abilityLabel = string.IsNullOrEmpty(ability.displayName) ? "an ability" : ability.displayName;
         CombatLog.Add($"<b>{caster.UnitName}</b> used <color=#{colorHex}><b>{abilityLabel}</b></color>!");
+    }
 
-        fx?.PlayCast(ability);
+    private static UnitCombat ExecuteAllEffects(
+        AbilityDefinition ability,
+        UnitCombat caster,
+        UnitCombat target,
+        int dieValue,
+        int? calculatedPowerOverride,
+        int? statusStacksOverride)
+    {
+        UnitCombat primaryHitTarget = null;
 
-        foreach (var step in ability.steps)
+        foreach (var effect in ability.effects)
         {
-            if (step == null || caster.IsDead) break;
+            if (effect == null || caster.IsDead) break;
 
-            UnitCombat stepTarget = step.applyToSelf ? caster : target;
-            int power = step.GetPower(dieValue, calculatedPowerOverride);
+            UnitCombat effectTarget = effect.applyToSelf ? caster : target;
+            if (primaryHitTarget == null || !effect.applyToSelf)
+            {
+                primaryHitTarget = effectTarget;
+            }
+
+            int power = effect.GetPower(dieValue, calculatedPowerOverride);
 
             ExecuteSingleEffect(
                 ability.displayName,
-                step.effectType,
-                step.damageType,
+                effect.effectType,
+                effect.damageType,
                 power,
-                step.statusApplications,
+                effect.statusApplications,
                 caster,
-                stepTarget,
+                effectTarget,
                 dieValue,
                 statusStacksOverride);
-
-            fx?.PlayHit(ability, stepTarget != null ? stepTarget.transform : caster.transform);
         }
+
+        return primaryHitTarget;
     }
 
     private static void ExecuteSingleEffect(
@@ -931,6 +1074,152 @@ public static class AbilityExecutor
     }
 }
 
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Core\AudioManager.cs ===
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public class AudioManager : MonoBehaviour
+{
+    public static AudioManager Instance { get; private set; }
+
+    [Header("Sources")]
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioSource uiSource;
+    [SerializeField] private AudioSource musicSource;
+
+    [Header("Music")]
+    [SerializeField] private AudioClip menuMusic;
+    [SerializeField] private AudioClip battleMusic;
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
+    [SerializeField] private bool playMusicOnStart = true;
+
+    [Header("UI SFX")]
+    [SerializeField] private AudioClip buttonClick;
+    [SerializeField] private AudioClip cardHover;
+    [SerializeField] private AudioClip diceSelect;
+    [SerializeField] private AudioClip turnStartPlayer;
+    [SerializeField] private AudioClip turnStartEnemy;
+    [SerializeField] private AudioClip victoryClip;
+    [SerializeField] private AudioClip defeatClip;
+
+    [Header("Auto Hook")]
+    [Tooltip("Automatically plays Button Click SFX on every UI Button in the scene (including inactive panels).")]
+    [SerializeField] private bool autoHookAllButtons = true;
+
+    [Header("Variation")]
+    [SerializeField][Range(0f, 0.25f)] private float pitchJitter = 0.06f;
+    [SerializeField] private float sameClipCooldown = 0.05f;
+
+    private readonly Dictionary<AudioClip, float> lastPlayedTime = new Dictionary<AudioClip, float>();
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
+
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void Start()
+    {
+        if (playMusicOnStart)
+        {
+            PlayMusicForScene(SceneManager.GetActiveScene().name);
+        }
+
+        if (autoHookAllButtons)
+        {
+            HookAllButtonsInScene();
+        }
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (playMusicOnStart)
+        {
+            PlayMusicForScene(scene.name);
+        }
+
+        if (autoHookAllButtons)
+        {
+            HookAllButtonsInScene();
+        }
+    }
+
+    public void HookAllButtonsInScene()
+    {
+        Button[] buttons = FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (var btn in buttons)
+        {
+            if (btn == null) continue;
+            btn.onClick.RemoveListener(PlayButtonClick);
+            btn.onClick.AddListener(PlayButtonClick);
+        }
+    }
+
+    public void PlayMusicForScene(string sceneName)
+    {
+        if (sceneName == mainMenuSceneName)
+            PlayMusic(menuMusic);
+        else
+            PlayMusic(battleMusic);
+    }
+
+    public void PlayMusic(AudioClip clip, bool loop = true)
+    {
+        if (musicSource == null || clip == null) return;
+        if (musicSource.clip == clip && musicSource.isPlaying) return;
+
+        musicSource.clip = clip;
+        musicSource.loop = loop;
+        musicSource.Play();
+    }
+
+    public void StopMusic()
+    {
+        if (musicSource == null) return;
+        musicSource.Stop();
+    }
+
+    public void PlaySFX(AudioClip clip, float volumeScale = 1f) => Play(sfxSource, clip, volumeScale, true);
+    public void PlayUI(AudioClip clip, float volumeScale = 1f) => Play(uiSource, clip, volumeScale, false);
+
+    private void Play(AudioSource source, AudioClip clip, float volumeScale, bool useJitter)
+    {
+        if (source == null || clip == null) return;
+
+        if (lastPlayedTime.TryGetValue(clip, out float lastTime) && Time.unscaledTime - lastTime < sameClipCooldown)
+            return;
+
+        lastPlayedTime[clip] = Time.unscaledTime;
+        source.pitch = useJitter ? Random.Range(1f - pitchJitter, 1f + pitchJitter) : 1f;
+        source.PlayOneShot(clip, volumeScale);
+    }
+
+    // Skróty dla UI i przebiegu walki
+    public void PlayButtonClick() => PlayUI(buttonClick);
+    public void PlayCardHover() => PlayUI(cardHover, 0.5f);
+    public void PlayDiceSelect() => PlayUI(diceSelect);
+    public void PlayTurnStart(bool isPlayer) => PlayUI(isPlayer ? turnStartPlayer : turnStartEnemy);
+    public void PlayVictory() => PlayUI(victoryClip);
+    public void PlayDefeat() => PlayUI(defeatClip);
+}
+
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Core\BattleManager.cs ===
 using System;
 using System.Collections;
@@ -963,14 +1252,33 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private Button endTurnButton;
 
     [Header("Turn Pacing")]
-    [SerializeField] private float actionDelay = 1f;
-    [SerializeField] private float betweenTurnsDelay = 1.5f;
-    [SerializeField] private float turnStartDelay = 1.2f;
+    [SerializeField] private float actionDelay = 1.2f;
+    [SerializeField] private float betweenTurnsDelay = 1.4f;
+    [SerializeField] private float turnStartDelay = 1.4f;
+    [Tooltip("Delay (seconds) after death before showing the Victory/Defeat panel and playing its stinger.")]
+    [SerializeField] private float endScreenDelay = 1.2f;
+
+    [Header("Audio Pacing")]
+    [Tooltip("Max duration (seconds) the cast SFX is allowed to play before fading out.")]
+    [SerializeField] private float castDuration = 0.6f;
+    [Tooltip("Pause (seconds) between the end of the cast SFX and the hit SFX/effect.")]
+    [SerializeField] private float castToHitDelay = 0.15f;
+    [Tooltip("Max duration (seconds) the hit SFX is allowed to play before fading out.")]
+    [SerializeField] private float hitDuration = 1.1f;
+    [Tooltip("Max duration (seconds) a status trigger SFX (Burn, Poison, Bleed, etc.) is allowed to play.")]
+    [SerializeField] private float statusTriggerDuration = 0.6f;
+    [Tooltip("Max duration (seconds) a status apply SFX is allowed to play.")]
+    [SerializeField] private float statusApplyDuration = 0.4f;
+    [Tooltip("Pause (seconds) between each status ticking at turn start.")]
+    [SerializeField] private float statusTickDelay = 0.25f;
+    [Tooltip("Fade-out time (seconds) when a clip is cut early so there is no harsh click.")]
+    [SerializeField] private float fadeOutDuration = 0.05f;
 
     [Header("FX")]
     [SerializeField] private CombatFX combatFX;
 
     private bool isResolvingTurn = false;
+    private Coroutine endBattleRoutine;
 
     public BattleState CurrentState { get; private set; }
     public event Action<BattleState> OnBattleStateChanged;
@@ -984,6 +1292,21 @@ public class BattleManager : MonoBehaviour
 
         if (playerUnit != null) playerUnit.OnUnitDied += HandleUnitDied;
         if (enemyUnit != null) enemyUnit.OnUnitDied += HandleUnitDied;
+
+        ConfigureStatusAudioPacing();
+    }
+
+    private void OnValidate()
+    {
+        ConfigureStatusAudioPacing();
+    }
+
+    private void ConfigureStatusAudioPacing()
+    {
+        if (combatFX != null)
+        {
+            combatFX.ConfigureStatusAudio(statusApplyDuration, statusTriggerDuration, fadeOutDuration);
+        }
     }
 
     private void Start()
@@ -994,7 +1317,9 @@ public class BattleManager : MonoBehaviour
     public void StartBattle()
     {
         StopAllCoroutines();
+        endBattleRoutine = null;
         isResolvingTurn = false;
+        ConfigureStatusAudioPacing();
 
         CombatLog.Clear();
         CombatLog.Add("<b>--- BATTLE STARTED ---</b>");
@@ -1038,7 +1363,12 @@ public class BattleManager : MonoBehaviour
         Canvas.ForceUpdateCanvases();
         yield return new WaitForSeconds(turnStartDelay * 0.5f);
 
-        playerUnit.OnTurnStart();
+        yield return StartCoroutine(playerUnit.OnTurnStartRoutine(
+            combatFX,
+            statusTriggerDuration,
+            statusTickDelay,
+            fadeOutDuration));
+
         Canvas.ForceUpdateCanvases();
         if (playerUnit.IsDead) yield break;
 
@@ -1085,13 +1415,18 @@ public class BattleManager : MonoBehaviour
             if (slot == null || !slot.IsOccupied || slot.Ability == null) continue;
             if (playerUnit.IsDead || enemyUnit.IsDead) yield break;
 
-            AbilityExecutor.Execute(
+            yield return StartCoroutine(AbilityExecutor.ExecuteRoutine(
                 slot.Ability,
                 playerUnit,
                 enemyUnit,
                 combatFX,
                 slot.PlacedDieValue,
-                slot.CalculatePower());
+                slot.CalculatePower(),
+                null,
+                castDuration,
+                castToHitDelay,
+                hitDuration,
+                fadeOutDuration));
 
             Canvas.ForceUpdateCanvases();
             yield return new WaitForSeconds(actionDelay);
@@ -1107,7 +1442,12 @@ public class BattleManager : MonoBehaviour
         Canvas.ForceUpdateCanvases();
         yield return new WaitForSeconds(turnStartDelay);
 
-        enemyUnit.OnTurnStart();
+        yield return StartCoroutine(enemyUnit.OnTurnStartRoutine(
+            combatFX,
+            statusTriggerDuration,
+            statusTickDelay,
+            fadeOutDuration));
+
         Canvas.ForceUpdateCanvases();
         if (enemyUnit.IsDead)
         {
@@ -1119,7 +1459,14 @@ public class BattleManager : MonoBehaviour
 
         // Decide move in real time based on current HP & statuses
         enemyAI.PrepareNextIntent();
-        enemyAI.ExecuteCurrentIntent(playerUnit, combatFX);
+        yield return StartCoroutine(enemyAI.ExecuteCurrentIntentRoutine(
+            playerUnit,
+            combatFX,
+            castDuration,
+            castToHitDelay,
+            hitDuration,
+            fadeOutDuration));
+
         Canvas.ForceUpdateCanvases();
         if (playerUnit.IsDead || enemyUnit.IsDead)
         {
@@ -1145,21 +1492,59 @@ public class BattleManager : MonoBehaviour
     private void HandleUnitDied(UnitCombat deadUnit)
     {
         if (CurrentState == BattleState.Victory || CurrentState == BattleState.Defeat) return;
+        if (endBattleRoutine != null) return;
 
         isResolvingTurn = false;
         if (endTurnButton != null) endTurnButton.interactable = false;
-        CurrentState = (deadUnit == enemyUnit) ? BattleState.Victory : BattleState.Defeat;
+
+        bool playerWon = (deadUnit == enemyUnit);
+        endBattleRoutine = StartCoroutine(ShowEndScreenRoutine(playerWon));
+    }
+
+    private IEnumerator ShowEndScreenRoutine(bool playerWon)
+    {
+        CurrentState = playerWon ? BattleState.Victory : BattleState.Defeat;
+
+        if (endScreenDelay > 0f)
+        {
+            yield return new WaitForSeconds(endScreenDelay);
+        }
+
+        if (playerWon)
+        {
+            AudioManager.Instance?.PlayVictory();
+        }
+        else
+        {
+            AudioManager.Instance?.PlayDefeat();
+        }
+
         OnBattleStateChanged?.Invoke(CurrentState);
+        endBattleRoutine = null;
     }
 }
 
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Core\CombatFX.cs ===
+using System.Collections;
 using UnityEngine;
 
 public class CombatFX : MonoBehaviour
 {
     [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioSource statusSfxSource;
     [SerializeField] private float defaultVfxLifetime = 2f;
+
+    [Header("General Combat SFX")]
+    [SerializeField] private AudioClip blockedSfx;
+
+    private Coroutine activeAudioRoutine;
+    private Coroutine activeStatusAudioRoutine;
+    private float baseVolume = 1f;
+    private float statusBaseVolume = 1f;
+
+    private float defaultStatusApplyDuration = 0.4f;
+    private float defaultStatusTriggerDuration = 0.6f;
+    private float defaultFadeOutDuration = 0.05f;
 
     private void Awake()
     {
@@ -1167,21 +1552,47 @@ public class CombatFX : MonoBehaviour
         {
             sfxSource = GetComponent<AudioSource>();
         }
+
+        if (sfxSource != null)
+        {
+            baseVolume = sfxSource.volume;
+        }
+
+        if (statusSfxSource == null)
+        {
+            statusSfxSource = gameObject.AddComponent<AudioSource>();
+            if (sfxSource != null)
+            {
+                statusSfxSource.outputAudioMixerGroup = sfxSource.outputAudioMixerGroup;
+                statusSfxSource.volume = sfxSource.volume;
+                statusSfxSource.spatialBlend = sfxSource.spatialBlend;
+            }
+            statusSfxSource.playOnAwake = false;
+        }
+
+        statusBaseVolume = statusSfxSource.volume;
     }
 
-    public void PlayCast(AbilityDefinition ability)
+    public void ConfigureStatusAudio(float applyDuration, float triggerDuration, float fadeOutDuration)
+    {
+        defaultStatusApplyDuration = applyDuration;
+        defaultStatusTriggerDuration = triggerDuration;
+        defaultFadeOutDuration = fadeOutDuration;
+    }
+
+    public void PlayCast(AbilityDefinition ability, float maxDuration = 0f, float fadeOutDuration = 0f)
     {
         if (ability == null || ability.castSfx == null || sfxSource == null) return;
-        sfxSource.PlayOneShot(ability.castSfx);
+        PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, ability.castSfx, maxDuration, fadeOutDuration);
     }
 
-    public void PlayHit(AbilityDefinition ability, Transform target)
+    public void PlayHit(AbilityDefinition ability, Transform target, float maxDuration = 0f, float fadeOutDuration = 0f)
     {
         if (ability == null) return;
 
         if (ability.hitSfx != null && sfxSource != null)
         {
-            sfxSource.PlayOneShot(ability.hitSfx);
+            PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, ability.hitSfx, maxDuration, fadeOutDuration);
         }
 
         if (ability.hitVfxPrefab != null && target != null)
@@ -1190,10 +1601,89 @@ public class CombatFX : MonoBehaviour
             Destroy(vfx, defaultVfxLifetime);
         }
     }
+
+    public void PlayBlocked(float maxDuration = 0f, float fadeOutDuration = 0f)
+    {
+        if (blockedSfx == null || sfxSource == null) return;
+        PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, blockedSfx, maxDuration, fadeOutDuration);
+    }
+
+    public void PlayStatusApply(AudioClip clip)
+    {
+        if (clip == null || statusSfxSource == null) return;
+        PlayClip(statusSfxSource, ref activeStatusAudioRoutine, statusBaseVolume, clip, defaultStatusApplyDuration, defaultFadeOutDuration);
+    }
+
+    public void PlayStatusTrigger(AudioClip clip, float maxDuration = -1f, float fadeOutDuration = -1f)
+    {
+        if (clip == null || statusSfxSource == null) return;
+        float duration = maxDuration >= 0f ? maxDuration : defaultStatusTriggerDuration;
+        float fade = fadeOutDuration >= 0f ? fadeOutDuration : defaultFadeOutDuration;
+        PlayClip(statusSfxSource, ref activeStatusAudioRoutine, statusBaseVolume, clip, duration, fade);
+    }
+
+    private void PlayClip(
+        AudioSource source,
+        ref Coroutine activeRoutine,
+        float originalVolume,
+        AudioClip clip,
+        float maxDuration,
+        float fadeOutDuration)
+    {
+        if (activeRoutine != null)
+        {
+            StopCoroutine(activeRoutine);
+            activeRoutine = null;
+        }
+
+        source.Stop();
+        source.volume = originalVolume;
+        source.clip = clip;
+        source.Play();
+
+        if (maxDuration > 0f && clip.length > maxDuration)
+        {
+            activeRoutine = StartCoroutine(StopWithFadeRoutine(source, originalVolume, maxDuration, fadeOutDuration, activeRoutine));
+        }
+    }
+
+    private IEnumerator StopWithFadeRoutine(
+        AudioSource source,
+        float originalVolume,
+        float maxDuration,
+        float fadeOutDuration,
+        Coroutine selfRef)
+    {
+        float clampedFade = Mathf.Clamp(fadeOutDuration, 0f, maxDuration);
+        float waitBeforeFade = maxDuration - clampedFade;
+
+        if (waitBeforeFade > 0f)
+        {
+            yield return new WaitForSeconds(waitBeforeFade);
+        }
+
+        if (clampedFade > 0f)
+        {
+            float elapsed = 0f;
+            while (elapsed < clampedFade)
+            {
+                elapsed += Time.deltaTime;
+                source.volume = Mathf.Lerp(originalVolume, 0f, elapsed / clampedFade);
+                yield return null;
+            }
+        }
+
+        source.Stop();
+        source.volume = originalVolume;
+
+        if (source == sfxSource) activeAudioRoutine = null;
+        else if (source == statusSfxSource) activeStatusAudioRoutine = null;
+    }
 }
 
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Core\UnitCombat.cs ===
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -1226,6 +1716,9 @@ public class UnitCombat : MonoBehaviour
 
     [Header("Defense Limits")]
     [SerializeField] private int maxArmor = 50; // 0 = no cap
+
+    [Header("Visual FX")]
+    [SerializeField] private UnitVisualFX visualFX;
 
     public string UnitName { get; private set; }
     public int MaxHP { get; private set; }
@@ -1293,6 +1786,23 @@ public class UnitCombat : MonoBehaviour
         }
     }
 
+    public IEnumerator OnTurnStartRoutine(
+        CombatFX fx,
+        float statusTriggerDuration,
+        float statusTickDelay,
+        float fadeOutDuration)
+    {
+        if (Statuses != null)
+        {
+            yield return StartCoroutine(Statuses.ProcessTurnStartEffectsRoutine(
+                this,
+                fx,
+                statusTriggerDuration,
+                statusTickDelay,
+                fadeOutDuration));
+        }
+    }
+
     public void AddArmor(int amount)
     {
         if (amount <= 0 || IsDead) return;
@@ -1309,11 +1819,13 @@ public class UnitCombat : MonoBehaviour
         {
             CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} gained +{gained} Armor (capped at {maxArmor}).</color>");
             FloatingTextSpawner.Spawn(isPlayer, $"+{gained} ARMOR", TooltipFormatter.ArmorHex);
+            visualFX?.PlayFlash(new Color(0.58f, 0.80f, 1f), 0.25f);
         }
         else
         {
             CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} gained +{gained} Armor (Armor: {CurrentArmor}).</color>");
             FloatingTextSpawner.Spawn(isPlayer, $"+{gained} ARMOR", TooltipFormatter.ArmorHex);
+            visualFX?.PlayFlash(new Color(0.58f, 0.80f, 1f), 0.25f);
         }
 
         OnStatsChanged?.Invoke();
@@ -1326,6 +1838,8 @@ public class UnitCombat : MonoBehaviour
         CurrentArmor -= removed;
         CombatLog.Add($"<color=#{TooltipFormatter.ArmorHex}>{UnitName} lost -{removed} Armor from {sourceLabel} (Armor: {CurrentArmor}).</color>");
         FloatingTextSpawner.Spawn(isPlayer, $"-{removed} ARMOR", TooltipFormatter.ArmorHex);
+        visualFX?.PlayHitShake(0.6f);
+        visualFX?.PlayFlash(new Color(0.58f, 0.64f, 0.72f), 0.18f);
         OnStatsChanged?.Invoke();
     }
 
@@ -1344,6 +1858,7 @@ public class UnitCombat : MonoBehaviour
         if (actualHealed > 0)
         {
             FloatingTextSpawner.Spawn(isPlayer, $"+{actualHealed}", TooltipFormatter.HealthHex);
+            visualFX?.PlayFlash(new Color(0.52f, 0.90f, 0.55f), 0.25f);
         }
 
         OnStatsChanged?.Invoke();
@@ -1380,16 +1895,34 @@ public class UnitCombat : MonoBehaviour
         {
             CombatLog.Add($"{UnitName} took <color=#{dmgColorHex}>{remainingDamage} {dmgLabel}</color> from {sourceLabel} (<color=#{TooltipFormatter.ArmorHex}>{absorbed} absorbed</color>) -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
             FloatingTextSpawner.Spawn(isPlayer, $"-{remainingDamage}", dmgColorHex);
+            if (visualFX != null)
+            {
+                visualFX.PlayHitShake(remainingDamage >= 15 ? 1.5f : 1f);
+                visualFX.PlayFlash(new Color(1f, 0.35f, 0.35f), 0.18f);
+            }
         }
         else if (absorbed > 0)
         {
+            if (cachedFX == null) cachedFX = FindFirstObjectByType<CombatFX>();
+            cachedFX?.PlayBlocked();
+
             CombatLog.Add($"{UnitName}'s Armor <color=#{TooltipFormatter.ArmorHex}>absorbed all {absorbed} {dmgLabel}</color> from {sourceLabel} (HP: {CurrentHP}/{MaxHP}).");
             FloatingTextSpawner.Spawn(isPlayer, "BLOCKED", TooltipFormatter.ArmorHex);
+            if (visualFX != null)
+            {
+                visualFX.PlayHitShake(0.5f);
+                visualFX.PlayFlash(new Color(0.58f, 0.80f, 1f), 0.18f);
+            }
         }
         else
         {
             CombatLog.Add($"{UnitName} took <color=#{dmgColorHex}>{remainingDamage} {dmgLabel}</color> from {sourceLabel} -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
             FloatingTextSpawner.Spawn(isPlayer, $"-{remainingDamage}", dmgColorHex);
+            if (visualFX != null)
+            {
+                visualFX.PlayHitShake(remainingDamage >= 15 ? 1.5f : 1f);
+                visualFX.PlayFlash(new Color(1f, 0.35f, 0.35f), 0.18f);
+            }
         }
 
         OnStatsChanged?.Invoke();
@@ -1408,6 +1941,12 @@ public class UnitCombat : MonoBehaviour
         CurrentHP = Mathf.Max(0, CurrentHP - damage);
         CombatLog.Add($"{UnitName} took <color=#{TooltipFormatter.TrueDmgHex}><b>{damage} True DMG</b></color> from {sourceLabel} (ignored Armor) -> <b>HP: {CurrentHP}/{MaxHP}</b>.");
         FloatingTextSpawner.Spawn(isPlayer, $"-{damage}", TooltipFormatter.TrueDmgHex);
+
+        if (visualFX != null)
+        {
+            visualFX.PlayHitShake(damage >= 15 ? 1.5f : 1f);
+            visualFX.PlayFlash(Color.white, 0.18f);
+        }
 
         OnStatsChanged?.Invoke();
         CheckDeath();
@@ -1440,6 +1979,12 @@ public class UnitCombat : MonoBehaviour
             CombatLog.Add($"<b><color=#FFD166>{UnitName} triggered {passive.passiveName}!</color></b>");
             FloatingTextSpawner.Spawn(isPlayer, passive.passiveName.ToUpper() + "!", "FFD166");
 
+            if (visualFX != null)
+            {
+                visualFX.PlayHitShake(1.2f);
+                visualFX.PlayFlash(new Color(1f, 0.82f, 0.40f), 0.35f);
+            }
+
             if (passive.abilityToTrigger != null)
             {
                 AbilityExecutor.Execute(passive.abilityToTrigger, this, this, cachedFX);
@@ -1459,6 +2004,92 @@ public class UnitCombat : MonoBehaviour
             CombatLog.Add($"<b><color=#FFD166>{UnitName} was defeated!</color></b>");
             OnUnitDied?.Invoke(this);
         }
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Core\UnitVisualFX.cs ===
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class UnitVisualFX : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private RectTransform rectTransform;
+    [SerializeField] private Image targetImage;
+
+    [Header("Shake Settings")]
+    [SerializeField] private float defaultShakeDuration = 0.18f;
+    [SerializeField] private float defaultShakeStrength = 10f;
+
+    [Header("Glow / Flash Settings")]
+    [SerializeField] private float defaultFlashDuration = 0.2f;
+
+    private Vector2 baseAnchoredPosition;
+    private Color baseColor;
+    private Coroutine shakeRoutine;
+    private Coroutine flashRoutine;
+
+    private void Awake()
+    {
+        if (rectTransform == null) rectTransform = GetComponent<RectTransform>();
+        if (targetImage == null) targetImage = GetComponent<Image>();
+
+        if (rectTransform != null)
+            baseAnchoredPosition = rectTransform.anchoredPosition;
+
+        if (targetImage != null)
+            baseColor = targetImage.color;
+    }
+
+    public void PlayHitShake(float intensityMultiplier = 1f)
+    {
+        if (rectTransform == null) return;
+        if (shakeRoutine != null) StopCoroutine(shakeRoutine);
+        shakeRoutine = StartCoroutine(ShakeRoutine(defaultShakeDuration, defaultShakeStrength * intensityMultiplier));
+    }
+
+    public void PlayFlash(Color flashColor, float duration = -1f)
+    {
+        if (targetImage == null) return;
+        if (duration <= 0f) duration = defaultFlashDuration;
+
+        if (flashRoutine != null) StopCoroutine(flashRoutine);
+        flashRoutine = StartCoroutine(FlashRoutine(flashColor, duration));
+    }
+
+    private IEnumerator ShakeRoutine(float duration, float strength)
+    {
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float damper = 1f - (elapsed / duration); // wygaszanie drgań
+            Vector2 offset = Random.insideUnitCircle * (strength * damper);
+            rectTransform.anchoredPosition = baseAnchoredPosition + offset;
+            yield return null;
+        }
+
+        rectTransform.anchoredPosition = baseAnchoredPosition;
+        shakeRoutine = null;
+    }
+
+    private IEnumerator FlashRoutine(Color flashColor, float duration)
+    {
+        targetImage.color = flashColor;
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / duration;
+            targetImage.color = Color.Lerp(flashColor, baseColor, t);
+            yield return null;
+        }
+
+        targetImage.color = baseColor;
+        flashRoutine = null;
     }
 }
 
@@ -1747,6 +2378,7 @@ public class DiceTray : MonoBehaviour
 
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Enemy\EnemyAIController.cs ===
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -1912,6 +2544,37 @@ public class EnemyAIController : MonoBehaviour
             AbilityExecutor.Execute(ability, selfCombat, playerTarget, fx);
         }
     }
+
+    public IEnumerator ExecuteCurrentIntentRoutine(
+        UnitCombat playerTarget,
+        CombatFX fx,
+        float castDuration,
+        float castToHitDelay,
+        float hitDuration,
+        float fadeOutDuration)
+    {
+        cachedPlayerTarget = playerTarget;
+        if (selfCombat.IsDead || playerTarget.IsDead || CurrentIntent.move == null) yield break;
+
+        foreach (var ability in CurrentIntent.move.actions)
+        {
+            if (selfCombat.IsDead || playerTarget.IsDead) break;
+            if (ability == null) continue;
+
+            yield return StartCoroutine(AbilityExecutor.ExecuteRoutine(
+                ability,
+                selfCombat,
+                playerTarget,
+                fx,
+                0,
+                null,
+                null,
+                castDuration,
+                castToHitDelay,
+                hitDuration,
+                fadeOutDuration));
+        }
+    }
 }
 
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Enemy\EnemyConditionalRuleDefinition.cs ===
@@ -1972,25 +2635,25 @@ public class EnemyMoveSet
 
     private string BuildAbilityShortDescription(AbilityDefinition ability)
     {
-        if (!ability.HasSteps) return ability.displayName.ToUpper();
+        if (!ability.HasEffects) return ability.displayName.ToUpper();
 
         List<string> parts = new List<string>();
-        foreach (var step in ability.steps)
+        foreach (var effect in ability.effects)
         {
-            if (step == null) continue;
-            int power = step.flatPower;
+            if (effect == null) continue;
+            int power = effect.flatPower;
 
-            if (power > 0 || step.effectType != AbilityEffectType.ApplyStatus)
+            if (power > 0 || effect.effectType != AbilityEffectType.ApplyStatus)
             {
-                string label = !string.IsNullOrEmpty(step.stepLabel)
-                    ? step.stepLabel.ToUpper()
-                    : step.effectType.ToString().ToUpper();
+                string label = !string.IsNullOrEmpty(effect.stepLabel)
+                    ? effect.stepLabel.ToUpper()
+                    : effect.effectType.ToString().ToUpper();
                 parts.Add(power > 0 ? $"{label} {power}" : label);
             }
 
-            if (step.statusApplications != null)
+            if (effect.statusApplications != null)
             {
-                foreach (var s in step.statusApplications)
+                foreach (var s in effect.statusApplications)
                 {
                     if (s == null || s.status == null || s.stacks <= 0) continue;
                     parts.Add($"{s.status.displayName.ToUpper()} {s.stacks}");
@@ -2062,9 +2725,9 @@ public class AbilityActionSlot : BaseActionSlot
 
     public int CalculatePower()
     {
-        if (ability == null || assignedDice.Count == 0 || !ability.HasSteps) return 0;
+        if (ability == null || assignedDice.Count == 0 || !ability.HasEffects) return 0;
 
-        AbilityEffectStep primary = ability.PrimaryStep;
+        AbilityEffectStep primary = ability.PrimaryEffect;
         if (primary == null) return 0;
 
         if (ability.isSingleUse)
@@ -2136,7 +2799,7 @@ public class AbilityActionSlot : BaseActionSlot
             return;
         }
 
-        AbilityEffectStep primary = ability.PrimaryStep;
+        AbilityEffectStep primary = ability.PrimaryEffect;
         if (primary == null)
         {
             previewText.text = $"<b>{title}</b>\nREADY";
@@ -2187,16 +2850,16 @@ public class AbilityActionSlot : BaseActionSlot
 
     private string GetStatusPreviewText()
     {
-        if (ability == null || !ability.HasSteps)
+        if (ability == null || !ability.HasEffects)
             return string.Empty;
 
         int dieVal = PlacedDieValue;
         List<string> parts = new List<string>();
 
-        foreach (var step in ability.steps)
+        foreach (var effect in ability.effects)
         {
-            if (step == null || step.statusApplications == null) continue;
-            foreach (var app in step.statusApplications)
+            if (effect == null || effect.statusApplications == null) continue;
+            foreach (var app in effect.statusApplications)
             {
                 if (app == null || app.status == null) continue;
                 int stacks = app.GetStacksForDie(dieVal);
@@ -2388,6 +3051,7 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClic
 
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Statuses\StatusController.cs ===
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -2409,7 +3073,13 @@ public class StatusController : MonoBehaviour
 
     public event Action OnStatusesChanged;
 
+    private CombatFX cachedFX;
     private string OwnerName => GetComponent<UnitCombat>() != null ? GetComponent<UnitCombat>().UnitName : gameObject.name;
+
+    private void Awake()
+    {
+        cachedFX = FindFirstObjectByType<CombatFX>();
+    }
 
     public int GetStacks(StatusDefinition def)
     {
@@ -2444,6 +3114,13 @@ public class StatusController : MonoBehaviour
         activeStatuses[def] = next;
 
         int applied = next - prev;
+        if (applied > 0 && def.applySfx != null)
+        {
+            if (cachedFX == null) cachedFX = FindFirstObjectByType<CombatFX>();
+            if (cachedFX != null) cachedFX.PlayStatusApply(def.applySfx);
+            else AudioManager.Instance?.PlaySFX(def.applySfx);
+        }
+
         string colorHex = ColorUtility.ToHtmlStringRGB(def.displayColor);
         string maxLabel = def.maxStacks > 0 ? $"/{def.maxStacks}" : "";
         OnStatusesChanged?.Invoke();
@@ -2557,6 +3234,43 @@ public class StatusController : MonoBehaviour
         ExecuteByTiming(owner, StatusTriggerTiming.TurnStart);
     }
 
+    public IEnumerator ProcessTurnStartEffectsRoutine(
+        UnitCombat owner,
+        CombatFX fx,
+        float statusTriggerDuration,
+        float statusTickDelay,
+        float fadeOutDuration)
+    {
+        var snapshot = activeStatuses
+            .Where(kvp => kvp.Key != null && kvp.Value > 0 && kvp.Key.triggerTiming == StatusTriggerTiming.TurnStart)
+            .ToList();
+
+        foreach (var kvp in snapshot)
+        {
+            if (owner == null || owner.IsDead) yield break;
+
+            ExecuteSingleStatus(owner, kvp.Key, kvp.Value, fx, statusTriggerDuration, fadeOutDuration);
+            Canvas.ForceUpdateCanvases();
+
+            if (kvp.Key.triggerSfx != null)
+            {
+                float clipPlayTime = statusTriggerDuration > 0f
+                    ? Mathf.Min(kvp.Key.triggerSfx.length, statusTriggerDuration)
+                    : kvp.Key.triggerSfx.length;
+
+                float totalWait = clipPlayTime + Mathf.Max(0f, statusTickDelay);
+                if (totalWait > 0f)
+                {
+                    yield return new WaitForSeconds(totalWait);
+                }
+            }
+            else if (statusTickDelay > 0f)
+            {
+                yield return new WaitForSeconds(statusTickDelay);
+            }
+        }
+    }
+
     public void TriggerBleedOnAttack(UnitCombat owner)
     {
         ExecuteByTiming(owner, StatusTriggerTiming.OnActiveAttack);
@@ -2570,39 +3284,53 @@ public class StatusController : MonoBehaviour
 
         foreach (var kvp in snapshot)
         {
-            if (owner.IsDead) break;
+            if (owner == null || owner.IsDead) break;
+            ExecuteSingleStatus(owner, kvp.Key, kvp.Value, cachedFX, -1f, -1f);
+        }
+    }
 
-            StatusDefinition def = kvp.Key;
-            int current = kvp.Value;
+    private void ExecuteSingleStatus(
+        UnitCombat owner,
+        StatusDefinition def,
+        int current,
+        CombatFX fx,
+        float maxDuration,
+        float fadeOutDuration)
+    {
+        if (def.triggerSfx != null)
+        {
+            if (fx == null) fx = FindFirstObjectByType<CombatFX>();
+            if (fx != null) fx.PlayStatusTrigger(def.triggerSfx, maxDuration, fadeOutDuration);
+            else AudioManager.Instance?.PlaySFX(def.triggerSfx);
+        }
 
-            if (def.clearAllOnTrigger)
-            {
-                activeStatuses.Remove(def);
-            }
+        if (def.clearAllOnTrigger)
+        {
+            activeStatuses.Remove(def);
+        }
+        else
+        {
+            int next = Mathf.Max(0, current - def.decayPerTrigger);
+            if (next == 0) activeStatuses.Remove(def);
+            else activeStatuses[def] = next;
+        }
+
+        OnStatusesChanged?.Invoke();
+
+        if (def.damagePerStack > 0)
+        {
+            int dmg = current * def.damagePerStack;
+            if (def.damageType == DamageType.True)
+                owner.TakeTrueDamage(dmg, def.displayName);
+            else if (def.damageType == DamageType.Magical)
+                owner.TakeMagicalDamage(dmg, def.displayName);
             else
-            {
-                int next = Mathf.Max(0, current - def.decayPerTrigger);
-                if (next == 0) activeStatuses.Remove(def);
-                else activeStatuses[def] = next;
-            }
+                owner.TakePhysicalDamage(dmg, def.displayName);
+        }
 
-            OnStatusesChanged?.Invoke();
-
-            if (def.damagePerStack > 0)
-            {
-                int dmg = current * def.damagePerStack;
-                if (def.damageType == DamageType.True)
-                    owner.TakeTrueDamage(dmg, def.displayName);
-                else if (def.damageType == DamageType.Magical)
-                    owner.TakeMagicalDamage(dmg, def.displayName);
-                else
-                    owner.TakePhysicalDamage(dmg, def.displayName);
-            }
-
-            if (!owner.IsDead && def.healPerStack > 0)
-            {
-                owner.Heal(current * def.healPerStack, def.displayName);
-            }
+        if (!owner.IsDead && def.healPerStack > 0)
+        {
+            owner.Heal(current * def.healPerStack, def.displayName);
         }
     }
 }
@@ -3073,13 +3801,16 @@ using System.IO;
 using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class CombatLog : MonoBehaviour
 {
     public static CombatLog Instance { get; private set; }
 
+    [Header("UI References")]
     [SerializeField] private TextMeshProUGUI logText;
-    [SerializeField] private int maxLines = 12;
+    [SerializeField] private ScrollRect scrollRect;
+    [SerializeField] private int maxLines = 100;
 
     [Header("File Logging")]
     [SerializeField] private bool saveToFile = true;
@@ -3116,6 +3847,7 @@ public class CombatLog : MonoBehaviour
             Instance.logText.text = "";
         }
         Instance.StartNewLogFile();
+        Instance.ScrollToBottom();
     }
 
     private void StartNewLogFile()
@@ -3154,6 +3886,14 @@ public class CombatLog : MonoBehaviour
         }
 
         AppendToFile(message);
+        ScrollToBottom();
+    }
+
+    private void ScrollToBottom()
+    {
+        if (scrollRect == null) return;
+        Canvas.ForceUpdateCanvases();
+        scrollRect.verticalNormalizedPosition = 0f;
     }
 
     private void AppendToFile(string message)

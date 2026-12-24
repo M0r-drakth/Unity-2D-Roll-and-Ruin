@@ -29,4 +29,4 @@ MonoBehaviour:
   outgoingDamageMultiplier: 1
   incomingHealMultiplier: 1
   applySfx: {fileID: 0}
-  triggerSfx: {fileID: 0}
+  triggerSfx: {fileID: 8300000, guid: 630630e6fb49c9a4eb0c14c9b45d135e, type: 3}

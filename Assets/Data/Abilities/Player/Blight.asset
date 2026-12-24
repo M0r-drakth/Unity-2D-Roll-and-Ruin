@@ -17,8 +17,8 @@ MonoBehaviour:
   isSingleUse: 1
   displayColor: {r: 0.6392157, g: 0.9019608, b: 0.20784314, a: 1}
   icon: {fileID: 0}
-  castSfx: {fileID: 0}
-  hitSfx: {fileID: 0}
+  castSfx: {fileID: 8300000, guid: 02076f801d85a9a429110b6ebce6b742, type: 3}
+  hitSfx: {fileID: 8300000, guid: 5ebe955b1b6559745a26762e24897638, type: 3}
   hitVfxPrefab: {fileID: 0}
   diceRequirement: 2
   minDieValue: 1
@@ -27,7 +27,7 @@ MonoBehaviour:
   maxDiceCount: 0
   multiDiceCalculation: 0
   comboBonuses: []
-  steps:
+  effects:
   - stepLabel: Blight
     effectType: 0
     damageType: 3

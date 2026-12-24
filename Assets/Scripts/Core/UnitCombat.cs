@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -98,6 +99,23 @@ public class UnitCombat : MonoBehaviour
         if (Statuses != null)
         {
             Statuses.ProcessTurnStartEffects(this);
+        }
+    }
+
+    public IEnumerator OnTurnStartRoutine(
+        CombatFX fx,
+        float statusTriggerDuration,
+        float statusTickDelay,
+        float fadeOutDuration)
+    {
+        if (Statuses != null)
+        {
+            yield return StartCoroutine(Statuses.ProcessTurnStartEffectsRoutine(
+                this,
+                fx,
+                statusTriggerDuration,
+                statusTickDelay,
+                fadeOutDuration));
         }
     }
 
@@ -201,6 +219,9 @@ public class UnitCombat : MonoBehaviour
         }
         else if (absorbed > 0)
         {
+            if (cachedFX == null) cachedFX = FindFirstObjectByType<CombatFX>();
+            cachedFX?.PlayBlocked();
+
             CombatLog.Add($"{UnitName}'s Armor <color=#{TooltipFormatter.ArmorHex}>absorbed all {absorbed} {dmgLabel}</color> from {sourceLabel} (HP: {CurrentHP}/{MaxHP}).");
             FloatingTextSpawner.Spawn(isPlayer, "BLOCKED", TooltipFormatter.ArmorHex);
             if (visualFX != null)

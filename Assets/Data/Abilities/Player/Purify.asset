@@ -17,7 +17,7 @@ MonoBehaviour:
   isSingleUse: 1
   displayColor: {r: 0.7294118, g: 0.9019608, b: 0.99215686, a: 1}
   icon: {fileID: 0}
-  castSfx: {fileID: 0}
+  castSfx: {fileID: 8300000, guid: 2ebb9634d41c64d4c9f890336dbd79e8, type: 3}
   hitSfx: {fileID: 0}
   hitVfxPrefab: {fileID: 0}
   diceRequirement: 0
@@ -27,7 +27,7 @@ MonoBehaviour:
   maxDiceCount: 0
   multiDiceCalculation: 0
   comboBonuses: []
-  steps:
+  effects:
   - stepLabel: Cleanse + Clarity
     effectType: 5
     damageType: 0

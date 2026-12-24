@@ -17,7 +17,7 @@ MonoBehaviour:
   isSingleUse: 0
   displayColor: {r: 0.5254902, g: 0.654902, b: 0.5372549, a: 1}
   icon: {fileID: 0}
-  castSfx: {fileID: 0}
+  castSfx: {fileID: 8300000, guid: 17163de2c2a506748b503ddbff0f9dcc, type: 3}
   hitSfx: {fileID: 0}
   hitVfxPrefab: {fileID: 0}
   diceRequirement: 0
@@ -30,7 +30,7 @@ MonoBehaviour:
   - minDiceCount: 2
     bonusValue: 0
     multiplier: 2
-  steps:
+  effects:
   - stepLabel: Heal + Regeneration
     effectType: 3
     damageType: 0

@@ -6,6 +6,7 @@ public class PauseMenuController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GameObject pausePanel;
+    [SerializeField] private GameObject howToPlayPanel;
     [SerializeField] private string mainMenuSceneName = "MainMenu";
 
     public bool IsPaused { get; private set; }
@@ -15,6 +16,9 @@ public class PauseMenuController : MonoBehaviour
         if (pausePanel != null)
             pausePanel.SetActive(false);
 
+        if (howToPlayPanel != null)
+            howToPlayPanel.SetActive(false);
+
         Time.timeScale = 1f;
         IsPaused = false;
     }
@@ -23,7 +27,14 @@ public class PauseMenuController : MonoBehaviour
     {
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            TogglePause();
+            if (howToPlayPanel != null && howToPlayPanel.activeSelf)
+            {
+                CloseHowToPlay();
+            }
+            else
+            {
+                TogglePause();
+            }
         }
     }
 
@@ -38,6 +49,8 @@ public class PauseMenuController : MonoBehaviour
         IsPaused = true;
         if (pausePanel != null)
             pausePanel.SetActive(true);
+        if (howToPlayPanel != null)
+            howToPlayPanel.SetActive(false);
         Time.timeScale = 0f;
     }
 
@@ -46,7 +59,25 @@ public class PauseMenuController : MonoBehaviour
         IsPaused = false;
         if (pausePanel != null)
             pausePanel.SetActive(false);
+        if (howToPlayPanel != null)
+            howToPlayPanel.SetActive(false);
         Time.timeScale = 1f;
+    }
+
+    public void OpenHowToPlay()
+    {
+        if (pausePanel != null)
+            pausePanel.SetActive(false);
+        if (howToPlayPanel != null)
+            howToPlayPanel.SetActive(true);
+    }
+
+    public void CloseHowToPlay()
+    {
+        if (howToPlayPanel != null)
+            howToPlayPanel.SetActive(false);
+        if (pausePanel != null)
+            pausePanel.SetActive(true);
     }
 
     public void RestartFight()

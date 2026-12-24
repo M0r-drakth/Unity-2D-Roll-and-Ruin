@@ -17,7 +17,7 @@ MonoBehaviour:
   isSingleUse: 0
   displayColor: {r: 0.9490196, g: 0.6392157, b: 0.22745098, a: 1}
   icon: {fileID: 0}
-  castSfx: {fileID: 0}
+  castSfx: {fileID: 8300000, guid: 64b2eeb7c588d6f4aa0385c827cbd241, type: 3}
   hitSfx: {fileID: 8300000, guid: 4a716d80ea9207b45b0892649c5787b7, type: 3}
   hitVfxPrefab: {fileID: 0}
   diceRequirement: 0
@@ -33,7 +33,7 @@ MonoBehaviour:
   - minDiceCount: 3
     bonusValue: 0
     multiplier: 2
-  steps:
+  effects:
   - stepLabel: Attack
     effectType: 0
     damageType: 1

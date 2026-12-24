@@ -75,6 +75,8 @@ public class ActionSlotSpawner : MonoBehaviour
 
             spawnedSlots.Add(slotObj);
         }
+
+        AudioManager.Instance?.HookAllButtonsInScene();
     }
 
     public List<AbilityActionSlot> GetActiveSlots()

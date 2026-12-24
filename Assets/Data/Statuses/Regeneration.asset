@@ -22,11 +22,11 @@ MonoBehaviour:
   cleansePriority: 1
   triggerTiming: 0
   damagePerStack: 0
-  isTrueDamage: 0
+  damageType: 1
   healPerStack: 1
   decayPerTrigger: 2
   clearAllOnTrigger: 0
   outgoingDamageMultiplier: 1
   incomingHealMultiplier: 1
   applySfx: {fileID: 0}
-  triggerSfx: {fileID: 0}
+  triggerSfx: {fileID: 8300000, guid: df2b0f3a7f961f54087eec3d8a0c3fb1, type: 3}

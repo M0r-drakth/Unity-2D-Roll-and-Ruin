@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,34 +13,100 @@ public static class AbilityExecutor
         int? calculatedPowerOverride = null,
         int? statusStacksOverride = null)
     {
-        if (ability == null || caster == null || caster.IsDead || !ability.HasSteps) return;
+        if (ability == null || caster == null || caster.IsDead || !ability.HasEffects) return;
 
+        LogAbilityUse(ability, caster);
+        fx?.PlayCast(ability);
+
+        UnitCombat primaryHitTarget = ExecuteAllEffects(ability, caster, target, dieValue, calculatedPowerOverride, statusStacksOverride);
+
+        fx?.PlayHit(ability, primaryHitTarget != null ? primaryHitTarget.transform : caster.transform);
+    }
+
+    public static IEnumerator ExecuteRoutine(
+        AbilityDefinition ability,
+        UnitCombat caster,
+        UnitCombat target,
+        CombatFX fx,
+        int dieValue,
+        int? calculatedPowerOverride,
+        int? statusStacksOverride,
+        float castDuration,
+        float castToHitDelay,
+        float hitDuration,
+        float fadeOutDuration)
+    {
+        if (ability == null || caster == null || caster.IsDead || !ability.HasEffects) yield break;
+
+        LogAbilityUse(ability, caster);
+
+        if (ability.castSfx != null && fx != null)
+        {
+            fx.PlayCast(ability, castDuration, fadeOutDuration);
+
+            float actualCastWait = castDuration > 0f
+                ? Mathf.Min(ability.castSfx.length, castDuration)
+                : ability.castSfx.length;
+
+            float totalWait = actualCastWait + Mathf.Max(0f, castToHitDelay);
+            if (totalWait > 0f)
+            {
+                yield return new WaitForSeconds(totalWait);
+            }
+        }
+
+        if (caster == null || caster.IsDead) yield break;
+
+        UnitCombat primaryHitTarget = ExecuteAllEffects(ability, caster, target, dieValue, calculatedPowerOverride, statusStacksOverride);
+
+        if (fx != null)
+        {
+            fx.PlayHit(ability, primaryHitTarget != null ? primaryHitTarget.transform : caster.transform, hitDuration, fadeOutDuration);
+        }
+    }
+
+    private static void LogAbilityUse(AbilityDefinition ability, UnitCombat caster)
+    {
         string colorHex = ColorUtility.ToHtmlStringRGB(ability.displayColor);
         string abilityLabel = string.IsNullOrEmpty(ability.displayName) ? "an ability" : ability.displayName;
         CombatLog.Add($"<b>{caster.UnitName}</b> used <color=#{colorHex}><b>{abilityLabel}</b></color>!");
+    }
 
-        fx?.PlayCast(ability);
+    private static UnitCombat ExecuteAllEffects(
+        AbilityDefinition ability,
+        UnitCombat caster,
+        UnitCombat target,
+        int dieValue,
+        int? calculatedPowerOverride,
+        int? statusStacksOverride)
+    {
+        UnitCombat primaryHitTarget = null;
 
-        foreach (var step in ability.steps)
+        foreach (var effect in ability.effects)
         {
-            if (step == null || caster.IsDead) break;
+            if (effect == null || caster.IsDead) break;
 
-            UnitCombat stepTarget = step.applyToSelf ? caster : target;
-            int power = step.GetPower(dieValue, calculatedPowerOverride);
+            UnitCombat effectTarget = effect.applyToSelf ? caster : target;
+            if (primaryHitTarget == null || !effect.applyToSelf)
+            {
+                primaryHitTarget = effectTarget;
+            }
+
+            int power = effect.GetPower(dieValue, calculatedPowerOverride);
 
             ExecuteSingleEffect(
                 ability.displayName,
-                step.effectType,
-                step.damageType,
+                effect.effectType,
+                effect.damageType,
                 power,
-                step.statusApplications,
+                effect.statusApplications,
                 caster,
-                stepTarget,
+                effectTarget,
                 dieValue,
                 statusStacksOverride);
-
-            fx?.PlayHit(ability, stepTarget != null ? stepTarget.transform : caster.transform);
         }
+
+        return primaryHitTarget;
     }
 
     private static void ExecuteSingleEffect(

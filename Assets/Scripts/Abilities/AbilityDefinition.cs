@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public enum AbilityEffectType
 {
@@ -112,7 +113,7 @@ public class StatusApplication
 [Serializable]
 public class AbilityEffectStep
 {
-    [Tooltip("Optional step name in the Inspector (e.g. 'Guard', 'Bash', 'Strip').")]
+    [Tooltip("Optional label in the Inspector (e.g. 'Guard', 'Bash', 'Strip').")]
     public string stepLabel;
 
     public AbilityEffectType effectType = AbilityEffectType.Damage;
@@ -124,10 +125,10 @@ public class AbilityEffectStep
     public bool scalesWithDie = false;
     public int flatPower = 0;
 
-    [Tooltip("Optional table for single-use: specific die or range -> step power.")]
+    [Tooltip("Optional table for single-use: specific die or range -> effect power.")]
     public List<DieValueMapping> powerByDie = new List<DieValueMapping>();
 
-    [Tooltip("Statuses applied by this step (defaults to the same target as the step effect).")]
+    [Tooltip("Statuses applied by this effect (defaults to the same target as the effect).")]
     public List<StatusApplication> statusApplications = new List<StatusApplication>();
 
     public int GetPower(int dieValue, int? powerOverride = null)
@@ -170,7 +171,6 @@ public class AbilityDefinition : ScriptableObject
     [Tooltip("VFX prefab spawned on the target on hit.")]
     public GameObject hitVfxPrefab;
 
-    [Header("Dice Requirements")]
     public DiceRequirementType diceRequirement = DiceRequirementType.Any;
     public int minDieValue = 1;
     public int maxDieValue = 6;
@@ -186,17 +186,20 @@ public class AbilityDefinition : ScriptableObject
     [Tooltip("Bonuses for the number of placed dice (e.g. 2+ dice -> +3 or x2).")]
     public List<ComboBonusMapping> comboBonuses = new List<ComboBonusMapping>();
 
-    [Tooltip("All steps executed in order by this ability.")]
-    public List<AbilityEffectStep> steps = new List<AbilityEffectStep>();
+    [FormerlySerializedAs("steps")]
+    [Tooltip("All effects executed together by this ability.")]
+    public List<AbilityEffectStep> effects = new List<AbilityEffectStep>();
 
-    [Header("Tooltip Template")]
     [Tooltip("Placeholders: {name}, {dice}, {useType}, {statuses}, {combo}")]
-    [InspectorName("Description")]
     [TextArea(8, 20)]
     public string tooltipDescription;
 
-    public bool HasSteps => steps != null && steps.Count > 0;
-    public AbilityEffectStep PrimaryStep => HasSteps ? steps[0] : null;
+    public bool HasEffects => effects != null && effects.Count > 0;
+    public AbilityEffectStep PrimaryEffect => HasEffects ? effects[0] : null;
+
+    // Compatibility aliases so existing scripts keep compiling
+    public bool HasSteps => HasEffects;
+    public AbilityEffectStep PrimaryStep => PrimaryEffect;
 
     public string GetDiceRuleText()
     {
@@ -274,12 +277,12 @@ public class AbilityDefinition : ScriptableObject
         for (int i = 0; i < comboBonuses.Count; i++)
         {
             var c = comboBonuses[i];
-            List<string> effects = new List<string>();
-            if (c.multiplier != 1f) effects.Add($"x{c.multiplier}");
-            if (c.bonusValue != 0) effects.Add($"+{c.bonusValue}");
-            if (effects.Count == 0) continue;
+            List<string> effectsList = new List<string>();
+            if (c.multiplier != 1f) effectsList.Add($"x{c.multiplier}");
+            if (c.bonusValue != 0) effectsList.Add($"+{c.bonusValue}");
+            if (effectsList.Count == 0) continue;
 
-            parts.Add($"{c.minDiceCount}+ dice = {string.Join(" ", effects)}");
+            parts.Add($"{c.minDiceCount}+ dice = {string.Join(" ", effectsList)}");
         }
         return parts.Count > 0 ? "Combo: " + string.Join(", ", parts) + "." : string.Empty;
     }
@@ -295,16 +298,16 @@ public class AbilityDefinition : ScriptableObject
         string comboText = GetComboSummary();
 
         StringBuilder statusesBuilder = new StringBuilder();
-        if (steps != null)
+        if (effects != null)
         {
-            for (int s = 0; s < steps.Count; s++)
+            for (int e = 0; e < effects.Count; e++)
             {
-                var step = steps[s];
-                if (step == null || step.statusApplications == null) continue;
+                var effect = effects[e];
+                if (effect == null || effect.statusApplications == null) continue;
 
-                for (int i = 0; i < step.statusApplications.Count; i++)
+                for (int i = 0; i < effect.statusApplications.Count; i++)
                 {
-                    var app = step.statusApplications[i];
+                    var app = effect.statusApplications[i];
                     if (app == null || app.status == null) continue;
 
                     if (statusesBuilder.Length > 0)

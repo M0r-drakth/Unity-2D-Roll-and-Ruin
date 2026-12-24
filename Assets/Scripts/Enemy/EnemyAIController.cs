@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -162,6 +163,37 @@ public class EnemyAIController : MonoBehaviour
             if (ability == null) continue;
 
             AbilityExecutor.Execute(ability, selfCombat, playerTarget, fx);
+        }
+    }
+
+    public IEnumerator ExecuteCurrentIntentRoutine(
+        UnitCombat playerTarget,
+        CombatFX fx,
+        float castDuration,
+        float castToHitDelay,
+        float hitDuration,
+        float fadeOutDuration)
+    {
+        cachedPlayerTarget = playerTarget;
+        if (selfCombat.IsDead || playerTarget.IsDead || CurrentIntent.move == null) yield break;
+
+        foreach (var ability in CurrentIntent.move.actions)
+        {
+            if (selfCombat.IsDead || playerTarget.IsDead) break;
+            if (ability == null) continue;
+
+            yield return StartCoroutine(AbilityExecutor.ExecuteRoutine(
+                ability,
+                selfCombat,
+                playerTarget,
+                fx,
+                0,
+                null,
+                null,
+                castDuration,
+                castToHitDelay,
+                hitDuration,
+                fadeOutDuration));
         }
     }
 }

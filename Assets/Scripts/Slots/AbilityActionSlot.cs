@@ -37,9 +37,9 @@ public class AbilityActionSlot : BaseActionSlot
 
     public int CalculatePower()
     {
-        if (ability == null || assignedDice.Count == 0 || !ability.HasSteps) return 0;
+        if (ability == null || assignedDice.Count == 0 || !ability.HasEffects) return 0;
 
-        AbilityEffectStep primary = ability.PrimaryStep;
+        AbilityEffectStep primary = ability.PrimaryEffect;
         if (primary == null) return 0;
 
         if (ability.isSingleUse)
@@ -111,7 +111,7 @@ public class AbilityActionSlot : BaseActionSlot
             return;
         }
 
-        AbilityEffectStep primary = ability.PrimaryStep;
+        AbilityEffectStep primary = ability.PrimaryEffect;
         if (primary == null)
         {
             previewText.text = $"<b>{title}</b>\nREADY";
@@ -162,16 +162,16 @@ public class AbilityActionSlot : BaseActionSlot
 
     private string GetStatusPreviewText()
     {
-        if (ability == null || !ability.HasSteps)
+        if (ability == null || !ability.HasEffects)
             return string.Empty;
 
         int dieVal = PlacedDieValue;
         List<string> parts = new List<string>();
 
-        foreach (var step in ability.steps)
+        foreach (var effect in ability.effects)
         {
-            if (step == null || step.statusApplications == null) continue;
-            foreach (var app in step.statusApplications)
+            if (effect == null || effect.statusApplications == null) continue;
+            foreach (var app in effect.statusApplications)
             {
                 if (app == null || app.status == null) continue;
                 int stacks = app.GetStacksForDie(dieVal);

@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEngine;
 
 [CustomEditor(typeof(AbilityDefinition))]
 public class AbilityDefinitionEditor : Editor
@@ -22,9 +23,11 @@ public class AbilityDefinitionEditor : Editor
         EditorGUILayout.PropertyField(serializedObject.FindProperty("hitSfx"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("hitVfxPrefab"));
 
+        EditorGUILayout.Space(8f);
+
         // Dice Requirements
         var diceReqProp = serializedObject.FindProperty("diceRequirement");
-        EditorGUILayout.PropertyField(diceReqProp);
+        EditorGUILayout.PropertyField(diceReqProp, new GUIContent("Dice Requirement"));
 
         var reqType = (DiceRequirementType)diceReqProp.enumValueIndex;
         if (reqType == DiceRequirementType.Range)
@@ -45,11 +48,15 @@ public class AbilityDefinitionEditor : Editor
             EditorGUILayout.PropertyField(serializedObject.FindProperty("comboBonuses"), true);
         }
 
-        // Multi-Effect Steps
-        EditorGUILayout.PropertyField(serializedObject.FindProperty("steps"), true);
+        EditorGUILayout.Space(8f);
 
-        // Tooltip Template
-        EditorGUILayout.PropertyField(serializedObject.FindProperty("tooltipDescription"));
+        // Effects
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("effects"), new GUIContent("Effects"), true);
+
+        EditorGUILayout.Space(8f);
+
+        // Description
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("tooltipDescription"), new GUIContent("Description"));
 
         serializedObject.ApplyModifiedProperties();
     }

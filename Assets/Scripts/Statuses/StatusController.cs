@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -20,7 +21,13 @@ public class StatusController : MonoBehaviour
 
     public event Action OnStatusesChanged;
 
+    private CombatFX cachedFX;
     private string OwnerName => GetComponent<UnitCombat>() != null ? GetComponent<UnitCombat>().UnitName : gameObject.name;
+
+    private void Awake()
+    {
+        cachedFX = FindFirstObjectByType<CombatFX>();
+    }
 
     public int GetStacks(StatusDefinition def)
     {
@@ -55,6 +62,13 @@ public class StatusController : MonoBehaviour
         activeStatuses[def] = next;
 
         int applied = next - prev;
+        if (applied > 0 && def.applySfx != null)
+        {
+            if (cachedFX == null) cachedFX = FindFirstObjectByType<CombatFX>();
+            if (cachedFX != null) cachedFX.PlayStatusApply(def.applySfx);
+            else AudioManager.Instance?.PlaySFX(def.applySfx);
+        }
+
         string colorHex = ColorUtility.ToHtmlStringRGB(def.displayColor);
         string maxLabel = def.maxStacks > 0 ? $"/{def.maxStacks}" : "";
         OnStatusesChanged?.Invoke();
@@ -168,6 +182,43 @@ public class StatusController : MonoBehaviour
         ExecuteByTiming(owner, StatusTriggerTiming.TurnStart);
     }
 
+    public IEnumerator ProcessTurnStartEffectsRoutine(
+        UnitCombat owner,
+        CombatFX fx,
+        float statusTriggerDuration,
+        float statusTickDelay,
+        float fadeOutDuration)
+    {
+        var snapshot = activeStatuses
+            .Where(kvp => kvp.Key != null && kvp.Value > 0 && kvp.Key.triggerTiming == StatusTriggerTiming.TurnStart)
+            .ToList();
+
+        foreach (var kvp in snapshot)
+        {
+            if (owner == null || owner.IsDead) yield break;
+
+            ExecuteSingleStatus(owner, kvp.Key, kvp.Value, fx, statusTriggerDuration, fadeOutDuration);
+            Canvas.ForceUpdateCanvases();
+
+            if (kvp.Key.triggerSfx != null)
+            {
+                float clipPlayTime = statusTriggerDuration > 0f
+                    ? Mathf.Min(kvp.Key.triggerSfx.length, statusTriggerDuration)
+                    : kvp.Key.triggerSfx.length;
+
+                float totalWait = clipPlayTime + Mathf.Max(0f, statusTickDelay);
+                if (totalWait > 0f)
+                {
+                    yield return new WaitForSeconds(totalWait);
+                }
+            }
+            else if (statusTickDelay > 0f)
+            {
+                yield return new WaitForSeconds(statusTickDelay);
+            }
+        }
+    }
+
     public void TriggerBleedOnAttack(UnitCombat owner)
     {
         ExecuteByTiming(owner, StatusTriggerTiming.OnActiveAttack);
@@ -181,39 +232,53 @@ public class StatusController : MonoBehaviour
 
         foreach (var kvp in snapshot)
         {
-            if (owner.IsDead) break;
+            if (owner == null || owner.IsDead) break;
+            ExecuteSingleStatus(owner, kvp.Key, kvp.Value, cachedFX, -1f, -1f);
+        }
+    }
 
-            StatusDefinition def = kvp.Key;
-            int current = kvp.Value;
+    private void ExecuteSingleStatus(
+        UnitCombat owner,
+        StatusDefinition def,
+        int current,
+        CombatFX fx,
+        float maxDuration,
+        float fadeOutDuration)
+    {
+        if (def.triggerSfx != null)
+        {
+            if (fx == null) fx = FindFirstObjectByType<CombatFX>();
+            if (fx != null) fx.PlayStatusTrigger(def.triggerSfx, maxDuration, fadeOutDuration);
+            else AudioManager.Instance?.PlaySFX(def.triggerSfx);
+        }
 
-            if (def.clearAllOnTrigger)
-            {
-                activeStatuses.Remove(def);
-            }
+        if (def.clearAllOnTrigger)
+        {
+            activeStatuses.Remove(def);
+        }
+        else
+        {
+            int next = Mathf.Max(0, current - def.decayPerTrigger);
+            if (next == 0) activeStatuses.Remove(def);
+            else activeStatuses[def] = next;
+        }
+
+        OnStatusesChanged?.Invoke();
+
+        if (def.damagePerStack > 0)
+        {
+            int dmg = current * def.damagePerStack;
+            if (def.damageType == DamageType.True)
+                owner.TakeTrueDamage(dmg, def.displayName);
+            else if (def.damageType == DamageType.Magical)
+                owner.TakeMagicalDamage(dmg, def.displayName);
             else
-            {
-                int next = Mathf.Max(0, current - def.decayPerTrigger);
-                if (next == 0) activeStatuses.Remove(def);
-                else activeStatuses[def] = next;
-            }
+                owner.TakePhysicalDamage(dmg, def.displayName);
+        }
 
-            OnStatusesChanged?.Invoke();
-
-            if (def.damagePerStack > 0)
-            {
-                int dmg = current * def.damagePerStack;
-                if (def.damageType == DamageType.True)
-                    owner.TakeTrueDamage(dmg, def.displayName);
-                else if (def.damageType == DamageType.Magical)
-                    owner.TakeMagicalDamage(dmg, def.displayName);
-                else
-                    owner.TakePhysicalDamage(dmg, def.displayName);
-            }
-
-            if (!owner.IsDead && def.healPerStack > 0)
-            {
-                owner.Heal(current * def.healPerStack, def.displayName);
-            }
+        if (!owner.IsDead && def.healPerStack > 0)
+        {
+            owner.Heal(current * def.healPerStack, def.displayName);
         }
     }
 }
