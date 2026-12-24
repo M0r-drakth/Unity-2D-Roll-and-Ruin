@@ -148,6 +148,8 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         le.preferredHeight = traySize.y;
 
         Image img = placeholder.GetComponent<Image>();
+        img.sprite = diceImage.sprite;
+        img.preserveAspect = true;
         img.color = placeholderColor;
         img.raycastTarget = false;
     }

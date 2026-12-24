@@ -1527,7 +1527,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65dca28d4145faa438ef2c2c16c618cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceInstance
-  diceFaces: []
+  diceFaces:
+  - {fileID: -4704025289165538939, guid: 829c71d3cecafdb479f12ec56e62e8c8, type: 3}
+  - {fileID: 6182301854387585099, guid: e9f98781e4c8a84478742a278882fd12, type: 3}
+  - {fileID: 3450918735800861500, guid: 5a1cb89310fb7ca40b5f60d0cc5d562c, type: 3}
+  - {fileID: 3580579786708855581, guid: 162041d673bd3154b8b0aba61f14baa1, type: 3}
+  - {fileID: -2287981631601860791, guid: 87843fef73d59e94fb5f86760e0b85ef, type: 3}
+  - {fileID: -4096824546719512908, guid: d5a4b2eca37142c44a13f72ec106ba71, type: 3}
   valueText: {fileID: 0}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 0.85, b: 0.3, a: 1}
@@ -3936,7 +3942,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65dca28d4145faa438ef2c2c16c618cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceInstance
-  diceFaces: []
+  diceFaces:
+  - {fileID: -4704025289165538939, guid: 829c71d3cecafdb479f12ec56e62e8c8, type: 3}
+  - {fileID: 6182301854387585099, guid: e9f98781e4c8a84478742a278882fd12, type: 3}
+  - {fileID: 3450918735800861500, guid: 5a1cb89310fb7ca40b5f60d0cc5d562c, type: 3}
+  - {fileID: 3580579786708855581, guid: 162041d673bd3154b8b0aba61f14baa1, type: 3}
+  - {fileID: -2287981631601860791, guid: 87843fef73d59e94fb5f86760e0b85ef, type: 3}
+  - {fileID: -4096824546719512908, guid: d5a4b2eca37142c44a13f72ec106ba71, type: 3}
   valueText: {fileID: 0}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 0.85, b: 0.3, a: 1}
@@ -4887,7 +4899,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65dca28d4145faa438ef2c2c16c618cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceInstance
-  diceFaces: []
+  diceFaces:
+  - {fileID: -4704025289165538939, guid: 829c71d3cecafdb479f12ec56e62e8c8, type: 3}
+  - {fileID: 6182301854387585099, guid: e9f98781e4c8a84478742a278882fd12, type: 3}
+  - {fileID: 3450918735800861500, guid: 5a1cb89310fb7ca40b5f60d0cc5d562c, type: 3}
+  - {fileID: 3580579786708855581, guid: 162041d673bd3154b8b0aba61f14baa1, type: 3}
+  - {fileID: -2287981631601860791, guid: 87843fef73d59e94fb5f86760e0b85ef, type: 3}
+  - {fileID: -4096824546719512908, guid: d5a4b2eca37142c44a13f72ec106ba71, type: 3}
   valueText: {fileID: 0}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 0.85, b: 0.3, a: 1}
