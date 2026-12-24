@@ -8,6 +8,10 @@ public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
 
+    private const string MasterVolKey = "MasterVolume";
+    private const string SfxVolKey = "SFXVolume";
+    private const string MusicVolKey = "MusicVolume";
+
     [Header("Sources")]
     [SerializeField] private AudioSource sfxSource;
     [SerializeField] private AudioSource uiSource;
@@ -36,9 +40,13 @@ public class AudioManager : MonoBehaviour
     [SerializeField][Range(0f, 0.25f)] private float pitchJitter = 0.06f;
     [SerializeField] private float sameClipCooldown = 0.05f;
 
+    public float MasterVolume { get; private set; } = 1f;
+    public float SfxVolume { get; private set; } = 1f;
+    public float MusicVolume { get; private set; } = 1f;
+
     private readonly Dictionary<AudioClip, float> lastPlayedTime = new Dictionary<AudioClip, float>();
     private Coroutine musicFadeRoutine;
-    private float defaultMusicVolume = 1f;
+    private float baseMusicVolume = 1f;
 
     private void Awake()
     {
@@ -52,8 +60,14 @@ public class AudioManager : MonoBehaviour
 
         if (musicSource != null)
         {
-            defaultMusicVolume = musicSource.volume;
+            baseMusicVolume = musicSource.volume;
         }
+
+        MasterVolume = PlayerPrefs.GetFloat(MasterVolKey, 1f);
+        SfxVolume = PlayerPrefs.GetFloat(SfxVolKey, 1f);
+        MusicVolume = PlayerPrefs.GetFloat(MusicVolKey, 1f);
+
+        ApplyVolumes();
     }
 
     private void OnEnable()
@@ -103,6 +117,42 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    public void SetMasterVolume(float value)
+    {
+        MasterVolume = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(MasterVolKey, MasterVolume);
+        PlayerPrefs.Save();
+        ApplyVolumes();
+    }
+
+    public void SetSfxVolume(float value)
+    {
+        SfxVolume = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(SfxVolKey, SfxVolume);
+        PlayerPrefs.Save();
+        ApplyVolumes();
+    }
+
+    public void SetMusicVolume(float value)
+    {
+        MusicVolume = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(MusicVolKey, MusicVolume);
+        PlayerPrefs.Save();
+        ApplyVolumes();
+    }
+
+    private void ApplyVolumes()
+    {
+        AudioListener.volume = MasterVolume;
+
+        if (sfxSource != null) sfxSource.volume = SfxVolume;
+        if (uiSource != null) uiSource.volume = SfxVolume;
+        if (musicSource != null && musicFadeRoutine == null)
+        {
+            musicSource.volume = baseMusicVolume * MusicVolume;
+        }
+    }
+
     public void PlayMusicForScene(string sceneName)
     {
         if (sceneName == mainMenuSceneName)
@@ -121,7 +171,7 @@ public class AudioManager : MonoBehaviour
             musicFadeRoutine = null;
         }
 
-        musicSource.volume = defaultMusicVolume;
+        musicSource.volume = baseMusicVolume * MusicVolume;
 
         if (musicSource.clip == clip && musicSource.isPlaying) return;
 
@@ -141,7 +191,7 @@ public class AudioManager : MonoBehaviour
         }
 
         musicSource.Stop();
-        musicSource.volume = defaultMusicVolume;
+        musicSource.volume = baseMusicVolume * MusicVolume;
     }
 
     public void FadeOutMusic(float duration = 0.4f)
@@ -168,7 +218,7 @@ public class AudioManager : MonoBehaviour
         }
 
         musicSource.Stop();
-        musicSource.volume = defaultMusicVolume;
+        musicSource.volume = baseMusicVolume * MusicVolume;
         musicFadeRoutine = null;
     }
 
