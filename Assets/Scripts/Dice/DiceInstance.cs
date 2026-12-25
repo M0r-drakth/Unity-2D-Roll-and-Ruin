@@ -9,8 +9,8 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 {
     public int Value { get; private set; }
     public bool IsSelected { get; private set; }
-    public BaseActionSlot CurrentSlot { get; private set; }
-    public bool IsPlacedInSlot => CurrentSlot != null;
+    public BaseActionCard CurrentCard { get; private set; }
+    public bool IsPlacedOnCard => CurrentCard != null;
 
     [Header("Visuals")]
     [SerializeField] private Sprite[] diceFaces;
@@ -56,7 +56,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     {
         Value = UnityEngine.Random.Range(1, 7);
         IsSelected = false;
-        CurrentSlot = null;
+        CurrentCard = null;
 
         bool hasSprites = diceFaces != null && diceFaces.Length >= 6 && diceFaces[Value - 1] != null;
 
@@ -80,16 +80,16 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         diceImage.color = IsSelected ? selectedColor : normalColor;
     }
 
-    public void AttachToSlot(BaseActionSlot slot, Transform slotContainer)
+    public void AttachToCard(BaseActionCard card, Transform slotContainer)
     {
-        if (CurrentSlot != null && CurrentSlot != slot)
+        if (CurrentCard != null && CurrentCard != card)
         {
-            CurrentSlot.DetachDice(this);
+            CurrentCard.DetachDice(this);
         }
 
         SpawnPlaceholder();
 
-        CurrentSlot = slot;
+        CurrentCard = card;
         IsSelected = false;
         diceImage.color = normalColor;
         canvasGroup.blocksRaycasts = true;
@@ -102,10 +102,10 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     public void ReturnToTray()
     {
-        if (CurrentSlot != null)
+        if (CurrentCard != null)
         {
-            BaseActionSlot prev = CurrentSlot;
-            CurrentSlot = null;
+            BaseActionCard prev = CurrentCard;
+            CurrentCard = null;
             prev.DetachDice(this);
         }
 
@@ -165,9 +165,10 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     private void HandleClick()
     {
-        // Clicking a die inside a slot immediately returns it to the tray
-        if (IsPlacedInSlot)
+        // Clicking a die inside a card slot immediately returns it to the tray
+        if (IsPlacedOnCard)
         {
+            AudioManager.Instance?.PlayDiceSelect();
             ReturnToTray();
             return;
         }
@@ -177,11 +178,11 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        // If the die was in a slot, detach it when starting a drag
-        if (CurrentSlot != null)
+        // If the die was on a card, detach it when starting a drag
+        if (CurrentCard != null)
         {
-            BaseActionSlot prev = CurrentSlot;
-            CurrentSlot = null;
+            BaseActionCard prev = CurrentCard;
+            CurrentCard = null;
             prev.DetachDice(this);
         }
 
@@ -209,8 +210,8 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        // If the new slot's OnDrop did not accept this die, return it to the tray
-        if (CurrentSlot == null)
+        // If the new card's OnDrop did not accept this die, return it to the tray
+        if (CurrentCard == null)
         {
             ReturnToTray();
         }

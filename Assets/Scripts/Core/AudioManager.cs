@@ -112,6 +112,10 @@ public class AudioManager : MonoBehaviour
         foreach (var btn in buttons)
         {
             if (btn == null) continue;
+            // Skip dice and action cards so they don't play the UI button click SFX
+            if (btn.GetComponent<DiceInstance>() != null || btn.GetComponent<BaseActionCard>() != null)
+                continue;
+
             btn.onClick.RemoveListener(PlayButtonClick);
             btn.onClick.AddListener(PlayButtonClick);
         }

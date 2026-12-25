@@ -13,12 +13,6 @@ public class StatusController : MonoBehaviour
 
     public IReadOnlyDictionary<StatusDefinition, int> ActiveStatuses => activeStatuses;
 
-    public int BurnStacks => GetStacksById("burn");
-    public int PoisonStacks => GetStacksById("poison");
-    public int BleedStacks => GetStacksById("bleed");
-    public int RegenerationStacks => GetStacksById("regeneration");
-    public int ClarityStacks => GetStacksById("clarity");
-
     public event Action OnStatusesChanged;
 
     private CombatFX cachedFX;
@@ -27,6 +21,7 @@ public class StatusController : MonoBehaviour
     private void Awake()
     {
         cachedFX = FindFirstObjectByType<CombatFX>();
+        TooltipFormatter.RegisterStatusDatabase(database);
     }
 
     public int GetStacks(StatusDefinition def)
@@ -80,10 +75,6 @@ public class StatusController : MonoBehaviour
         if (database == null) return;
         AddStatus(database.GetById(id), amount);
     }
-
-    public void AddBurn(int amount) => AddStatusById("burn", amount);
-    public void AddPoison(int amount) => AddStatusById("poison", amount);
-    public void AddBleed(int amount) => AddStatusById("bleed", amount);
 
     public void ClearAll()
     {

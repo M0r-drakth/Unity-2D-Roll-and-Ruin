@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 000adabfb6b0d6c49ba4ae58587a5e58, type: 3}
   m_Name: DebugNuke
   m_EditorClassIdentifier: Assembly-CSharp::AbilityDefinition
-  displayName: NUKE (TEST)
+  displayName: NUKE (Debug)
   isCoreAction: 0
   isSingleUse: 1
   displayColor: {r: 1, g: 1, b: 1, a: 1}
@@ -27,7 +27,7 @@ MonoBehaviour:
   maxDiceCount: 0
   multiDiceCalculation: 0
   comboBonuses: []
-  steps:
+  effects:
   - stepLabel: Nuke
     effectType: 0
     damageType: 1

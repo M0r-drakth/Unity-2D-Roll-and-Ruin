@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public enum BattleState
@@ -25,7 +26,8 @@ public class BattleManager : MonoBehaviour
 
     [Header("Player Controls")]
     [SerializeField] private DiceTray diceTray;
-    [SerializeField] private ActionSlotSpawner actionSlotSpawner;
+    [FormerlySerializedAs("actionSlotSpawner")]
+    [SerializeField] private ActionCardSpawner actionCardSpawner;
     [SerializeField] private Button endTurnButton;
 
     [Header("Turn Pacing")]
@@ -150,7 +152,7 @@ public class BattleManager : MonoBehaviour
         Canvas.ForceUpdateCanvases();
         if (playerUnit.IsDead) yield break;
 
-        ResetAllActionSlots();
+        ResetAllActionCards();
         diceTray.RollNewTurn();
 
         isResolvingTurn = false;
@@ -184,22 +186,22 @@ public class BattleManager : MonoBehaviour
 
     private IEnumerator ResolvePlayerActionsRoutine()
     {
-        if (actionSlotSpawner == null) yield break;
+        if (actionCardSpawner == null) yield break;
 
-        List<AbilityActionSlot> slots = actionSlotSpawner.GetActiveSlots();
+        List<AbilityActionCard> cards = actionCardSpawner.GetActiveCards();
 
-        foreach (var slot in slots)
+        foreach (var card in cards)
         {
-            if (slot == null || !slot.IsOccupied || slot.Ability == null) continue;
+            if (card == null || !card.IsOccupied || card.Ability == null) continue;
             if (playerUnit.IsDead || enemyUnit.IsDead) yield break;
 
             yield return StartCoroutine(AbilityExecutor.ExecuteRoutine(
-                slot.Ability,
+                card.Ability,
                 playerUnit,
                 enemyUnit,
                 combatFX,
-                slot.PlacedDieValue,
-                slot.CalculatePower(),
+                card.PlacedDieValue,
+                card.CalculatePower(),
                 null,
                 castDuration,
                 castToHitDelay,
@@ -258,13 +260,13 @@ public class BattleManager : MonoBehaviour
         StartPlayerTurn();
     }
 
-    private void ResetAllActionSlots()
+    private void ResetAllActionCards()
     {
-        if (actionSlotSpawner == null) return;
+        if (actionCardSpawner == null) return;
 
-        foreach (var slot in actionSlotSpawner.GetActiveSlots())
+        foreach (var card in actionCardSpawner.GetActiveCards())
         {
-            slot.ResetSlot();
+            card.ResetCard();
         }
     }
 

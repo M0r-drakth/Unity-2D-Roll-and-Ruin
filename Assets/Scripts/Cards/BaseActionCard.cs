@@ -5,9 +5,9 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
+public abstract class BaseActionCard : MonoBehaviour, IDropHandler, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
-    [Header("Slot UI")]
+    [Header("Card UI")]
     [SerializeField] protected TextMeshProUGUI previewText;
     [SerializeField] protected RectTransform placedDiceContainer;
 
@@ -69,16 +69,18 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClic
         DiceInstance die = cachedDiceTray.GetDiceAt(dieIndex);
         if (die == null) return;
 
-        // If this die is already in this slot, return it to the tray
-        if (die.CurrentSlot == this)
+        // If this die is already on this card, return it to the tray
+        if (die.CurrentCard == this)
         {
+            AudioManager.Instance?.PlayDiceSelect();
             die.ReturnToTray();
             return;
         }
 
-        // Otherwise, assign it to this slot
+        // Otherwise, assign it to this card's dice slot
         if (TryAssignDice(die))
         {
+            AudioManager.Instance?.PlayDiceSelect();
             cachedDiceTray.ClearSelection();
         }
     }
@@ -124,7 +126,7 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClic
 
     private bool TryAssignDice(DiceInstance die)
     {
-        if (die == null || die.CurrentSlot == this) return false;
+        if (die == null || die.CurrentCard == this) return false;
 
         if (!CanAcceptDice(die.Value))
         {
@@ -132,13 +134,13 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClic
             return false;
         }
 
-        if (die.CurrentSlot != null)
+        if (die.CurrentCard != null)
         {
-            die.CurrentSlot.DetachDice(die);
+            die.CurrentCard.DetachDice(die);
         }
 
         assignedDice.Add(die);
-        die.AttachToSlot(this, placedDiceContainer);
+        die.AttachToCard(this, placedDiceContainer);
 
         LayoutElement le = die.GetComponent<LayoutElement>();
         if (le == null) le = die.gameObject.AddComponent<LayoutElement>();
@@ -152,7 +154,7 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClic
 
     protected virtual void NotifyRejected(int dieValue)
     {
-        CombatLog.Add($"<color=#FF6B6B>Cannot use die {dieValue} in this slot.</color>");
+        CombatLog.Add($"<color=#FF6B6B>Cannot use die {dieValue} on this card.</color>");
     }
 
     public void DetachDice(DiceInstance die)
@@ -164,7 +166,7 @@ public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClic
         }
     }
 
-    public virtual void ResetSlot()
+    public virtual void ResetCard()
     {
         assignedDice.Clear();
         UpdatePreview();

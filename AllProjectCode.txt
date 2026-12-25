@@ -1074,6 +1074,370 @@ public static class AbilityExecutor
     }
 }
 
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Cards\AbilityActionCard.cs ===
+using System.Collections.Generic;
+using UnityEngine;
+
+public class AbilityActionCard : BaseActionCard
+{
+    [SerializeField] private AbilityDefinition ability;
+
+    public AbilityDefinition Ability => ability;
+    public bool IsOccupied => assignedDice.Count > 0;
+    public int PlacedDieValue => assignedDice.Count > 0 ? assignedDice[0].Value : 0;
+
+    public void SetAbility(AbilityDefinition def)
+    {
+        ability = def;
+        UpdatePreview();
+    }
+
+    public override bool CanAcceptDice(int dieValue)
+    {
+        if (ability == null) return false;
+        if (ability.isSingleUse && IsOccupied) return false;
+        if (!ability.isSingleUse && ability.maxDiceCount > 0 && assignedDice.Count >= ability.maxDiceCount) return false;
+        return ability.CanAcceptDie(dieValue);
+    }
+
+    public int GetComboBonus()
+    {
+        if (ability == null) return 0;
+        return ability.GetComboBonus(assignedDice.Count);
+    }
+
+    public float GetComboMultiplier()
+    {
+        if (ability == null) return 1f;
+        return ability.GetComboMultiplier(assignedDice.Count);
+    }
+
+    public int CalculatePower()
+    {
+        if (ability == null || assignedDice.Count == 0 || !ability.HasEffects) return 0;
+
+        AbilityEffectStep primary = ability.PrimaryEffect;
+        if (primary == null) return 0;
+
+        if (ability.isSingleUse)
+        {
+            return primary.GetPower(assignedDice[0].Value);
+        }
+
+        if (!primary.scalesWithDie)
+        {
+            return Mathf.Max(0, primary.flatPower);
+        }
+
+        int baseValue;
+        if (ability.multiDiceCalculation == MultiDiceCalculation.Multiply)
+        {
+            baseValue = 1;
+            foreach (var d in assignedDice)
+                baseValue *= d.Value;
+        }
+        else
+        {
+            baseValue = 0;
+            foreach (var d in assignedDice)
+                baseValue += d.Value;
+        }
+
+        float mult = GetComboMultiplier();
+        int total = Mathf.RoundToInt((baseValue + GetComboBonus() + primary.flatPower) * mult);
+        return Mathf.Max(0, total);
+    }
+
+    protected override void OnDiceAccepted(DiceInstance die)
+    {
+        UpdatePreview();
+    }
+
+    protected override void OnDiceRemoved(DiceInstance die)
+    {
+        UpdatePreview();
+    }
+
+    protected override void NotifyRejected(int dieValue)
+    {
+        if (ability == null) return;
+
+        if (ability.isSingleUse && IsOccupied)
+        {
+            CombatLog.Add($"<color=#FF6B6B>{ability.displayName} only accepts 1 die (slot is already occupied).</color>");
+        }
+        else if (!ability.isSingleUse && ability.maxDiceCount > 0 && assignedDice.Count >= ability.maxDiceCount)
+        {
+            CombatLog.Add($"<color=#FF6B6B>{ability.displayName} already has the maximum number of dice ({ability.maxDiceCount}).</color>");
+        }
+        else
+        {
+            CombatLog.Add($"<color=#FF6B6B>{ability.displayName} requires dice: ({ability.GetDiceRuleText()}), but got {dieValue}.</color>");
+        }
+    }
+
+    protected override void UpdatePreview()
+    {
+        if (previewText == null || ability == null) return;
+
+        string title = ability.displayName.ToUpper();
+
+        if (!IsOccupied)
+        {
+            previewText.text = $"<b>{title}</b>\n({ability.GetDiceRuleText()})";
+            return;
+        }
+
+        AbilityEffectStep primary = ability.PrimaryEffect;
+        if (primary == null)
+        {
+            previewText.text = $"<b>{title}</b>\nREADY";
+            return;
+        }
+
+        int power = CalculatePower();
+        float mult = GetComboMultiplier();
+        string multLabel = mult != 1f ? $" (x{mult})" : "";
+        string statusPreview = GetStatusPreviewText();
+
+        if (primary.effectType == AbilityEffectType.Armor)
+        {
+            previewText.text = $"<b>{title}</b>\n{power} ARMOR{multLabel}{statusPreview}";
+        }
+        else if (primary.effectType == AbilityEffectType.StripArmor)
+        {
+            previewText.text = $"<b>{title}</b>\n-{power} ARMOR{multLabel}{statusPreview}";
+        }
+        else if (primary.effectType == AbilityEffectType.Heal)
+        {
+            previewText.text = $"<b>{title}</b>\n+{power} HP{multLabel}{statusPreview}";
+        }
+        else if (primary.effectType == AbilityEffectType.Cleanse)
+        {
+            previewText.text = $"<b>{title}</b>\n-{power}% DEBUFFS{multLabel}{statusPreview}";
+        }
+        else if (primary.effectType == AbilityEffectType.Damage)
+        {
+            int combo = GetComboBonus();
+            string dmgLabel = primary.damageType switch
+            {
+                DamageType.True => "TRUE DMG",
+                DamageType.Magical => "MAGIC DMG",
+                _ => "DMG"
+            };
+
+            if (combo > 0)
+                previewText.text = $"<b>{title}</b>\n{power} {dmgLabel} (+{combo}){multLabel}{statusPreview}";
+            else
+                previewText.text = $"<b>{title}</b>\n{power} {dmgLabel}{multLabel}{statusPreview}";
+        }
+        else
+        {
+            previewText.text = $"<b>{title}</b>\n{(string.IsNullOrEmpty(statusPreview) ? "READY" : statusPreview.TrimStart())}";
+        }
+    }
+
+    private string GetStatusPreviewText()
+    {
+        if (ability == null || !ability.HasEffects)
+            return string.Empty;
+
+        int dieVal = PlacedDieValue;
+        List<string> parts = new List<string>();
+
+        foreach (var effect in ability.effects)
+        {
+            if (effect == null || effect.statusApplications == null) continue;
+            foreach (var app in effect.statusApplications)
+            {
+                if (app == null || app.status == null) continue;
+                int stacks = app.GetStacksForDie(dieVal);
+                if (stacks > 0)
+                {
+                    string colorHex = ColorUtility.ToHtmlStringRGB(app.status.displayColor);
+                    parts.Add($"<color=#{colorHex}>+{stacks} {app.status.displayName.ToUpper()}</color>");
+                }
+            }
+        }
+
+        return parts.Count > 0 ? $"\n{string.Join(", ", parts)}" : string.Empty;
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Cards\BaseActionCard.cs ===
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+public abstract class BaseActionCard : MonoBehaviour, IDropHandler, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
+{
+    [Header("Card UI")]
+    [SerializeField] protected TextMeshProUGUI previewText;
+    [SerializeField] protected RectTransform placedDiceContainer;
+
+    protected readonly List<DiceInstance> assignedDice = new List<DiceInstance>();
+    private DiceTray cachedDiceTray;
+    private bool isPointerOver;
+
+    protected virtual void Awake()
+    {
+        if (placedDiceContainer == null)
+        {
+            GameObject containerObj = new GameObject("PlacedDiceContainer", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            containerObj.transform.SetParent(transform, false);
+
+            placedDiceContainer = containerObj.GetComponent<RectTransform>();
+            placedDiceContainer.anchorMin = new Vector2(0f, 0f);
+            placedDiceContainer.anchorMax = new Vector2(1f, 0.55f);
+            placedDiceContainer.offsetMin = new Vector2(4f, 6f);
+            placedDiceContainer.offsetMax = new Vector2(-4f, -2f);
+
+            HorizontalLayoutGroup layout = containerObj.GetComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = 4f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+
+            if (previewText != null)
+            {
+                RectTransform textRect = previewText.GetComponent<RectTransform>();
+                textRect.anchorMin = new Vector2(0f, 0.5f);
+                textRect.anchorMax = new Vector2(1f, 1f);
+                textRect.offsetMin = new Vector2(4f, 0f);
+                textRect.offsetMax = new Vector2(-4f, -4f);
+            }
+        }
+    }
+
+    private void Update()
+    {
+        if (!isPointerOver || Keyboard.current == null) return;
+
+        int dieIndex = -1;
+        if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame)
+            dieIndex = 0;
+        else if (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame)
+            dieIndex = 1;
+        else if (Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame)
+            dieIndex = 2;
+
+        if (dieIndex == -1) return;
+
+        if (cachedDiceTray == null)
+            cachedDiceTray = FindFirstObjectByType<DiceTray>();
+
+        if (cachedDiceTray == null) return;
+
+        DiceInstance die = cachedDiceTray.GetDiceAt(dieIndex);
+        if (die == null) return;
+
+        // If this die is already on this card, return it to the tray
+        if (die.CurrentCard == this)
+        {
+            die.ReturnToTray();
+            return;
+        }
+
+        // Otherwise, assign it to this card's dice slot
+        if (TryAssignDice(die))
+        {
+            cachedDiceTray.ClearSelection();
+        }
+    }
+
+    public abstract bool CanAcceptDice(int dieValue);
+    protected abstract void OnDiceAccepted(DiceInstance die);
+    protected abstract void OnDiceRemoved(DiceInstance die);
+    protected abstract void UpdatePreview();
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        isPointerOver = true;
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        isPointerOver = false;
+    }
+
+    public void OnDrop(PointerEventData eventData)
+    {
+        if (eventData.pointerDrag == null) return;
+
+        DiceInstance die = eventData.pointerDrag.GetComponent<DiceInstance>();
+        TryAssignDice(die);
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (cachedDiceTray == null)
+        {
+            cachedDiceTray = FindFirstObjectByType<DiceTray>();
+        }
+
+        if (cachedDiceTray == null || cachedDiceTray.SelectedDice == null) return;
+
+        DiceInstance die = cachedDiceTray.SelectedDice;
+        if (TryAssignDice(die))
+        {
+            cachedDiceTray.ClearSelection();
+        }
+    }
+
+    private bool TryAssignDice(DiceInstance die)
+    {
+        if (die == null || die.CurrentCard == this) return false;
+
+        if (!CanAcceptDice(die.Value))
+        {
+            NotifyRejected(die.Value);
+            return false;
+        }
+
+        if (die.CurrentCard != null)
+        {
+            die.CurrentCard.DetachDice(die);
+        }
+
+        assignedDice.Add(die);
+        die.AttachToCard(this, placedDiceContainer);
+
+        LayoutElement le = die.GetComponent<LayoutElement>();
+        if (le == null) le = die.gameObject.AddComponent<LayoutElement>();
+        le.preferredWidth = 40f;
+        le.preferredHeight = 40f;
+
+        OnDiceAccepted(die);
+        UpdatePreview();
+        return true;
+    }
+
+    protected virtual void NotifyRejected(int dieValue)
+    {
+        CombatLog.Add($"<color=#FF6B6B>Cannot use die {dieValue} on this card.</color>");
+    }
+
+    public void DetachDice(DiceInstance die)
+    {
+        if (assignedDice.Remove(die))
+        {
+            OnDiceRemoved(die);
+            UpdatePreview();
+        }
+    }
+
+    public virtual void ResetCard()
+    {
+        assignedDice.Clear();
+        UpdatePreview();
+    }
+}
+
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Core\AudioManager.cs ===
 using System.Collections;
 using System.Collections.Generic;
@@ -1328,6 +1692,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public enum BattleState
@@ -1351,7 +1716,8 @@ public class BattleManager : MonoBehaviour
 
     [Header("Player Controls")]
     [SerializeField] private DiceTray diceTray;
-    [SerializeField] private ActionSlotSpawner actionSlotSpawner;
+    [FormerlySerializedAs("actionSlotSpawner")]
+    [SerializeField] private ActionCardSpawner actionCardSpawner;
     [SerializeField] private Button endTurnButton;
 
     [Header("Turn Pacing")]
@@ -1476,7 +1842,7 @@ public class BattleManager : MonoBehaviour
         Canvas.ForceUpdateCanvases();
         if (playerUnit.IsDead) yield break;
 
-        ResetAllActionSlots();
+        ResetAllActionCards();
         diceTray.RollNewTurn();
 
         isResolvingTurn = false;
@@ -1510,22 +1876,22 @@ public class BattleManager : MonoBehaviour
 
     private IEnumerator ResolvePlayerActionsRoutine()
     {
-        if (actionSlotSpawner == null) yield break;
+        if (actionCardSpawner == null) yield break;
 
-        List<AbilityActionSlot> slots = actionSlotSpawner.GetActiveSlots();
+        List<AbilityActionCard> cards = actionCardSpawner.GetActiveCards();
 
-        foreach (var slot in slots)
+        foreach (var card in cards)
         {
-            if (slot == null || !slot.IsOccupied || slot.Ability == null) continue;
+            if (card == null || !card.IsOccupied || card.Ability == null) continue;
             if (playerUnit.IsDead || enemyUnit.IsDead) yield break;
 
             yield return StartCoroutine(AbilityExecutor.ExecuteRoutine(
-                slot.Ability,
+                card.Ability,
                 playerUnit,
                 enemyUnit,
                 combatFX,
-                slot.PlacedDieValue,
-                slot.CalculatePower(),
+                card.PlacedDieValue,
+                card.CalculatePower(),
                 null,
                 castDuration,
                 castToHitDelay,
@@ -1584,13 +1950,13 @@ public class BattleManager : MonoBehaviour
         StartPlayerTurn();
     }
 
-    private void ResetAllActionSlots()
+    private void ResetAllActionCards()
     {
-        if (actionSlotSpawner == null) return;
+        if (actionCardSpawner == null) return;
 
-        foreach (var slot in actionSlotSpawner.GetActiveSlots())
+        foreach (var card in actionCardSpawner.GetActiveCards())
         {
-            slot.ResetSlot();
+            card.ResetCard();
         }
     }
 
@@ -2210,8 +2576,8 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 {
     public int Value { get; private set; }
     public bool IsSelected { get; private set; }
-    public BaseActionSlot CurrentSlot { get; private set; }
-    public bool IsPlacedInSlot => CurrentSlot != null;
+    public BaseActionCard CurrentCard { get; private set; }
+    public bool IsPlacedOnCard => CurrentCard != null;
 
     [Header("Visuals")]
     [SerializeField] private Sprite[] diceFaces;
@@ -2257,7 +2623,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     {
         Value = UnityEngine.Random.Range(1, 7);
         IsSelected = false;
-        CurrentSlot = null;
+        CurrentCard = null;
 
         bool hasSprites = diceFaces != null && diceFaces.Length >= 6 && diceFaces[Value - 1] != null;
 
@@ -2281,16 +2647,16 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         diceImage.color = IsSelected ? selectedColor : normalColor;
     }
 
-    public void AttachToSlot(BaseActionSlot slot, Transform slotContainer)
+    public void AttachToCard(BaseActionCard card, Transform slotContainer)
     {
-        if (CurrentSlot != null && CurrentSlot != slot)
+        if (CurrentCard != null && CurrentCard != card)
         {
-            CurrentSlot.DetachDice(this);
+            CurrentCard.DetachDice(this);
         }
 
         SpawnPlaceholder();
 
-        CurrentSlot = slot;
+        CurrentCard = card;
         IsSelected = false;
         diceImage.color = normalColor;
         canvasGroup.blocksRaycasts = true;
@@ -2303,10 +2669,10 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     public void ReturnToTray()
     {
-        if (CurrentSlot != null)
+        if (CurrentCard != null)
         {
-            BaseActionSlot prev = CurrentSlot;
-            CurrentSlot = null;
+            BaseActionCard prev = CurrentCard;
+            CurrentCard = null;
             prev.DetachDice(this);
         }
 
@@ -2366,8 +2732,8 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     private void HandleClick()
     {
-        // Clicking a die inside a slot immediately returns it to the tray
-        if (IsPlacedInSlot)
+        // Clicking a die inside a card slot immediately returns it to the tray
+        if (IsPlacedOnCard)
         {
             ReturnToTray();
             return;
@@ -2378,11 +2744,11 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        // If the die was in a slot, detach it when starting a drag
-        if (CurrentSlot != null)
+        // If the die was on a card, detach it when starting a drag
+        if (CurrentCard != null)
         {
-            BaseActionSlot prev = CurrentSlot;
-            CurrentSlot = null;
+            BaseActionCard prev = CurrentCard;
+            CurrentCard = null;
             prev.DetachDice(this);
         }
 
@@ -2410,8 +2776,8 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        // If the new slot's OnDrop did not accept this die, return it to the tray
-        if (CurrentSlot == null)
+        // If the new card's OnDrop did not accept this die, return it to the tray
+        if (CurrentCard == null)
         {
             ReturnToTray();
         }
@@ -2449,7 +2815,7 @@ public class DiceTray : MonoBehaviour
 
     private void HandleDiceSelected(DiceInstance clickedDie)
     {
-        if (clickedDie.IsPlacedInSlot) return;
+        if (clickedDie.IsPlacedOnCard) return;
 
         AudioManager.Instance?.PlayDiceSelect();
 
@@ -2794,370 +3160,6 @@ public class EnemyDefinition : ScriptableObject
     public List<ReactivePassive> reactivePassives = new List<ReactivePassive>();
 }
 
-=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Slots\AbilityActionSlot.cs ===
-using System.Collections.Generic;
-using UnityEngine;
-
-public class AbilityActionSlot : BaseActionSlot
-{
-    [SerializeField] private AbilityDefinition ability;
-
-    public AbilityDefinition Ability => ability;
-    public bool IsOccupied => assignedDice.Count > 0;
-    public int PlacedDieValue => assignedDice.Count > 0 ? assignedDice[0].Value : 0;
-
-    public void SetAbility(AbilityDefinition def)
-    {
-        ability = def;
-        UpdatePreview();
-    }
-
-    public override bool CanAcceptDice(int dieValue)
-    {
-        if (ability == null) return false;
-        if (ability.isSingleUse && IsOccupied) return false;
-        if (!ability.isSingleUse && ability.maxDiceCount > 0 && assignedDice.Count >= ability.maxDiceCount) return false;
-        return ability.CanAcceptDie(dieValue);
-    }
-
-    public int GetComboBonus()
-    {
-        if (ability == null) return 0;
-        return ability.GetComboBonus(assignedDice.Count);
-    }
-
-    public float GetComboMultiplier()
-    {
-        if (ability == null) return 1f;
-        return ability.GetComboMultiplier(assignedDice.Count);
-    }
-
-    public int CalculatePower()
-    {
-        if (ability == null || assignedDice.Count == 0 || !ability.HasEffects) return 0;
-
-        AbilityEffectStep primary = ability.PrimaryEffect;
-        if (primary == null) return 0;
-
-        if (ability.isSingleUse)
-        {
-            return primary.GetPower(assignedDice[0].Value);
-        }
-
-        if (!primary.scalesWithDie)
-        {
-            return Mathf.Max(0, primary.flatPower);
-        }
-
-        int baseValue;
-        if (ability.multiDiceCalculation == MultiDiceCalculation.Multiply)
-        {
-            baseValue = 1;
-            foreach (var d in assignedDice)
-                baseValue *= d.Value;
-        }
-        else
-        {
-            baseValue = 0;
-            foreach (var d in assignedDice)
-                baseValue += d.Value;
-        }
-
-        float mult = GetComboMultiplier();
-        int total = Mathf.RoundToInt((baseValue + GetComboBonus() + primary.flatPower) * mult);
-        return Mathf.Max(0, total);
-    }
-
-    protected override void OnDiceAccepted(DiceInstance die)
-    {
-        UpdatePreview();
-    }
-
-    protected override void OnDiceRemoved(DiceInstance die)
-    {
-        UpdatePreview();
-    }
-
-    protected override void NotifyRejected(int dieValue)
-    {
-        if (ability == null) return;
-
-        if (ability.isSingleUse && IsOccupied)
-        {
-            CombatLog.Add($"<color=#FF6B6B>{ability.displayName} only accepts 1 die (slot is already occupied).</color>");
-        }
-        else if (!ability.isSingleUse && ability.maxDiceCount > 0 && assignedDice.Count >= ability.maxDiceCount)
-        {
-            CombatLog.Add($"<color=#FF6B6B>{ability.displayName} already has the maximum number of dice ({ability.maxDiceCount}).</color>");
-        }
-        else
-        {
-            CombatLog.Add($"<color=#FF6B6B>{ability.displayName} requires dice: ({ability.GetDiceRuleText()}), but got {dieValue}.</color>");
-        }
-    }
-
-    protected override void UpdatePreview()
-    {
-        if (previewText == null || ability == null) return;
-
-        string title = ability.displayName.ToUpper();
-
-        if (!IsOccupied)
-        {
-            previewText.text = $"<b>{title}</b>\n({ability.GetDiceRuleText()})";
-            return;
-        }
-
-        AbilityEffectStep primary = ability.PrimaryEffect;
-        if (primary == null)
-        {
-            previewText.text = $"<b>{title}</b>\nREADY";
-            return;
-        }
-
-        int power = CalculatePower();
-        float mult = GetComboMultiplier();
-        string multLabel = mult != 1f ? $" (x{mult})" : "";
-        string statusPreview = GetStatusPreviewText();
-
-        if (primary.effectType == AbilityEffectType.Armor)
-        {
-            previewText.text = $"<b>{title}</b>\n{power} ARMOR{multLabel}{statusPreview}";
-        }
-        else if (primary.effectType == AbilityEffectType.StripArmor)
-        {
-            previewText.text = $"<b>{title}</b>\n-{power} ARMOR{multLabel}{statusPreview}";
-        }
-        else if (primary.effectType == AbilityEffectType.Heal)
-        {
-            previewText.text = $"<b>{title}</b>\n+{power} HP{multLabel}{statusPreview}";
-        }
-        else if (primary.effectType == AbilityEffectType.Cleanse)
-        {
-            previewText.text = $"<b>{title}</b>\n-{power}% DEBUFFS{multLabel}{statusPreview}";
-        }
-        else if (primary.effectType == AbilityEffectType.Damage)
-        {
-            int combo = GetComboBonus();
-            string dmgLabel = primary.damageType switch
-            {
-                DamageType.True => "TRUE DMG",
-                DamageType.Magical => "MAGIC DMG",
-                _ => "DMG"
-            };
-
-            if (combo > 0)
-                previewText.text = $"<b>{title}</b>\n{power} {dmgLabel} (+{combo}){multLabel}{statusPreview}";
-            else
-                previewText.text = $"<b>{title}</b>\n{power} {dmgLabel}{multLabel}{statusPreview}";
-        }
-        else
-        {
-            previewText.text = $"<b>{title}</b>\n{(string.IsNullOrEmpty(statusPreview) ? "READY" : statusPreview.TrimStart())}";
-        }
-    }
-
-    private string GetStatusPreviewText()
-    {
-        if (ability == null || !ability.HasEffects)
-            return string.Empty;
-
-        int dieVal = PlacedDieValue;
-        List<string> parts = new List<string>();
-
-        foreach (var effect in ability.effects)
-        {
-            if (effect == null || effect.statusApplications == null) continue;
-            foreach (var app in effect.statusApplications)
-            {
-                if (app == null || app.status == null) continue;
-                int stacks = app.GetStacksForDie(dieVal);
-                if (stacks > 0)
-                {
-                    string colorHex = ColorUtility.ToHtmlStringRGB(app.status.displayColor);
-                    parts.Add($"<color=#{colorHex}>+{stacks} {app.status.displayName.ToUpper()}</color>");
-                }
-            }
-        }
-
-        return parts.Count > 0 ? $"\n{string.Join(", ", parts)}" : string.Empty;
-    }
-}
-
-=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Slots\BaseActionSlot.cs ===
-using System.Collections.Generic;
-using TMPro;
-using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
-using UnityEngine.UI;
-
-public abstract class BaseActionSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
-{
-    [Header("Slot UI")]
-    [SerializeField] protected TextMeshProUGUI previewText;
-    [SerializeField] protected RectTransform placedDiceContainer;
-
-    protected readonly List<DiceInstance> assignedDice = new List<DiceInstance>();
-    private DiceTray cachedDiceTray;
-    private bool isPointerOver;
-
-    protected virtual void Awake()
-    {
-        if (placedDiceContainer == null)
-        {
-            GameObject containerObj = new GameObject("PlacedDiceContainer", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-            containerObj.transform.SetParent(transform, false);
-
-            placedDiceContainer = containerObj.GetComponent<RectTransform>();
-            placedDiceContainer.anchorMin = new Vector2(0f, 0f);
-            placedDiceContainer.anchorMax = new Vector2(1f, 0.55f);
-            placedDiceContainer.offsetMin = new Vector2(4f, 6f);
-            placedDiceContainer.offsetMax = new Vector2(-4f, -2f);
-
-            HorizontalLayoutGroup layout = containerObj.GetComponent<HorizontalLayoutGroup>();
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.spacing = 4f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-
-            if (previewText != null)
-            {
-                RectTransform textRect = previewText.GetComponent<RectTransform>();
-                textRect.anchorMin = new Vector2(0f, 0.5f);
-                textRect.anchorMax = new Vector2(1f, 1f);
-                textRect.offsetMin = new Vector2(4f, 0f);
-                textRect.offsetMax = new Vector2(-4f, -4f);
-            }
-        }
-    }
-
-    private void Update()
-    {
-        if (!isPointerOver || Keyboard.current == null) return;
-
-        int dieIndex = -1;
-        if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame)
-            dieIndex = 0;
-        else if (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame)
-            dieIndex = 1;
-        else if (Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame)
-            dieIndex = 2;
-
-        if (dieIndex == -1) return;
-
-        if (cachedDiceTray == null)
-            cachedDiceTray = FindFirstObjectByType<DiceTray>();
-
-        if (cachedDiceTray == null) return;
-
-        DiceInstance die = cachedDiceTray.GetDiceAt(dieIndex);
-        if (die == null) return;
-
-        // If this die is already in this slot, return it to the tray
-        if (die.CurrentSlot == this)
-        {
-            die.ReturnToTray();
-            return;
-        }
-
-        // Otherwise, assign it to this slot
-        if (TryAssignDice(die))
-        {
-            cachedDiceTray.ClearSelection();
-        }
-    }
-
-    public abstract bool CanAcceptDice(int dieValue);
-    protected abstract void OnDiceAccepted(DiceInstance die);
-    protected abstract void OnDiceRemoved(DiceInstance die);
-    protected abstract void UpdatePreview();
-
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        isPointerOver = true;
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        isPointerOver = false;
-    }
-
-    public void OnDrop(PointerEventData eventData)
-    {
-        if (eventData.pointerDrag == null) return;
-
-        DiceInstance die = eventData.pointerDrag.GetComponent<DiceInstance>();
-        TryAssignDice(die);
-    }
-
-    public void OnPointerClick(PointerEventData eventData)
-    {
-        if (cachedDiceTray == null)
-        {
-            cachedDiceTray = FindFirstObjectByType<DiceTray>();
-        }
-
-        if (cachedDiceTray == null || cachedDiceTray.SelectedDice == null) return;
-
-        DiceInstance die = cachedDiceTray.SelectedDice;
-        if (TryAssignDice(die))
-        {
-            cachedDiceTray.ClearSelection();
-        }
-    }
-
-    private bool TryAssignDice(DiceInstance die)
-    {
-        if (die == null || die.CurrentSlot == this) return false;
-
-        if (!CanAcceptDice(die.Value))
-        {
-            NotifyRejected(die.Value);
-            return false;
-        }
-
-        if (die.CurrentSlot != null)
-        {
-            die.CurrentSlot.DetachDice(die);
-        }
-
-        assignedDice.Add(die);
-        die.AttachToSlot(this, placedDiceContainer);
-
-        LayoutElement le = die.GetComponent<LayoutElement>();
-        if (le == null) le = die.gameObject.AddComponent<LayoutElement>();
-        le.preferredWidth = 40f;
-        le.preferredHeight = 40f;
-
-        OnDiceAccepted(die);
-        UpdatePreview();
-        return true;
-    }
-
-    protected virtual void NotifyRejected(int dieValue)
-    {
-        CombatLog.Add($"<color=#FF6B6B>Cannot use die {dieValue} in this slot.</color>");
-    }
-
-    public void DetachDice(DiceInstance die)
-    {
-        if (assignedDice.Remove(die))
-        {
-            OnDiceRemoved(die);
-            UpdatePreview();
-        }
-    }
-
-    public virtual void ResetSlot()
-    {
-        assignedDice.Clear();
-        UpdatePreview();
-    }
-}
-
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Statuses\StatusController.cs ===
 using System;
 using System.Collections;
@@ -3174,12 +3176,6 @@ public class StatusController : MonoBehaviour
 
     public IReadOnlyDictionary<StatusDefinition, int> ActiveStatuses => activeStatuses;
 
-    public int BurnStacks => GetStacksById("burn");
-    public int PoisonStacks => GetStacksById("poison");
-    public int BleedStacks => GetStacksById("bleed");
-    public int RegenerationStacks => GetStacksById("regeneration");
-    public int ClarityStacks => GetStacksById("clarity");
-
     public event Action OnStatusesChanged;
 
     private CombatFX cachedFX;
@@ -3188,6 +3184,7 @@ public class StatusController : MonoBehaviour
     private void Awake()
     {
         cachedFX = FindFirstObjectByType<CombatFX>();
+        TooltipFormatter.RegisterStatusDatabase(database);
     }
 
     public int GetStacks(StatusDefinition def)
@@ -3241,10 +3238,6 @@ public class StatusController : MonoBehaviour
         if (database == null) return;
         AddStatus(database.GetById(id), amount);
     }
-
-    public void AddBurn(int amount) => AddStatusById("burn", amount);
-    public void AddPoison(int amount) => AddStatusById("poison", amount);
-    public void AddBleed(int amount) => AddStatusById("bleed", amount);
 
     public void ClearAll()
     {
@@ -3558,96 +3551,116 @@ public class StatusDefinition : ScriptableObject
     }
 }
 
-=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\ActionSlotSpawner.cs ===
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\ActionCardSpawner.cs ===
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-public class ActionSlotSpawner : MonoBehaviour
+public class ActionCardSpawner : MonoBehaviour
 {
     [Header("Equipped Abilities (Core + Chosen Skills)")]
     [SerializeField] private List<AbilityDefinition> equippedAbilities = new List<AbilityDefinition>();
 
     [Header("Prefab & Container")]
-    [SerializeField] private GameObject actionSlotPrefab;
-    [SerializeField] private Transform slotsContainer;
+    [FormerlySerializedAs("actionSlotPrefab")]
+    [SerializeField] private GameObject actionCardPrefab;
 
-    private readonly List<GameObject> spawnedSlots = new List<GameObject>();
+    [FormerlySerializedAs("slotsContainer")]
+    [SerializeField] private Transform cardsContainer;
+
+    private readonly List<GameObject> spawnedCards = new List<GameObject>();
 
     private void Start()
     {
-        RebuildSlots();
+        RebuildCards();
     }
 
-    [ContextMenu("Rebuild Slots")]
-    public void RebuildSlots()
+    [ContextMenu("Rebuild Cards")]
+    public void RebuildCards()
     {
-        if (actionSlotPrefab == null || slotsContainer == null)
+        if (actionCardPrefab == null || cardsContainer == null)
         {
-            Debug.LogWarning("ActionSlotSpawner: Missing prefab or container reference.");
+            Debug.LogWarning("ActionCardSpawner: Missing prefab or container reference.");
             return;
         }
 
         // Clear all container children (so old/test buttons do not remain)
-        for (int i = slotsContainer.childCount - 1; i >= 0; i--)
+        for (int i = cardsContainer.childCount - 1; i >= 0; i--)
         {
-            GameObject child = slotsContainer.GetChild(i).gameObject;
+            GameObject child = cardsContainer.GetChild(i).gameObject;
             if (Application.isPlaying) Destroy(child);
             else DestroyImmediate(child);
         }
-        spawnedSlots.Clear();
+        spawnedCards.Clear();
 
-        // Generate a slot for each ability in the list
+        // Generate a card for each ability in the list
         foreach (var ability in equippedAbilities)
         {
             if (ability == null) continue;
 
-            GameObject slotObj = Instantiate(actionSlotPrefab, slotsContainer);
-            slotObj.name = $"{ability.displayName}Slot";
+            GameObject cardObj = Instantiate(actionCardPrefab, cardsContainer);
+            cardObj.name = $"{ability.displayName}Card";
 
-            // Set ability name and dice rules on the button text
-            TMP_Text label = slotObj.GetComponentInChildren<TMP_Text>();
+            // Set ability name and dice rules on the card text
+            TMP_Text label = cardObj.GetComponentInChildren<TMP_Text>();
             if (label != null)
             {
                 label.text = $"{ability.displayName.ToUpper()}\n({ability.GetDiceRuleText()})";
             }
 
+            // Assign ability icon to the child Image named "AbilityIcon"
+            Transform iconTransform = cardObj.transform.Find("AbilityIcon");
+            if (iconTransform != null)
+            {
+                Image iconImage = iconTransform.GetComponent<Image>();
+                if (iconImage != null && ability.icon != null)
+                {
+                    iconImage.sprite = ability.icon;
+                    iconImage.enabled = true;
+                }
+                else if (iconImage != null)
+                {
+                    iconImage.enabled = false;
+                }
+            }
+
             // Optionally tint the background/frame if a display color is assigned
-            Image bg = slotObj.GetComponent<Image>();
+            Image bg = cardObj.GetComponent<Image>();
             if (bg != null && ability.displayColor != Color.white)
             {
                 bg.color = Color.Lerp(Color.white, ability.displayColor, 0.2f);
             }
 
             // Automatically hook up tooltip from AbilityDefinition
-            TooltipTrigger trigger = slotObj.GetComponent<TooltipTrigger>();
+            TooltipTrigger trigger = cardObj.GetComponent<TooltipTrigger>();
             if (trigger != null)
             {
                 trigger.SetAbility(ability);
             }
 
             // Automatically hook up dice acceptance logic
-            AbilityActionSlot actionSlot = slotObj.GetComponent<AbilityActionSlot>();
-            if (actionSlot != null)
+            AbilityActionCard actionCard = cardObj.GetComponent<AbilityActionCard>();
+            if (actionCard != null)
             {
-                actionSlot.SetAbility(ability);
+                actionCard.SetAbility(ability);
             }
 
-            spawnedSlots.Add(slotObj);
+            spawnedCards.Add(cardObj);
         }
 
         AudioManager.Instance?.HookAllButtonsInScene();
     }
 
-    public List<AbilityActionSlot> GetActiveSlots()
+    public List<AbilityActionCard> GetActiveCards()
     {
-        var list = new List<AbilityActionSlot>();
-        foreach (var go in spawnedSlots)
+        var list = new List<AbilityActionCard>();
+        foreach (var go in spawnedCards)
         {
             if (go == null) continue;
-            var slot = go.GetComponent<AbilityActionSlot>();
-            if (slot != null) list.Add(slot);
+            var card = go.GetComponent<AbilityActionCard>();
+            if (card != null) list.Add(card);
         }
         return list;
     }
@@ -4355,6 +4368,7 @@ public class PauseMenuController : MonoBehaviour
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\TooltipFormatter.cs ===
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using UnityEngine;
 
 public static class TooltipFormatter
 {
@@ -4363,14 +4377,11 @@ public static class TooltipFormatter
     public const string MagicalHex = "5CA8E6";  // LoL AP blue
     public const string TrueDmgHex = "FFFFFF";  // Pure white
     public const string ArmorHex = "94A3B8";    // Steel gray (Defend + Armor)
-    public const string HealthHex = "86A789";   // Muted green (HP / Heal / Regeneration)
-    public const string PoisonHex = "A3E635";   // Bright poison green (Poison / Blight)
-    public const string BurnHex = "EA580C";     // Fire orange (Burn)
-    public const string BleedHex = "A8202C";    // Dark blood red (Bleed)
+    public const string HealthHex = "86A789";   // Muted green (HP / Heal)
     public const string ClarityHex = "BAE6FD";  // Snowy light blue (Clarity / Purify)
 
-    // Order matters: longer phrases first
-    private static readonly (string Pattern, string ColorHex)[] Keywords = new[]
+    // Base non-status keywords (order matters: longer phrases first)
+    private static readonly (string Pattern, string ColorHex)[] BaseKeywords = new[]
     {
         (@"\bPhysical DMG\b",   PhysicalHex),
         (@"\bphysical DMG\b",   PhysicalHex),
@@ -4379,21 +4390,42 @@ public static class TooltipFormatter
         (@"\bTrue DMG\b",       TrueDmgHex),
         (@"\btrue DMG\b",       TrueDmgHex),
         (@"\bArmor\b",          ArmorHex),
-        (@"\bRegeneration\b",   HealthHex),
-        (@"\bPoison\b",         PoisonHex),
-        (@"\bBurn\b",           BurnHex),
-        (@"\bBleed\b",          BleedHex),
-        (@"\bClarity\b",        ClarityHex),
         (@"\bHP\b",             HealthHex),
         (@"\bdebuff stacks?\b", ClarityHex),
     };
+
+    private static readonly List<(string Pattern, string ColorHex)> DynamicStatusKeywords = new List<(string Pattern, string ColorHex)>();
+    private static StatusDatabase registeredDatabase;
+
+    public static void RegisterStatusDatabase(StatusDatabase database)
+    {
+        if (database == null || database == registeredDatabase) return;
+
+        registeredDatabase = database;
+        DynamicStatusKeywords.Clear();
+
+        if (database.statuses == null) return;
+
+        foreach (var status in database.statuses)
+        {
+            if (status == null || string.IsNullOrWhiteSpace(status.displayName)) continue;
+
+            string escapedName = Regex.Escape(status.displayName.Trim());
+            string hex = ColorUtility.ToHtmlStringRGB(status.displayColor);
+            DynamicStatusKeywords.Add(($@"\b{escapedName}\b", hex));
+        }
+
+        // Longer names first so partial matches don't break longer status names
+        DynamicStatusKeywords.Sort((a, b) => b.Pattern.Length.CompareTo(a.Pattern.Length));
+    }
 
     public static string HighlightKeywords(string text)
     {
         if (string.IsNullOrEmpty(text)) return string.Empty;
 
         string result = text;
-        foreach (var (pattern, hex) in Keywords)
+
+        foreach (var (pattern, hex) in BaseKeywords)
         {
             result = Regex.Replace(
                 result,
@@ -4402,6 +4434,17 @@ public static class TooltipFormatter
                 RegexOptions.IgnoreCase
             );
         }
+
+        foreach (var (pattern, hex) in DynamicStatusKeywords)
+        {
+            result = Regex.Replace(
+                result,
+                pattern,
+                m => $"<color=#{hex}><b>{m.Value}</b></color>",
+                RegexOptions.IgnoreCase
+            );
+        }
+
         return result;
     }
 }

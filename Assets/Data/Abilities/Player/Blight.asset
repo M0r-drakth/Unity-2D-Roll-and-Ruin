@@ -16,7 +16,7 @@ MonoBehaviour:
   isCoreAction: 0
   isSingleUse: 1
   displayColor: {r: 0.6392157, g: 0.9019608, b: 0.20784314, a: 1}
-  icon: {fileID: 0}
+  icon: {fileID: 2152246694562400270, guid: 3af46162cb096004db5cc8e08acce970, type: 3}
   castSfx: {fileID: 8300000, guid: 02076f801d85a9a429110b6ebce6b742, type: 3}
   hitSfx: {fileID: 8300000, guid: 5ebe955b1b6559745a26762e24897638, type: 3}
   hitVfxPrefab: {fileID: 0}

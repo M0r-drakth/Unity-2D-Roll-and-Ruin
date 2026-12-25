@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class AbilityActionSlot : BaseActionSlot
+public class AbilityActionCard : BaseActionCard
 {
     [SerializeField] private AbilityDefinition ability;
 

@@ -1408,6 +1408,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 8300000, guid: 1eef5debbe5b6db4db9e0f57d3209fba, type: 3}
     - target: {fileID: 182748850373088122, guid: f8230f2daf9a9914eac4897f6cd4a3d5, type: 3}
+      propertyPath: defeatClip
+      value: 
+      objectReference: {fileID: 8300000, guid: adfd2d2ab6cce204a8e5073a0ecc2255, type: 3}
+    - target: {fileID: 182748850373088122, guid: f8230f2daf9a9914eac4897f6cd4a3d5, type: 3}
       propertyPath: diceSelect
       value: 
       objectReference: {fileID: 8300000, guid: fd7d541bfd8c9c34b8b25a1c4f82091f, type: 3}
@@ -1431,6 +1435,10 @@ PrefabInstance:
       propertyPath: turnStartPlayer
       value: 
       objectReference: {fileID: 8300000, guid: d64632e5f12fb424d87c6b20c649c015, type: 3}
+    - target: {fileID: 1651458388998379671, guid: f8230f2daf9a9914eac4897f6cd4a3d5, type: 3}
+      propertyPath: m_Volume
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 2120013512783845938, guid: f8230f2daf9a9914eac4897f6cd4a3d5, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1276.5181

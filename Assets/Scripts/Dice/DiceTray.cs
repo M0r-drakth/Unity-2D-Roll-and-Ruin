@@ -28,7 +28,7 @@ public class DiceTray : MonoBehaviour
 
     private void HandleDiceSelected(DiceInstance clickedDie)
     {
-        if (clickedDie.IsPlacedInSlot) return;
+        if (clickedDie.IsPlacedOnCard) return;
 
         AudioManager.Instance?.PlayDiceSelect();
 
