@@ -178,11 +178,24 @@ public class AbilityActionCard : BaseActionCard
                 if (stacks > 0)
                 {
                     string colorHex = ColorUtility.ToHtmlStringRGB(app.status.displayColor);
-                    parts.Add($"<color=#{colorHex}>+{stacks} {app.status.displayName.ToUpper()}</color>");
+                    string shortName = GetShortStatusLabel(app.status.displayName);
+                    parts.Add($"<color=#{colorHex}>+{stacks} {shortName}</color>");
                 }
             }
         }
 
         return parts.Count > 0 ? $"\n{string.Join(", ", parts)}" : string.Empty;
+    }
+
+    private string GetShortStatusLabel(string rawName)
+    {
+        if (string.IsNullOrEmpty(rawName)) return string.Empty;
+
+        string upper = rawName.Trim().ToUpper();
+        return upper switch
+        {
+            "REGENERATION" => "REGEN",
+            _ => upper
+        };
     }
 }

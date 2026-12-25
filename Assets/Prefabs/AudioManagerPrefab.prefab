@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 5795376123010401300}
   - component: {fileID: 1651458388998379671}
   m_Layer: 0
-  m_Name: AudioManager
+  m_Name: AudioManagerPrefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -50,17 +50,18 @@ MonoBehaviour:
   sfxSource: {fileID: 3952440263672364121}
   uiSource: {fileID: 5795376123010401300}
   musicSource: {fileID: 1651458388998379671}
-  menuMusic: {fileID: 0}
-  battleMusic: {fileID: 0}
+  menuMusic: {fileID: 8300000, guid: 1eef5debbe5b6db4db9e0f57d3209fba, type: 3}
+  battleMusic: {fileID: 8300000, guid: 9d93743770e7fe344a06048353428a59, type: 3}
   mainMenuSceneName: MainMenu
   playMusicOnStart: 1
-  buttonClick: {fileID: 0}
-  cardHover: {fileID: 0}
-  diceSelect: {fileID: 0}
-  turnStartPlayer: {fileID: 0}
-  turnStartEnemy: {fileID: 0}
-  victoryClip: {fileID: 0}
-  defeatClip: {fileID: 0}
+  buttonClick: {fileID: 8300000, guid: 845972e336caa6e4cbae14c19e3e7e07, type: 3}
+  cardHover: {fileID: 8300000, guid: 4543fb1f782fdf84e93f06fb02f56bbb, type: 3}
+  diceSelect: {fileID: 8300000, guid: fd7d541bfd8c9c34b8b25a1c4f82091f, type: 3}
+  turnStartPlayer: {fileID: 8300000, guid: d64632e5f12fb424d87c6b20c649c015, type: 3}
+  turnStartEnemy: {fileID: 8300000, guid: b9b961cfba7fe024aad448eb59bee5e5, type: 3}
+  victoryClip: {fileID: 8300000, guid: 1def71ce4af72b7458e9ed0c70e40a04, type: 3}
+  defeatClip: {fileID: 8300000, guid: adfd2d2ab6cce204a8e5073a0ecc2255, type: 3}
+  autoHookAllButtons: 1
   pitchJitter: 0.06
   sameClipCooldown: 0.05
 --- !u!82 &3952440263672364121
@@ -76,7 +77,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.5
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -270,7 +271,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.5
   m_Pitch: 1
   Loop: 1
   Mute: 0

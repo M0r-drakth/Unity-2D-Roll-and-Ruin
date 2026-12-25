@@ -1268,7 +1268,7 @@ GameObject:
   - component: {fileID: 4193925719660839659}
   - component: {fileID: 5291844470137480445}
   m_Layer: 5
-  m_Name: OptionsPanel
+  m_Name: OptionsPanelPrefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
