@@ -115,3 +115,5 @@ InitTestScene*.unity*
 
 # Local project export
 caly_projekt.txt
+# Audio/Art source files
+*.aup3
