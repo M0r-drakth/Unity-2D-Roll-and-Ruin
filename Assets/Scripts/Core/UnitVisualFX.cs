@@ -55,7 +55,7 @@ public class UnitVisualFX : MonoBehaviour
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float damper = 1f - (elapsed / duration); // wygaszanie drgań
+            float damper = 1f - (elapsed / duration); // fade out shake
             Vector2 offset = Random.insideUnitCircle * (strength * damper);
             rectTransform.anchoredPosition = baseAnchoredPosition + offset;
             yield return null;

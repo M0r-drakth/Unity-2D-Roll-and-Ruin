@@ -241,7 +241,7 @@ public class AudioManager : MonoBehaviour
         source.PlayOneShot(clip, volumeScale);
     }
 
-    // Skróty dla UI i przebiegu walki
+    // Shortcuts for UI and battle flow
     public void PlayButtonClick() => PlayUI(buttonClick);
     public void PlayCardHover() => PlayUI(cardHover, 0.5f);
     public void PlayDiceSelect() => PlayUI(diceSelect);

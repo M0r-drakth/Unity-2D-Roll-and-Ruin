@@ -102,8 +102,8 @@ MonoBehaviour:
   m_Spacing: 20
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 0
-  m_ChildControlHeight: 0
+  m_ChildControlWidth: 1
+  m_ChildControlHeight: 1
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
@@ -118,6 +118,10 @@ PrefabInstance:
     - target: {fileID: 2786664266826786238, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_Name
       value: OptionsButton
+      objectReference: {fileID: 0}
+    - target: {fileID: 5206787417637157072, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
+      propertyPath: m_text
+      value: Options
       objectReference: {fileID: 0}
     - target: {fileID: 6940303802403665632, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_TargetGraphic
@@ -197,11 +201,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 160
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 55
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_LocalPosition.x
@@ -253,7 +257,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7283442614015486617, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_PixelsPerUnitMultiplier
-      value: 6
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -287,6 +291,10 @@ PrefabInstance:
     - target: {fileID: 2786664266826786238, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_Name
       value: MainMenuButton
+      objectReference: {fileID: 0}
+    - target: {fileID: 5206787417637157072, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
+      propertyPath: m_text
+      value: Main Menu
       objectReference: {fileID: 0}
     - target: {fileID: 6940303802403665632, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_TargetGraphic
@@ -326,11 +334,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 160
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 55
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_LocalPosition.x
@@ -382,7 +390,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7283442614015486617, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_PixelsPerUnitMultiplier
-      value: 6
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -416,6 +424,10 @@ PrefabInstance:
     - target: {fileID: 2786664266826786238, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_Name
       value: RestartButton
+      objectReference: {fileID: 0}
+    - target: {fileID: 5206787417637157072, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
+      propertyPath: m_text
+      value: Restart
       objectReference: {fileID: 0}
     - target: {fileID: 6940303802403665632, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_TargetGraphic
@@ -455,11 +467,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 160
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 55
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_LocalPosition.x
@@ -511,7 +523,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7283442614015486617, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_PixelsPerUnitMultiplier
-      value: 6
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -545,6 +557,10 @@ PrefabInstance:
     - target: {fileID: 2786664266826786238, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_Name
       value: HowToPlayButton
+      objectReference: {fileID: 0}
+    - target: {fileID: 5206787417637157072, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
+      propertyPath: m_text
+      value: How To Play
       objectReference: {fileID: 0}
     - target: {fileID: 6940303802403665632, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_TargetGraphic
@@ -584,11 +600,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 160
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 55
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_LocalPosition.x
@@ -640,7 +656,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7283442614015486617, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_PixelsPerUnitMultiplier
-      value: 6
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -674,6 +690,10 @@ PrefabInstance:
     - target: {fileID: 2786664266826786238, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_Name
       value: ResumeButton
+      objectReference: {fileID: 0}
+    - target: {fileID: 5206787417637157072, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
+      propertyPath: m_text
+      value: Resume
       objectReference: {fileID: 0}
     - target: {fileID: 6940303802403665632, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_TargetGraphic
@@ -713,11 +733,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 160
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 55
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7116288038066251571, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_LocalPosition.x
@@ -769,7 +789,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7283442614015486617, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_PixelsPerUnitMultiplier
-      value: 6
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

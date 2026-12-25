@@ -7,6 +7,7 @@ public class PauseMenuController : MonoBehaviour
     [Header("References")]
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private GameObject howToPlayPanel;
+    [SerializeField] private GameObject optionsPanel;
     [SerializeField] private string mainMenuSceneName = "MainMenu";
 
     public bool IsPaused { get; private set; }
@@ -19,6 +20,9 @@ public class PauseMenuController : MonoBehaviour
         if (howToPlayPanel != null)
             howToPlayPanel.SetActive(false);
 
+        if (optionsPanel != null)
+            optionsPanel.SetActive(false);
+
         Time.timeScale = 1f;
         IsPaused = false;
     }
@@ -27,7 +31,11 @@ public class PauseMenuController : MonoBehaviour
     {
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            if (howToPlayPanel != null && howToPlayPanel.activeSelf)
+            if (optionsPanel != null && optionsPanel.activeSelf)
+            {
+                CloseOptions();
+            }
+            else if (howToPlayPanel != null && howToPlayPanel.activeSelf)
             {
                 CloseHowToPlay();
             }
@@ -51,6 +59,8 @@ public class PauseMenuController : MonoBehaviour
             pausePanel.SetActive(true);
         if (howToPlayPanel != null)
             howToPlayPanel.SetActive(false);
+        if (optionsPanel != null)
+            optionsPanel.SetActive(false);
         Time.timeScale = 0f;
     }
 
@@ -61,6 +71,8 @@ public class PauseMenuController : MonoBehaviour
             pausePanel.SetActive(false);
         if (howToPlayPanel != null)
             howToPlayPanel.SetActive(false);
+        if (optionsPanel != null)
+            optionsPanel.SetActive(false);
         Time.timeScale = 1f;
     }
 
@@ -68,6 +80,8 @@ public class PauseMenuController : MonoBehaviour
     {
         if (pausePanel != null)
             pausePanel.SetActive(false);
+        if (optionsPanel != null)
+            optionsPanel.SetActive(false);
         if (howToPlayPanel != null)
             howToPlayPanel.SetActive(true);
     }
@@ -76,6 +90,24 @@ public class PauseMenuController : MonoBehaviour
     {
         if (howToPlayPanel != null)
             howToPlayPanel.SetActive(false);
+        if (pausePanel != null)
+            pausePanel.SetActive(true);
+    }
+
+    public void OpenOptions()
+    {
+        if (pausePanel != null)
+            pausePanel.SetActive(false);
+        if (howToPlayPanel != null)
+            howToPlayPanel.SetActive(false);
+        if (optionsPanel != null)
+            optionsPanel.SetActive(true);
+    }
+
+    public void CloseOptions()
+    {
+        if (optionsPanel != null)
+            optionsPanel.SetActive(false);
         if (pausePanel != null)
             pausePanel.SetActive(true);
     }

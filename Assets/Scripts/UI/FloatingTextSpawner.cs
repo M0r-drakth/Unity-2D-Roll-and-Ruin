@@ -6,7 +6,7 @@ public class FloatingTextSpawner : MonoBehaviour
 
     [Header("Prefab")]
     [SerializeField] private FloatingText floatingTextPrefab;
-    [SerializeField] private Transform spawnParent; // np. Twój Canvas
+    [SerializeField] private Transform spawnParent; // e.g. your Canvas
 
     [Header("Unit Anchors")]
     [SerializeField] private RectTransform playerAnchor;

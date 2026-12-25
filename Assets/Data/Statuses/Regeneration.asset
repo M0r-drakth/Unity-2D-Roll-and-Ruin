@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Regeneration
   tooltipDescription: At the start of your turn, heals HP equal to stacks, then decreases by {decay}.
   displayColor: {r: 0.5254902, g: 0.654902, b: 0.5372549, a: 1}
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 614091e99b4e5654aa8e3a3db413c551, type: 3}
   maxStacks: 0
   isDebuff: 0
   cleansePriority: 1

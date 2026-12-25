@@ -1255,12 +1255,25 @@ public class AbilityActionCard : BaseActionCard
                 if (stacks > 0)
                 {
                     string colorHex = ColorUtility.ToHtmlStringRGB(app.status.displayColor);
-                    parts.Add($"<color=#{colorHex}>+{stacks} {app.status.displayName.ToUpper()}</color>");
+                    string shortName = GetShortStatusLabel(app.status.displayName);
+                    parts.Add($"<color=#{colorHex}>+{stacks} {shortName}</color>");
                 }
             }
         }
 
         return parts.Count > 0 ? $"\n{string.Join(", ", parts)}" : string.Empty;
+    }
+
+    private string GetShortStatusLabel(string rawName)
+    {
+        if (string.IsNullOrEmpty(rawName)) return string.Empty;
+
+        string upper = rawName.Trim().ToUpper();
+        return upper switch
+        {
+            "REGENERATION" => "REGEN",
+            _ => upper
+        };
     }
 }
 
@@ -1339,6 +1352,7 @@ public abstract class BaseActionCard : MonoBehaviour, IDropHandler, IPointerClic
         // If this die is already on this card, return it to the tray
         if (die.CurrentCard == this)
         {
+            AudioManager.Instance?.PlayDiceSelect();
             die.ReturnToTray();
             return;
         }
@@ -1346,6 +1360,7 @@ public abstract class BaseActionCard : MonoBehaviour, IDropHandler, IPointerClic
         // Otherwise, assign it to this card's dice slot
         if (TryAssignDice(die))
         {
+            AudioManager.Instance?.PlayDiceSelect();
             cachedDiceTray.ClearSelection();
         }
     }
@@ -1553,6 +1568,10 @@ public class AudioManager : MonoBehaviour
         foreach (var btn in buttons)
         {
             if (btn == null) continue;
+            // Skip dice and action cards so they don't play the UI button click SFX
+            if (btn.GetComponent<DiceInstance>() != null || btn.GetComponent<BaseActionCard>() != null)
+                continue;
+
             btn.onClick.RemoveListener(PlayButtonClick);
             btn.onClick.AddListener(PlayButtonClick);
         }
@@ -1678,7 +1697,7 @@ public class AudioManager : MonoBehaviour
         source.PlayOneShot(clip, volumeScale);
     }
 
-    // Skróty dla UI i przebiegu walki
+    // Shortcuts for UI and battle flow
     public void PlayButtonClick() => PlayUI(buttonClick);
     public void PlayCardHover() => PlayUI(cardHover, 0.5f);
     public void PlayDiceSelect() => PlayUI(diceSelect);
@@ -1692,6 +1711,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
@@ -1789,6 +1809,8 @@ public class BattleManager : MonoBehaviour
         endBattleRoutine = null;
         isResolvingTurn = false;
         ConfigureStatusAudioPacing();
+
+        AudioManager.Instance?.PlayMusicForScene(SceneManager.GetActiveScene().name);
 
         CombatLog.Clear();
         CombatLog.Add("<b>--- BATTLE STARTED ---</b>");
@@ -1980,6 +2002,8 @@ public class BattleManager : MonoBehaviour
         {
             yield return new WaitForSeconds(endScreenDelay);
         }
+
+        AudioManager.Instance?.FadeOutMusic(0.4f);
 
         if (playerWon)
         {
@@ -2536,7 +2560,7 @@ public class UnitVisualFX : MonoBehaviour
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float damper = 1f - (elapsed / duration); // wygaszanie drgań
+            float damper = 1f - (elapsed / duration); // fade out shake
             Vector2 offset = Random.insideUnitCircle * (strength * damper);
             rectTransform.anchoredPosition = baseAnchoredPosition + offset;
             yield return null;
@@ -2735,6 +2759,7 @@ public class DiceInstance : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         // Clicking a die inside a card slot immediately returns it to the tray
         if (IsPlacedOnCard)
         {
+            AudioManager.Instance?.PlayDiceSelect();
             ReturnToTray();
             return;
         }
@@ -3681,16 +3706,19 @@ public class BattleHUD : MonoBehaviour
     [SerializeField] private UnitCombat enemyUnit;
     [SerializeField] private EnemyAIController enemyAI;
 
+    [Header("Status Icons")]
+    [SerializeField] private StatusIconUI statusIconPrefab;
+    [SerializeField] private Transform playerStatusesContainer;
+    [SerializeField] private Transform enemyStatusesContainer;
+
     [Header("Player UI")]
     [SerializeField] private TextMeshProUGUI playerStatsText;
-    [SerializeField] private TextMeshProUGUI playerStatusesText;
     [SerializeField] private Slider playerHPBar;
     [SerializeField] private GameObject playerArmorBadge;
     [SerializeField] private TextMeshProUGUI playerArmorText;
 
     [Header("Enemy UI")]
     [SerializeField] private TextMeshProUGUI enemyStatsText;
-    [SerializeField] private TextMeshProUGUI enemyStatusesText;
     [SerializeField] private TextMeshProUGUI enemyIntentText;
     [SerializeField] private Slider enemyHPBar;
     [SerializeField] private GameObject enemyArmorBadge;
@@ -3815,10 +3843,7 @@ public class BattleHUD : MonoBehaviour
             playerArmorText.text = $"ARMOR: {playerUnit.CurrentArmor}";
         }
 
-        if (playerStatusesText != null && playerStatuses != null)
-        {
-            playerStatusesText.text = FormatStatuses(playerStatuses);
-        }
+        RefreshStatusIcons(playerStatuses, playerStatusesContainer);
     }
 
     private void RefreshEnemyUI()
@@ -3846,9 +3871,28 @@ public class BattleHUD : MonoBehaviour
             enemyArmorText.text = $"ARMOR: {enemyUnit.CurrentArmor}";
         }
 
-        if (enemyStatusesText != null && enemyStatuses != null)
+        RefreshStatusIcons(enemyStatuses, enemyStatusesContainer);
+    }
+
+    private void RefreshStatusIcons(StatusController s, Transform container)
+    {
+        if (container == null || statusIconPrefab == null) return;
+
+        for (int i = container.childCount - 1; i >= 0; i--)
         {
-            enemyStatusesText.text = FormatStatuses(enemyStatuses);
+            Destroy(container.GetChild(i).gameObject);
+        }
+
+        if (s == null || s.ActiveStatuses == null) return;
+
+        foreach (var kvp in s.ActiveStatuses)
+        {
+            StatusDefinition def = kvp.Key;
+            int stacks = kvp.Value;
+            if (def == null || stacks <= 0) continue;
+
+            StatusIconUI icon = Instantiate(statusIconPrefab, container);
+            icon.Setup(def, stacks);
         }
     }
 
@@ -3891,30 +3935,6 @@ public class BattleHUD : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(mainMenuSceneName);
-    }
-
-    private string FormatStatuses(StatusController s)
-    {
-        if (s == null || s.ActiveStatuses == null || s.ActiveStatuses.Count == 0)
-        {
-            return "<color=#A8DADC>No active statuses</color>";
-        }
-
-        List<string> parts = new List<string>();
-        foreach (var kvp in s.ActiveStatuses)
-        {
-            StatusDefinition def = kvp.Key;
-            int stacks = kvp.Value;
-            if (def == null || stacks <= 0) continue;
-
-            string colorHex = ColorUtility.ToHtmlStringRGB(def.displayColor);
-            string stackText = def.maxStacks > 0 ? $"{stacks}/{def.maxStacks}" : stacks.ToString();
-            parts.Add($"<color=#{colorHex}>{def.displayName}: {stackText}</color>");
-        }
-
-        return parts.Count > 0
-            ? string.Join("  |  ", parts)
-            : "<color=#A8DADC>No active statuses</color>";
     }
 }
 
@@ -4100,7 +4120,7 @@ public class FloatingTextSpawner : MonoBehaviour
 
     [Header("Prefab")]
     [SerializeField] private FloatingText floatingTextPrefab;
-    [SerializeField] private Transform spawnParent; // np. TwĂłj Canvas
+    [SerializeField] private Transform spawnParent; // e.g. your Canvas
 
     [Header("Unit Anchors")]
     [SerializeField] private RectTransform playerAnchor;
@@ -4138,6 +4158,7 @@ public class FloatingTextSpawner : MonoBehaviour
 
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\MainMenuController.cs ===
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class MainMenuController : MonoBehaviour
@@ -4148,10 +4169,23 @@ public class MainMenuController : MonoBehaviour
     [Header("UI Panels")]
     [SerializeField] private GameObject mainButtonsPanel;
     [SerializeField] private GameObject instructionsPanel;
+    [SerializeField] private GameObject optionsPanel;
 
     private void Start()
     {
         ShowMainMenu();
+    }
+
+    private void Update()
+    {
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            if ((optionsPanel != null && optionsPanel.activeSelf) ||
+                (instructionsPanel != null && instructionsPanel.activeSelf))
+            {
+                ShowMainMenu();
+            }
+        }
     }
 
     public void PlayGame()
@@ -4162,6 +4196,7 @@ public class MainMenuController : MonoBehaviour
     public void OpenInstructions()
     {
         if (mainButtonsPanel != null) mainButtonsPanel.SetActive(false);
+        if (optionsPanel != null) optionsPanel.SetActive(false);
         if (instructionsPanel != null) instructionsPanel.SetActive(true);
     }
 
@@ -4170,10 +4205,23 @@ public class MainMenuController : MonoBehaviour
         ShowMainMenu();
     }
 
+    public void OpenOptions()
+    {
+        if (mainButtonsPanel != null) mainButtonsPanel.SetActive(false);
+        if (instructionsPanel != null) instructionsPanel.SetActive(false);
+        if (optionsPanel != null) optionsPanel.SetActive(true);
+    }
+
+    public void CloseOptions()
+    {
+        ShowMainMenu();
+    }
+
     public void ShowMainMenu()
     {
         if (mainButtonsPanel != null) mainButtonsPanel.SetActive(true);
         if (instructionsPanel != null) instructionsPanel.SetActive(false);
+        if (optionsPanel != null) optionsPanel.SetActive(false);
     }
 
     public void QuitGame()
@@ -4269,6 +4317,7 @@ public class PauseMenuController : MonoBehaviour
     [Header("References")]
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private GameObject howToPlayPanel;
+    [SerializeField] private GameObject optionsPanel;
     [SerializeField] private string mainMenuSceneName = "MainMenu";
 
     public bool IsPaused { get; private set; }
@@ -4281,6 +4330,9 @@ public class PauseMenuController : MonoBehaviour
         if (howToPlayPanel != null)
             howToPlayPanel.SetActive(false);
 
+        if (optionsPanel != null)
+            optionsPanel.SetActive(false);
+
         Time.timeScale = 1f;
         IsPaused = false;
     }
@@ -4289,7 +4341,11 @@ public class PauseMenuController : MonoBehaviour
     {
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            if (howToPlayPanel != null && howToPlayPanel.activeSelf)
+            if (optionsPanel != null && optionsPanel.activeSelf)
+            {
+                CloseOptions();
+            }
+            else if (howToPlayPanel != null && howToPlayPanel.activeSelf)
             {
                 CloseHowToPlay();
             }
@@ -4313,6 +4369,8 @@ public class PauseMenuController : MonoBehaviour
             pausePanel.SetActive(true);
         if (howToPlayPanel != null)
             howToPlayPanel.SetActive(false);
+        if (optionsPanel != null)
+            optionsPanel.SetActive(false);
         Time.timeScale = 0f;
     }
 
@@ -4323,6 +4381,8 @@ public class PauseMenuController : MonoBehaviour
             pausePanel.SetActive(false);
         if (howToPlayPanel != null)
             howToPlayPanel.SetActive(false);
+        if (optionsPanel != null)
+            optionsPanel.SetActive(false);
         Time.timeScale = 1f;
     }
 
@@ -4330,6 +4390,8 @@ public class PauseMenuController : MonoBehaviour
     {
         if (pausePanel != null)
             pausePanel.SetActive(false);
+        if (optionsPanel != null)
+            optionsPanel.SetActive(false);
         if (howToPlayPanel != null)
             howToPlayPanel.SetActive(true);
     }
@@ -4338,6 +4400,24 @@ public class PauseMenuController : MonoBehaviour
     {
         if (howToPlayPanel != null)
             howToPlayPanel.SetActive(false);
+        if (pausePanel != null)
+            pausePanel.SetActive(true);
+    }
+
+    public void OpenOptions()
+    {
+        if (pausePanel != null)
+            pausePanel.SetActive(false);
+        if (howToPlayPanel != null)
+            howToPlayPanel.SetActive(false);
+        if (optionsPanel != null)
+            optionsPanel.SetActive(true);
+    }
+
+    public void CloseOptions()
+    {
+        if (optionsPanel != null)
+            optionsPanel.SetActive(false);
         if (pausePanel != null)
             pausePanel.SetActive(true);
     }
@@ -4362,6 +4442,47 @@ public class PauseMenuController : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\StatusIconUI.cs ===
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class StatusIconUI : MonoBehaviour
+{
+    [SerializeField] private Image iconImage;
+    [SerializeField] private TextMeshProUGUI stackText;
+    [SerializeField] private TooltipTrigger tooltipTrigger;
+
+    private void Awake()
+    {
+        if (iconImage == null) iconImage = GetComponent<Image>();
+        if (stackText == null) stackText = GetComponentInChildren<TextMeshProUGUI>();
+        if (tooltipTrigger == null) tooltipTrigger = GetComponent<TooltipTrigger>();
+    }
+
+    public void Setup(StatusDefinition def, int stacks)
+    {
+        if (def == null) return;
+
+        if (iconImage != null)
+        {
+            iconImage.sprite = def.icon;
+            iconImage.color = def.icon != null ? Color.white : def.displayColor;
+            iconImage.preserveAspect = true;
+        }
+
+        if (stackText != null)
+        {
+            stackText.text = stacks.ToString();
+        }
+
+        if (tooltipTrigger != null)
+        {
+            tooltipTrigger.SetStatus(def);
+        }
     }
 }
 

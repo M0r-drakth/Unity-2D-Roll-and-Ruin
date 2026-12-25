@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
@@ -99,6 +100,8 @@ public class BattleManager : MonoBehaviour
         endBattleRoutine = null;
         isResolvingTurn = false;
         ConfigureStatusAudioPacing();
+
+        AudioManager.Instance?.PlayMusicForScene(SceneManager.GetActiveScene().name);
 
         CombatLog.Clear();
         CombatLog.Add("<b>--- BATTLE STARTED ---</b>");
@@ -290,6 +293,8 @@ public class BattleManager : MonoBehaviour
         {
             yield return new WaitForSeconds(endScreenDelay);
         }
+
+        AudioManager.Instance?.FadeOutMusic(0.4f);
 
         if (playerWon)
         {

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Clarity
   tooltipDescription: Reduces all incoming debuff stacks by 50%. Decreases by 1 at the start of your turn.
   displayColor: {r: 0.7294118, g: 0.9019608, b: 0.99215686, a: 1}
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9c19a07ff8ca8c74d8bd23dfbcb4759a, type: 3}
   maxStacks: 4
   isDebuff: 0
   cleansePriority: 1

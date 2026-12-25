@@ -12,18 +12,23 @@ public class BattleHUD : MonoBehaviour
     [SerializeField] private UnitCombat enemyUnit;
     [SerializeField] private EnemyAIController enemyAI;
 
+    [Header("Status Icons")]
+    [SerializeField] private StatusIconUI statusIconPrefab;
+    [SerializeField] private Transform playerStatusesContainer;
+    [SerializeField] private Transform enemyStatusesContainer;
+
     [Header("Player UI")]
     [SerializeField] private TextMeshProUGUI playerStatsText;
-    [SerializeField] private TextMeshProUGUI playerStatusesText;
     [SerializeField] private Slider playerHPBar;
+    [SerializeField] private DelayedHPBar playerDelayedHPBar;
     [SerializeField] private GameObject playerArmorBadge;
     [SerializeField] private TextMeshProUGUI playerArmorText;
 
     [Header("Enemy UI")]
     [SerializeField] private TextMeshProUGUI enemyStatsText;
-    [SerializeField] private TextMeshProUGUI enemyStatusesText;
     [SerializeField] private TextMeshProUGUI enemyIntentText;
     [SerializeField] private Slider enemyHPBar;
+    [SerializeField] private DelayedHPBar enemyDelayedHPBar;
     [SerializeField] private GameObject enemyArmorBadge;
     [SerializeField] private TextMeshProUGUI enemyArmorText;
 
@@ -130,7 +135,11 @@ public class BattleHUD : MonoBehaviour
             playerStatsText.text = $"{playerUnit.UnitName}\nHP: {playerUnit.CurrentHP}/{playerUnit.MaxHP}";
         }
 
-        if (playerHPBar != null)
+        if (playerDelayedHPBar != null)
+        {
+            playerDelayedHPBar.SetHP(playerUnit.CurrentHP, playerUnit.MaxHP);
+        }
+        else if (playerHPBar != null)
         {
             playerHPBar.maxValue = playerUnit.MaxHP;
             playerHPBar.value = playerUnit.CurrentHP;
@@ -143,13 +152,10 @@ public class BattleHUD : MonoBehaviour
 
         if (playerArmorText != null)
         {
-            playerArmorText.text = $"ARMOR: {playerUnit.CurrentArmor}";
+            playerArmorText.text = playerUnit.CurrentArmor.ToString();
         }
 
-        if (playerStatusesText != null && playerStatuses != null)
-        {
-            playerStatusesText.text = FormatStatuses(playerStatuses);
-        }
+        RefreshStatusIcons(playerStatuses, playerStatusesContainer);
     }
 
     private void RefreshEnemyUI()
@@ -161,7 +167,11 @@ public class BattleHUD : MonoBehaviour
             enemyStatsText.text = $"{enemyUnit.UnitName}\nHP: {enemyUnit.CurrentHP}/{enemyUnit.MaxHP}";
         }
 
-        if (enemyHPBar != null)
+        if (enemyDelayedHPBar != null)
+        {
+            enemyDelayedHPBar.SetHP(enemyUnit.CurrentHP, enemyUnit.MaxHP);
+        }
+        else if (enemyHPBar != null)
         {
             enemyHPBar.maxValue = enemyUnit.MaxHP;
             enemyHPBar.value = enemyUnit.CurrentHP;
@@ -174,12 +184,31 @@ public class BattleHUD : MonoBehaviour
 
         if (enemyArmorText != null)
         {
-            enemyArmorText.text = $"ARMOR: {enemyUnit.CurrentArmor}";
+            enemyArmorText.text = enemyUnit.CurrentArmor.ToString();
         }
 
-        if (enemyStatusesText != null && enemyStatuses != null)
+        RefreshStatusIcons(enemyStatuses, enemyStatusesContainer);
+    }
+
+    private void RefreshStatusIcons(StatusController s, Transform container)
+    {
+        if (container == null || statusIconPrefab == null) return;
+
+        for (int i = container.childCount - 1; i >= 0; i--)
         {
-            enemyStatusesText.text = FormatStatuses(enemyStatuses);
+            Destroy(container.GetChild(i).gameObject);
+        }
+
+        if (s == null || s.ActiveStatuses == null) return;
+
+        foreach (var kvp in s.ActiveStatuses)
+        {
+            StatusDefinition def = kvp.Key;
+            int stacks = kvp.Value;
+            if (def == null || stacks <= 0) continue;
+
+            StatusIconUI icon = Instantiate(statusIconPrefab, container);
+            icon.Setup(def, stacks);
         }
     }
 
@@ -222,29 +251,5 @@ public class BattleHUD : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(mainMenuSceneName);
-    }
-
-    private string FormatStatuses(StatusController s)
-    {
-        if (s == null || s.ActiveStatuses == null || s.ActiveStatuses.Count == 0)
-        {
-            return "<color=#A8DADC>No active statuses</color>";
-        }
-
-        List<string> parts = new List<string>();
-        foreach (var kvp in s.ActiveStatuses)
-        {
-            StatusDefinition def = kvp.Key;
-            int stacks = kvp.Value;
-            if (def == null || stacks <= 0) continue;
-
-            string colorHex = ColorUtility.ToHtmlStringRGB(def.displayColor);
-            string stackText = def.maxStacks > 0 ? $"{stacks}/{def.maxStacks}" : stacks.ToString();
-            parts.Add($"<color=#{colorHex}>{def.displayName}: {stackText}</color>");
-        }
-
-        return parts.Count > 0
-            ? string.Join("  |  ", parts)
-            : "<color=#A8DADC>No active statuses</color>";
     }
 }
