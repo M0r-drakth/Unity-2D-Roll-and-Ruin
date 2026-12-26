@@ -1,0 +1,560 @@
+fileFormatVersion: 2
+guid: 798ca7eb74d4d98439a8bd0739081b84
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5876952190299404243
+    second: Attack_HitVFX_0
+  - first:
+      213: -6845282109126724004
+    second: Attack_HitVFX_1
+  - first:
+      213: 6740662739750717366
+    second: Attack_HitVFX_2
+  - first:
+      213: -4211470537520284928
+    second: Attack_HitVFX_3
+  - first:
+      213: 1471966366099001361
+    second: Attack_HitVFX_4
+  - first:
+      213: 2242505054813498134
+    second: Attack_HitVFX_5
+  - first:
+      213: 2056597132472590054
+    second: Attack_HitVFX_6
+  - first:
+      213: -4004027837853206280
+    second: Attack_HitVFX_7
+  - first:
+      213: 2379478291468738975
+    second: Attack_HitVFX_8
+  - first:
+      213: 4253407416108863287
+    second: Attack_HitVFX_9
+  - first:
+      213: 1685452247659496987
+    second: Attack_HitVFX_10
+  - first:
+      213: -5287281959283734868
+    second: Attack_HitVFX_11
+  - first:
+      213: -8274194258890417183
+    second: Attack_HitVFX_12
+  - first:
+      213: -3158769946442153175
+    second: Attack_HitVFX_13
+  - first:
+      213: 471859016338606205
+    second: Attack_HitVFX_14
+  - first:
+      213: 3864233865684500350
+    second: Attack_HitVFX_15
+  - first:
+      213: -4840624618080351359
+    second: Attack_HitVFX_16
+  - first:
+      213: -2923645787852840245
+    second: Attack_HitVFX_17
+  - first:
+      213: -886427968292457425
+    second: Attack_HitVFX_18
+  - first:
+      213: 7480743467315117568
+    second: Attack_HitVFX_19
+  - first:
+      213: 3423124189022453390
+    second: Attack_HitVFX_20
+  - first:
+      213: -7555892816603306432
+    second: Attack_HitVFX_21
+  - first:
+      213: 9189708090431789668
+    second: Attack_HitVFX_22
+  - first:
+      213: -560666043785864232
+    second: Attack_HitVFX_23
+  - first:
+      213: -7747887481242180222
+    second: Attack_HitVFX_24
+  - first:
+      213: -1907064271945247731
+    second: Attack_HitVFX_25
+  - first:
+      213: -5054139401001941919
+    second: Attack_HitVFX_26
+  - first:
+      213: -8762124756675054509
+    second: Attack_HitVFX_27
+  - first:
+      213: -8368086026082279084
+    second: Attack_HitVFX_28
+  - first:
+      213: 5743022069858799362
+    second: Attack_HitVFX_29
+  - first:
+      213: 3743885949912791807
+    second: Attack_HitVFX_30
+  - first:
+      213: -1159755873251532328
+    second: Attack_HitVFX_31
+  - first:
+      213: -9157988327052075757
+    second: Attack_HitVFX_32
+  - first:
+      213: -6216085799026638375
+    second: Attack_HitVFX_33
+  - first:
+      213: -7598191690961035960
+    second: Attack_HitVFX_34
+  - first:
+      213: 2310432856092753266
+    second: Attack_HitVFX_35
+  - first:
+      213: 86041757351085447
+    second: Attack_HitVFX_36
+  - first:
+      213: -8765880859169348879
+    second: Attack_HitVFX_37
+  - first:
+      213: -8923851766072580408
+    second: Attack_HitVFX_38
+  - first:
+      213: -721385370228272931
+    second: Attack_HitVFX_39
+  - first:
+      213: -3150581108219771579
+    second: Attack_HitVFX_40
+  - first:
+      213: 6178513982710844696
+    second: Attack_HitVFX_41
+  - first:
+      213: 5541612560498364883
+    second: Attack_HitVFX_42
+  - first:
+      213: -1140019704168695264
+    second: Attack_HitVFX_43
+  - first:
+      213: 6639950304241584359
+    second: Attack_HitVFX_44
+  - first:
+      213: 2124184595837666582
+    second: Attack_HitVFX_45
+  - first:
+      213: 226261500977919365
+    second: Attack_HitVFX_46
+  - first:
+      213: -7516847033097065473
+    second: Attack_HitVFX_47
+  - first:
+      213: -3077594236506156185
+    second: Attack_HitVFX_48
+  - first:
+      213: 6000566980770018970
+    second: Attack_HitVFX_49
+  - first:
+      213: 355605855552955814
+    second: Attack_HitVFX_50
+  - first:
+      213: 5094381942851914981
+    second: Attack_HitVFX_51
+  - first:
+      213: -1948764608316480555
+    second: Attack_HitVFX_52
+  - first:
+      213: -1566199043088567131
+    second: Attack_HitVFX_53
+  - first:
+      213: -6735879630031780345
+    second: Attack_HitVFX_54
+  - first:
+      213: 4537938130124157286
+    second: Attack_HitVFX_55
+  - first:
+      213: -4651195814084544307
+    second: Attack_HitVFX_56
+  - first:
+      213: 3328551557617155565
+    second: Attack_HitVFX_57
+  - first:
+      213: 6154566622573435316
+    second: Attack_HitVFX_58
+  - first:
+      213: 2214304240187775822
+    second: Attack_HitVFX_59
+  - first:
+      213: -1833341269680667678
+    second: Attack_HitVFX_60
+  - first:
+      213: 5418181339321132101
+    second: Attack_HitVFX_61
+  - first:
+      213: 6943217786847192622
+    second: Attack_HitVFX_62
+  - first:
+      213: 4942730580488317148
+    second: Attack_HitVFX_63
+  - first:
+      213: 6747459679206565181
+    second: Attack_HitVFX_64
+  - first:
+      213: -9035907209878912253
+    second: Attack_HitVFX_65
+  - first:
+      213: -3694958536585269817
+    second: Attack_HitVFX_66
+  - first:
+      213: 1091939352334925887
+    second: Attack_HitVFX_67
+  - first:
+      213: 5018780655949935806
+    second: Attack_HitVFX_68
+  - first:
+      213: 9112788809619123219
+    second: Attack_HitVFX_69
+  - first:
+      213: 3219164293806189600
+    second: Attack_HitVFX_70
+  - first:
+      213: 259293601043619665
+    second: Attack_HitVFX_71
+  - first:
+      213: 144566235788869246
+    second: Attack_HitVFX_72
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 1
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Attack_HitVFX_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1366
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d7ffb031e02f8150800000000000000
+      internalID: 5876952190299404243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Attack_HitVFX_1
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 1366
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c563a2a803ca001a0800000000000000
+      internalID: -6845282109126724004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Attack_HitVFX_2
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 1366
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b78d895c05ab8d50800000000000000
+      internalID: 6740662739750717366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Attack_HitVFX_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 684
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00b74150cd9dd85c0800000000000000
+      internalID: -4211470537520284928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Attack_HitVFX_4
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 684
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11057a47c997d6410800000000000000
+      internalID: 1471966366099001361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Attack_HitVFX_5
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 684
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61b2d2f477afe1f10800000000000000
+      internalID: 2242505054813498134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Attack_HitVFX_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ee9d1712308a8c10800000000000000
+      internalID: 2056597132472590054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Attack_HitVFX_7
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 2
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f8fbfd45e5de68c0800000000000000
+      internalID: -4004027837853206280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Attack_HitVFX_8
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 2
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f916fb926ea950120800000000000000
+      internalID: 2379478291468738975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e260198c659d7564785f4f26fca070fa
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":3.0,"y":3.0},"gridSpriteSize":{"x":682.0,"y":682.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Attack_HitVFX_0: 5876952190299404243
+      Attack_HitVFX_1: -6845282109126724004
+      Attack_HitVFX_2: 6740662739750717366
+      Attack_HitVFX_3: -4211470537520284928
+      Attack_HitVFX_4: 1471966366099001361
+      Attack_HitVFX_5: 2242505054813498134
+      Attack_HitVFX_6: 2056597132472590054
+      Attack_HitVFX_7: -4004027837853206280
+      Attack_HitVFX_8: 2379478291468738975
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
