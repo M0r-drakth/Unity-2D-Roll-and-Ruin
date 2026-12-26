@@ -21,6 +21,8 @@ public class CombatFX : MonoBehaviour
 
     [Header("General Combat SFX")]
     [SerializeField] private AudioClip blockedSfx;
+    [SerializeField] private AudioClip playerDeathSfx;
+    [SerializeField] private AudioClip enemyDeathSfx;
 
     private Coroutine activeAudioRoutine;
     private Coroutine activeStatusAudioRoutine;
@@ -157,6 +159,13 @@ public class CombatFX : MonoBehaviour
         PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, blockedSfx, maxDuration, fadeOutDuration);
     }
 
+    public void PlayDeath(bool isPlayer, float maxDuration = 0f, float fadeOutDuration = 0f)
+    {
+        AudioClip clip = isPlayer ? playerDeathSfx : enemyDeathSfx;
+        if (clip == null || sfxSource == null) return;
+        PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, clip, maxDuration, fadeOutDuration);
+    }
+
     public void PlayStatusApply(AudioClip clip, GameObject vfxPrefab = null, Transform target = null)
     {
         if (clip != null && statusSfxSource != null)
@@ -213,7 +222,7 @@ public class CombatFX : MonoBehaviour
 
         if (maxDuration > 0f && clip.length > maxDuration)
         {
-            activeRoutine = StartCoroutine(StopWithFadeRoutine(source, originalVolume, maxDuration, fadeOutDuration, activeRoutine));
+            activeRoutine = StartCoroutine(StopWithFadeRoutine(source, originalVolume, maxDuration, fadeOutDuration));
         }
     }
 
@@ -221,8 +230,7 @@ public class CombatFX : MonoBehaviour
         AudioSource source,
         float originalVolume,
         float maxDuration,
-        float fadeOutDuration,
-        Coroutine selfRef)
+        float fadeOutDuration)
     {
         float clampedFade = Mathf.Clamp(fadeOutDuration, 0f, maxDuration);
         float waitBeforeFade = maxDuration - clampedFade;

@@ -771,9 +771,9 @@ MonoBehaviour:
   defaultVfxLifetime: 2
   vfxParent: {fileID: 1198896853}
   playerVisual: {fileID: 1957383425}
-  playerVfxOffset: {x: 0, y: 170, z: 0}
+  playerVfxOffset: {x: 0, y: 160, z: 0}
   enemyVisual: {fileID: 1940465228}
-  enemyVfxOffset: {x: 0, y: 170, z: 0}
+  enemyVfxOffset: {x: 0, y: 160, z: 0}
   blockedSfx: {fileID: 8300000, guid: d083d26d6a283054db23beca2f3e92ef, type: 3}
 --- !u!1 &243820021
 GameObject:

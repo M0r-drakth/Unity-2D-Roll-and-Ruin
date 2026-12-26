@@ -19,13 +19,14 @@ public class AbilityDefinitionEditor : Editor
         EditorGUILayout.PropertyField(serializedObject.FindProperty("displayColor"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("icon"));
 
-        // Audio & VFX
+        // SFX
         EditorGUILayout.PropertyField(serializedObject.FindProperty("castSfx"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("hitSfx"));
+
+        // VFX
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("castVfxPrefab"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("hitVfxPrefab"));
 
-        // Projectile VFX (Optional)
-        EditorGUILayout.Space(4f);
         var projectileProp = serializedObject.FindProperty("projectilePrefab");
         EditorGUILayout.PropertyField(projectileProp);
         if (projectileProp.objectReferenceValue != null)
@@ -704,15 +705,17 @@ public class AbilityDefinition : ScriptableObject
     public Color displayColor = Color.white;
     public Sprite icon;
 
-    [Header("Audio & VFX")]
+    [Header("SFX")]
     [Tooltip("Sound played when the ability is cast.")]
     public AudioClip castSfx;
     [Tooltip("Sound played on target hit (or when the effect is applied).")]
     public AudioClip hitSfx;
+
+    [Header("VFX")]
+    [Tooltip("Optional VFX prefab spawned on the caster when the ability is cast.")]
+    public GameObject castVfxPrefab;
     [Tooltip("VFX prefab spawned on the target on hit.")]
     public GameObject hitVfxPrefab;
-
-    [Header("Projectile VFX (Optional)")]
     [Tooltip("Optional projectile prefab that flies from caster to target before hit VFX/damage.")]
     public ProjectileVFX projectilePrefab;
     [Tooltip("How fast the projectile travels.")]
@@ -906,7 +909,7 @@ public static class AbilityExecutor
         if (ability == null || caster == null || caster.IsDead || !ability.HasEffects) return;
 
         LogAbilityUse(ability, caster);
-        fx?.PlayCast(ability);
+        fx?.PlayCast(ability, 0f, 0f, caster.transform);
 
         UnitCombat primaryHitTarget = ExecuteAllEffects(ability, caster, target, dieValue, calculatedPowerOverride, statusStacksOverride);
 
@@ -930,18 +933,22 @@ public static class AbilityExecutor
 
         LogAbilityUse(ability, caster);
 
-        if (ability.castSfx != null && fx != null)
+        if ((ability.castSfx != null || ability.castVfxPrefab != null) && fx != null)
         {
-            fx.PlayCast(ability, castDuration, fadeOutDuration);
+            fx.PlayCast(ability, castDuration, fadeOutDuration, caster.transform);
 
-            float actualCastWait = castDuration > 0f
-                ? Mathf.Min(ability.castSfx.length, castDuration)
-                : ability.castSfx.length;
-
-            float totalWait = actualCastWait + Mathf.Max(0f, castToHitDelay);
-            if (totalWait > 0f)
+            bool shouldWaitForCast = ability.projectilePrefab != null;
+            if (ability.castSfx != null && shouldWaitForCast)
             {
-                yield return new WaitForSeconds(totalWait);
+                float actualCastWait = castDuration > 0f
+                    ? Mathf.Min(ability.castSfx.length, castDuration)
+                    : ability.castSfx.length;
+
+                float totalWait = actualCastWait + Mathf.Max(0f, castToHitDelay);
+                if (totalWait > 0f)
+                {
+                    yield return new WaitForSeconds(totalWait);
+                }
             }
         }
 
@@ -2143,10 +2150,25 @@ public class CombatFX : MonoBehaviour
         defaultFadeOutDuration = fadeOutDuration;
     }
 
-    public void PlayCast(AbilityDefinition ability, float maxDuration = 0f, float fadeOutDuration = 0f)
+    public void PlayCast(AbilityDefinition ability, float maxDuration = 0f, float fadeOutDuration = 0f, Transform caster = null)
     {
-        if (ability == null || ability.castSfx == null || sfxSource == null) return;
-        PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, ability.castSfx, maxDuration, fadeOutDuration);
+        if (ability == null) return;
+
+        if (ability.castSfx != null && sfxSource != null)
+        {
+            PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, ability.castSfx, maxDuration, fadeOutDuration);
+        }
+
+        if (ability.castVfxPrefab != null && caster != null)
+        {
+            Vector3 castPos = ResolveVisualPosition(caster);
+            GameObject vfx = vfxParent != null
+                ? Instantiate(ability.castVfxPrefab, vfxParent)
+                : Instantiate(ability.castVfxPrefab, castPos, Quaternion.identity);
+
+            vfx.transform.position = castPos;
+            Destroy(vfx, defaultVfxLifetime);
+        }
     }
 
     private Vector3 ResolveVisualPosition(Transform unitTransform)
@@ -2211,18 +2233,39 @@ public class CombatFX : MonoBehaviour
         PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, blockedSfx, maxDuration, fadeOutDuration);
     }
 
-    public void PlayStatusApply(AudioClip clip)
+    public void PlayStatusApply(AudioClip clip, GameObject vfxPrefab = null, Transform target = null)
     {
-        if (clip == null || statusSfxSource == null) return;
-        PlayClip(statusSfxSource, ref activeStatusAudioRoutine, statusBaseVolume, clip, defaultStatusApplyDuration, defaultFadeOutDuration);
+        if (clip != null && statusSfxSource != null)
+        {
+            PlayClip(statusSfxSource, ref activeStatusAudioRoutine, statusBaseVolume, clip, defaultStatusApplyDuration, defaultFadeOutDuration);
+        }
+
+        SpawnStatusVfx(vfxPrefab, target);
     }
 
-    public void PlayStatusTrigger(AudioClip clip, float maxDuration = -1f, float fadeOutDuration = -1f)
+    public void PlayStatusTrigger(AudioClip clip, float maxDuration = -1f, float fadeOutDuration = -1f, GameObject vfxPrefab = null, Transform target = null)
     {
-        if (clip == null || statusSfxSource == null) return;
-        float duration = maxDuration >= 0f ? maxDuration : defaultStatusTriggerDuration;
-        float fade = fadeOutDuration >= 0f ? fadeOutDuration : defaultFadeOutDuration;
-        PlayClip(statusSfxSource, ref activeStatusAudioRoutine, statusBaseVolume, clip, duration, fade);
+        if (clip != null && statusSfxSource != null)
+        {
+            float duration = maxDuration >= 0f ? maxDuration : defaultStatusTriggerDuration;
+            float fade = fadeOutDuration >= 0f ? fadeOutDuration : defaultFadeOutDuration;
+            PlayClip(statusSfxSource, ref activeStatusAudioRoutine, statusBaseVolume, clip, duration, fade);
+        }
+
+        SpawnStatusVfx(vfxPrefab, target);
+    }
+
+    private void SpawnStatusVfx(GameObject vfxPrefab, Transform target)
+    {
+        if (vfxPrefab == null || target == null) return;
+
+        Vector3 pos = ResolveVisualPosition(target);
+        GameObject vfx = vfxParent != null
+            ? Instantiate(vfxPrefab, vfxParent)
+            : Instantiate(vfxPrefab, pos, Quaternion.identity);
+
+        vfx.transform.position = pos;
+        Destroy(vfx, defaultVfxLifetime);
     }
 
     private void PlayClip(
@@ -3400,11 +3443,11 @@ public class StatusController : MonoBehaviour
         activeStatuses[def] = next;
 
         int applied = next - prev;
-        if (applied > 0 && def.applySfx != null)
+        if (applied > 0 && (def.applySfx != null || def.applyVfxPrefab != null))
         {
             if (cachedFX == null) cachedFX = FindFirstObjectByType<CombatFX>();
-            if (cachedFX != null) cachedFX.PlayStatusApply(def.applySfx);
-            else AudioManager.Instance?.PlaySFX(def.applySfx);
+            if (cachedFX != null) cachedFX.PlayStatusApply(def.applySfx, def.applyVfxPrefab, transform);
+            else if (def.applySfx != null) AudioManager.Instance?.PlaySFX(def.applySfx);
         }
 
         string colorHex = ColorUtility.ToHtmlStringRGB(def.displayColor);
@@ -3579,11 +3622,11 @@ public class StatusController : MonoBehaviour
         float maxDuration,
         float fadeOutDuration)
     {
-        if (def.triggerSfx != null)
+        if (def.triggerSfx != null || def.triggerVfxPrefab != null)
         {
             if (fx == null) fx = FindFirstObjectByType<CombatFX>();
-            if (fx != null) fx.PlayStatusTrigger(def.triggerSfx, maxDuration, fadeOutDuration);
-            else AudioManager.Instance?.PlaySFX(def.triggerSfx);
+            if (fx != null) fx.PlayStatusTrigger(def.triggerSfx, maxDuration, fadeOutDuration, def.triggerVfxPrefab, owner.transform);
+            else if (def.triggerSfx != null) AudioManager.Instance?.PlaySFX(def.triggerSfx);
         }
 
         if (def.clearAllOnTrigger)
@@ -3695,6 +3738,8 @@ public class StatusDefinition : ScriptableObject
     [Header("Feedback")]
     public AudioClip applySfx;
     public AudioClip triggerSfx;
+    public GameObject applyVfxPrefab;
+    public GameObject triggerVfxPrefab;
 
     public string GetFormattedTooltip(int currentStacks = 0)
     {

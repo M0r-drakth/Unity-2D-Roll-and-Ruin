@@ -317,6 +317,9 @@ public class UnitCombat : MonoBehaviour
     {
         if (CurrentHP <= 0)
         {
+            if (cachedFX == null) cachedFX = FindFirstObjectByType<CombatFX>();
+            cachedFX?.PlayDeath(isPlayer);
+
             CombatLog.Add($"<b><color=#FFD166>{UnitName} was defeated!</color></b>");
             OnUnitDied?.Invoke(this);
         }

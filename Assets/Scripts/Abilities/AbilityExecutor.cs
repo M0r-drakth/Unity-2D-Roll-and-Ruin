@@ -44,7 +44,8 @@ public static class AbilityExecutor
         {
             fx.PlayCast(ability, castDuration, fadeOutDuration, caster.transform);
 
-            if (ability.castSfx != null)
+            bool shouldWaitForCast = ability.projectilePrefab != null;
+            if (ability.castSfx != null && shouldWaitForCast)
             {
                 float actualCastWait = castDuration > 0f
                     ? Mathf.Min(ability.castSfx.length, castDuration)
