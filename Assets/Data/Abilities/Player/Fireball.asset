@@ -21,7 +21,7 @@ MonoBehaviour:
   hitSfx: {fileID: 8300000, guid: 1e92f8ecb0ca270418e160d12c78ede7, type: 3}
   hitVfxPrefab: {fileID: 6902542119776448198, guid: 5ee8cd2a475e8814ca3bfc908f84a2bb, type: 3}
   projectilePrefab: {fileID: 4622570358955832316, guid: cf6ca4bc9e0146f44873db91ead64b22, type: 3}
-  projectileSpeed: 3500
+  projectileSpeed: 4500
   projectileArc: 0
   diceRequirement: 2
   minDieValue: 1
