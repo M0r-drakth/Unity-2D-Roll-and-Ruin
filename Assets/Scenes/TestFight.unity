@@ -629,7 +629,7 @@ MonoBehaviour:
   diceTray: {fileID: 2045476720}
   actionCardSpawner: {fileID: 1867377257}
   endTurnButton: {fileID: 631581214}
-  actionDelay: 1
+  actionDelay: 0.8
   betweenTurnsDelay: 0.8
   turnStartDelay: 1.2
   endScreenDelay: 1.2
@@ -769,6 +769,11 @@ MonoBehaviour:
   sfxSource: {fileID: 231550163}
   statusSfxSource: {fileID: 0}
   defaultVfxLifetime: 2
+  vfxParent: {fileID: 1198896853}
+  playerVisual: {fileID: 1957383425}
+  playerVfxOffset: {x: 0, y: 170, z: 0}
+  enemyVisual: {fileID: 1940465228}
+  enemyVfxOffset: {x: 0, y: 170, z: 0}
   blockedSfx: {fileID: 8300000, guid: d083d26d6a283054db23beca2f3e92ef, type: 3}
 --- !u!1 &243820021
 GameObject:
@@ -882,11 +887,11 @@ MonoBehaviour:
   m_Content: {fileID: 991758904}
   m_Horizontal: 0
   m_Vertical: 1
-  m_MovementType: 1
+  m_MovementType: 2
   m_Elasticity: 0.1
   m_Inertia: 1
   m_DecelerationRate: 0.135
-  m_ScrollSensitivity: 1
+  m_ScrollSensitivity: 40
   m_Viewport: {fileID: 2143550823}
   m_HorizontalScrollbar: {fileID: 0}
   m_VerticalScrollbar: {fileID: 0}
@@ -1725,7 +1730,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 320, y: 40}
+  m_SizeDelta: {x: 320, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &528378953
 MonoBehaviour:
@@ -3489,7 +3494,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 320, y: 40}
+  m_SizeDelta: {x: 320, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &984728053
 MonoBehaviour:
@@ -3673,6 +3678,7 @@ RectTransform:
   - {fileID: 1331440219}
   - {fileID: 1509561775}
   - {fileID: 370529470}
+  - {fileID: 1198896853}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -3765,7 +3771,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 185}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &991758905
 MonoBehaviour:
@@ -3874,7 +3880,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 991758903}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
   m_Name: 
@@ -4192,6 +4198,41 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &1198896852
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1198896853}
+  m_Layer: 5
+  m_Name: VFXLayer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1198896853
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1198896852}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 990916647}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1240802698
 GameObject:
   m_ObjectHideFlags: 0
@@ -5081,7 +5122,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d4e834dbbe157aa45b35bfa891a0011c, type: 2}
   - {fileID: 11400000, guid: 660a385ff73db034e833083d2c04680e, type: 2}
   - {fileID: 11400000, guid: 8354d4b3c38c04d4bad0a507ba3ba2ac, type: 2}
-  - {fileID: 11400000, guid: 97fec506448f50d4a8bfc24569abc894, type: 2}
   actionCardPrefab: {fileID: 4505251063858298258, guid: c932d33b8725e294cafa0e2b6c437199, type: 3}
   cardsContainer: {fileID: 1867377255}
 --- !u!1 &1910046615
@@ -5814,7 +5854,7 @@ GameObject:
   - component: {fileID: 2143550823}
   - component: {fileID: 2143550824}
   m_Layer: 5
-  m_Name: LogMask
+  m_Name: CombatLogMask
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

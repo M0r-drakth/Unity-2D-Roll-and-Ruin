@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatusDefinition
   id: regeneration
   displayName: Regeneration
-  tooltipDescription: At the start of your turn, heals HP equal to stacks, then decreases by {decay}.
+  tooltipDescription: At the start of your turn, heals {heal} HP per stack, then decreases by {decay}.
   displayColor: {r: 0.5254902, g: 0.654902, b: 0.5372549, a: 1}
   icon: {fileID: 21300000, guid: 614091e99b4e5654aa8e3a3db413c551, type: 3}
   maxStacks: 0
@@ -23,7 +23,7 @@ MonoBehaviour:
   triggerTiming: 0
   damagePerStack: 0
   damageType: 1
-  healPerStack: 1
+  healPerStack: 2
   decayPerTrigger: 2
   clearAllOnTrigger: 0
   outgoingDamageMultiplier: 1

@@ -57,12 +57,41 @@ public static class AbilityExecutor
 
         if (caster == null || caster.IsDead) yield break;
 
+        // Lot pocisku od rzucającego do celu przed zadaniem obrażeń i efektem trafienia
+        if (fx != null && ability.projectilePrefab != null)
+        {
+            UnitCombat projectileTarget = GetPrimaryTarget(ability, caster, target);
+            if (projectileTarget != null)
+            {
+                yield return fx.PlayProjectileRoutine(ability, caster.transform, projectileTarget.transform);
+            }
+        }
+
+        if (caster == null || caster.IsDead) yield break;
+
         UnitCombat primaryHitTarget = ExecuteAllEffects(ability, caster, target, dieValue, calculatedPowerOverride, statusStacksOverride);
 
         if (fx != null)
         {
             fx.PlayHit(ability, primaryHitTarget != null ? primaryHitTarget.transform : caster.transform, hitDuration, fadeOutDuration);
         }
+    }
+
+    private static UnitCombat GetPrimaryTarget(AbilityDefinition ability, UnitCombat caster, UnitCombat target)
+    {
+        UnitCombat primaryHitTarget = null;
+
+        foreach (var effect in ability.effects)
+        {
+            if (effect == null) continue;
+            UnitCombat effectTarget = effect.applyToSelf ? caster : target;
+            if (primaryHitTarget == null || !effect.applyToSelf)
+            {
+                primaryHitTarget = effectTarget;
+            }
+        }
+
+        return primaryHitTarget != null ? primaryHitTarget : target;
     }
 
     private static void LogAbilityUse(AbilityDefinition ability, UnitCombat caster)

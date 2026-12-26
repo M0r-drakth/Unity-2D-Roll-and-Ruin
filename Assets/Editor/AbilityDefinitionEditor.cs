@@ -23,6 +23,16 @@ public class AbilityDefinitionEditor : Editor
         EditorGUILayout.PropertyField(serializedObject.FindProperty("hitSfx"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("hitVfxPrefab"));
 
+        // Projectile VFX (Optional)
+        EditorGUILayout.Space(4f);
+        var projectileProp = serializedObject.FindProperty("projectilePrefab");
+        EditorGUILayout.PropertyField(projectileProp);
+        if (projectileProp.objectReferenceValue != null)
+        {
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("projectileSpeed"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("projectileArc"));
+        }
+
         EditorGUILayout.Space(8f);
 
         // Dice Requirements

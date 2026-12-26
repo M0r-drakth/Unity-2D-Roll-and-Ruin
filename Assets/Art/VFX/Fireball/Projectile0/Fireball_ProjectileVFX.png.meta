@@ -1,0 +1,455 @@
+fileFormatVersion: 2
+guid: 9a11a154983a06d4699c5847db873202
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2704191209198632467
+    second: Fireball_ProjectileVFX_0
+  - first:
+      213: 125088490152259838
+    second: Fireball_ProjectileVFX_1
+  - first:
+      213: -6322207545900432600
+    second: Fireball_ProjectileVFX_2
+  - first:
+      213: -8583937523289160375
+    second: Fireball_ProjectileVFX_3
+  - first:
+      213: 4549035812960883761
+    second: Fireball_ProjectileVFX_4
+  - first:
+      213: 2789536598765731672
+    second: Fireball_ProjectileVFX_5
+  - first:
+      213: 2783646945924662286
+    second: Fireball_ProjectileVFX_6
+  - first:
+      213: 5679921725867024425
+    second: Fireball_ProjectileVFX_7
+  - first:
+      213: 6966720549979724734
+    second: Fireball_ProjectileVFX_8
+  - first:
+      213: 5210008431293557482
+    second: Fireball_ProjectileVFX_9
+  - first:
+      213: 2494709149473404734
+    second: Fireball_ProjectileVFX_10
+  - first:
+      213: 6783466508233575953
+    second: Fireball_ProjectileVFX_11
+  - first:
+      213: -2858101375210008237
+    second: Fireball_ProjectileVFX_12
+  - first:
+      213: 6729994594502632710
+    second: Fireball_ProjectileVFX_13
+  - first:
+      213: 1090665542310579137
+    second: Fireball_ProjectileVFX_14
+  - first:
+      213: 6855120538633476978
+    second: Fireball_ProjectileVFX_15
+  - first:
+      213: 2360459037468304611
+    second: Fireball_ProjectileVFX_16
+  - first:
+      213: -1484669201567258685
+    second: Fireball_ProjectileVFX_17
+  - first:
+      213: 6919944192262504574
+    second: Fireball_ProjectileVFX_18
+  - first:
+      213: 8898701232160440671
+    second: Fireball_ProjectileVFX_19
+  - first:
+      213: -5691587805866902983
+    second: Fireball_ProjectileVFX_20
+  - first:
+      213: 1148531241651776788
+    second: Fireball_ProjectileVFX_21
+  - first:
+      213: -3079896579429471329
+    second: Fireball_ProjectileVFX_22
+  - first:
+      213: -5873773452420137846
+    second: Fireball_ProjectileVFX_23
+  - first:
+      213: 5342271248719031300
+    second: Fireball_ProjectileVFX_24
+  - first:
+      213: -1764167350945040770
+    second: Fireball_ProjectileVFX_25
+  - first:
+      213: 1290985611720910369
+    second: Fireball_ProjectileVFX_26
+  - first:
+      213: -2120868732056601722
+    second: Fireball_ProjectileVFX_27
+  - first:
+      213: 4651197941237783454
+    second: Fireball_ProjectileVFX_28
+  - first:
+      213: 7357124393802406688
+    second: Fireball_ProjectileVFX_29
+  - first:
+      213: -5355717264036562060
+    second: Fireball_ProjectileVFX_30
+  - first:
+      213: -8872283403471202358
+    second: Fireball_ProjectileVFX_31
+  - first:
+      213: -578147385472852131
+    second: Fireball_ProjectileVFX_32
+  - first:
+      213: 8714000666781243305
+    second: Fireball_ProjectileVFX_33
+  - first:
+      213: -7894529566926670707
+    second: Fireball_ProjectileVFX_34
+  - first:
+      213: -2785190362878190384
+    second: Fireball_ProjectileVFX_35
+  - first:
+      213: -910668746687583300
+    second: Fireball_ProjectileVFX_36
+  - first:
+      213: 2983215034575911082
+    second: Fireball_ProjectileVFX_37
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 1
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Fireball_ProjectileVFX_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1366
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de14bf23c68c87ad0800000000000000
+      internalID: -2704191209198632467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_ProjectileVFX_1
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 1366
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef0f30da1576cb100800000000000000
+      internalID: 125088490152259838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_ProjectileVFX_2
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 1366
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8238f46cbb10348a0800000000000000
+      internalID: -6322207545900432600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_ProjectileVFX_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 684
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 945043e5d4abfd880800000000000000
+      internalID: -8583937523289160375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_ProjectileVFX_4
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 684
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 134501658fb612f30800000000000000
+      internalID: 4549035812960883761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_ProjectileVFX_5
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 684
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85ff169c1cc66b620800000000000000
+      internalID: 2789536598765731672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_ProjectileVFX_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e04c0ff162081a620800000000000000
+      internalID: 2783646945924662286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_ProjectileVFX_7
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 2
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 920e35657b223de40800000000000000
+      internalID: 5679921725867024425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_ProjectileVFX_8
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 2
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebb94fecd63cea060800000000000000
+      internalID: 6966720549979724734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 95f601410a42cfb47b3b90170f9541ac
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":3.0,"y":3.0},"gridSpriteSize":{"x":682.0,"y":682.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Fireball_ProjectileVFX_0: -2704191209198632467
+      Fireball_ProjectileVFX_1: 125088490152259838
+      Fireball_ProjectileVFX_2: -6322207545900432600
+      Fireball_ProjectileVFX_3: -8583937523289160375
+      Fireball_ProjectileVFX_4: 4549035812960883761
+      Fireball_ProjectileVFX_5: 2789536598765731672
+      Fireball_ProjectileVFX_6: 2783646945924662286
+      Fireball_ProjectileVFX_7: 5679921725867024425
+      Fireball_ProjectileVFX_8: 6966720549979724734
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

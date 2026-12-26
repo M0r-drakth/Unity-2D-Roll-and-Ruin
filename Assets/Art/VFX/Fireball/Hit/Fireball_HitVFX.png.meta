@@ -1,0 +1,668 @@
+fileFormatVersion: 2
+guid: 570537a2e1b0f8b4e8692049d890ddeb
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4593627570990969144
+    second: Fireball_HitVFX_0
+  - first:
+      213: 3912052410212802242
+    second: Fireball_HitVFX_1
+  - first:
+      213: 2087416754581792674
+    second: Fireball_HitVFX_2
+  - first:
+      213: -7527501702782128073
+    second: Fireball_HitVFX_3
+  - first:
+      213: 7550305928113997164
+    second: Fireball_HitVFX_4
+  - first:
+      213: 1425690878071672464
+    second: Fireball_HitVFX_5
+  - first:
+      213: -9118233414553612655
+    second: Fireball_HitVFX_6
+  - first:
+      213: -129630018420486510
+    second: Fireball_HitVFX_7
+  - first:
+      213: -6792209844565124104
+    second: Fireball_HitVFX_8
+  - first:
+      213: -8224950715270997940
+    second: Fireball_HitVFX_9
+  - first:
+      213: 2940675901163781785
+    second: Fireball_HitVFX_10
+  - first:
+      213: 761145654819586679
+    second: Fireball_HitVFX_11
+  - first:
+      213: 2812198398512212323
+    second: Fireball_HitVFX_12
+  - first:
+      213: 53345596505742708
+    second: Fireball_HitVFX_13
+  - first:
+      213: -8001067913507281814
+    second: Fireball_HitVFX_14
+  - first:
+      213: 2913456048247706560
+    second: Fireball_HitVFX_15
+  - first:
+      213: 4134027891793511375
+    second: Fireball_HitVFX_16
+  - first:
+      213: -7124662499320973905
+    second: Fireball_HitVFX_17
+  - first:
+      213: -5339966892925963208
+    second: Fireball_HitVFX_18
+  - first:
+      213: -3541515453048260862
+    second: Fireball_HitVFX_19
+  - first:
+      213: -3302827982655138316
+    second: Fireball_HitVFX_20
+  - first:
+      213: -7780827581073132968
+    second: Fireball_HitVFX_21
+  - first:
+      213: -6610099480761850520
+    second: Fireball_HitVFX_22
+  - first:
+      213: 5687180809141087819
+    second: Fireball_HitVFX_23
+  - first:
+      213: 5813376945292975747
+    second: Fireball_HitVFX_24
+  - first:
+      213: -1795956880635933302
+    second: Fireball_HitVFX_25
+  - first:
+      213: 4252830316124063384
+    second: Fireball_HitVFX_26
+  - first:
+      213: 992315548372664310
+    second: Fireball_HitVFX_27
+  - first:
+      213: -7246351006196663145
+    second: Fireball_HitVFX_28
+  - first:
+      213: -5543713755568617434
+    second: Fireball_HitVFX_29
+  - first:
+      213: 1027788028361223259
+    second: Fireball_HitVFX_30
+  - first:
+      213: -4510803402222531904
+    second: Fireball_HitVFX_31
+  - first:
+      213: 316711216358626520
+    second: Fireball_HitVFX_32
+  - first:
+      213: -299564774016053165
+    second: Fireball_HitVFX_33
+  - first:
+      213: -7136253105691670303
+    second: Fireball_HitVFX_34
+  - first:
+      213: -8593497232320470183
+    second: Fireball_HitVFX_35
+  - first:
+      213: -6525804030119557171
+    second: Fireball_HitVFX_36
+  - first:
+      213: -4645129721580420939
+    second: Fireball_HitVFX_37
+  - first:
+      213: 1398088347681569914
+    second: Fireball_HitVFX_38
+  - first:
+      213: 8714104770838516637
+    second: Fireball_HitVFX_39
+  - first:
+      213: -6336015171940238810
+    second: Fireball_HitVFX_40
+  - first:
+      213: 8016796703705381208
+    second: Fireball_HitVFX_41
+  - first:
+      213: 8807504839808065987
+    second: Fireball_HitVFX_42
+  - first:
+      213: -5518580759225841479
+    second: Fireball_HitVFX_43
+  - first:
+      213: 5459680012189458441
+    second: Fireball_HitVFX_44
+  - first:
+      213: 1197042206516935438
+    second: Fireball_HitVFX_45
+  - first:
+      213: -8701484647342890810
+    second: Fireball_HitVFX_46
+  - first:
+      213: 2076668797748243723
+    second: Fireball_HitVFX_47
+  - first:
+      213: -5369091316064332701
+    second: Fireball_HitVFX_48
+  - first:
+      213: -780469719920626596
+    second: Fireball_HitVFX_49
+  - first:
+      213: 2620891173859658661
+    second: Fireball_HitVFX_50
+  - first:
+      213: 2402712681111101167
+    second: Fireball_HitVFX_51
+  - first:
+      213: 2697806795267810790
+    second: Fireball_HitVFX_52
+  - first:
+      213: -7262096773626768273
+    second: Fireball_HitVFX_53
+  - first:
+      213: 4940761200308060048
+    second: Fireball_HitVFX_54
+  - first:
+      213: -4297000226684811973
+    second: Fireball_HitVFX_55
+  - first:
+      213: 8383518517071082245
+    second: Fireball_HitVFX_56
+  - first:
+      213: 827995373127843044
+    second: Fireball_HitVFX_57
+  - first:
+      213: 6459508473609274330
+    second: Fireball_HitVFX_58
+  - first:
+      213: -820944859130411059
+    second: Fireball_HitVFX_59
+  - first:
+      213: 5986184786732177818
+    second: Fireball_HitVFX_60
+  - first:
+      213: -1460143724693529560
+    second: Fireball_HitVFX_61
+  - first:
+      213: -6505092061123523468
+    second: Fireball_HitVFX_62
+  - first:
+      213: -1084570972629740554
+    second: Fireball_HitVFX_63
+  - first:
+      213: -3618122016751362368
+    second: Fireball_HitVFX_64
+  - first:
+      213: -1847590793648706791
+    second: Fireball_HitVFX_65
+  - first:
+      213: 4908164766126678
+    second: Fireball_HitVFX_66
+  - first:
+      213: -7122332842789103821
+    second: Fireball_HitVFX_67
+  - first:
+      213: -850899725175157769
+    second: Fireball_HitVFX_68
+  - first:
+      213: 1413768071359954954
+    second: Fireball_HitVFX_69
+  - first:
+      213: -6585340176294852927
+    second: Fireball_HitVFX_70
+  - first:
+      213: -2826653700084281118
+    second: Fireball_HitVFX_71
+  - first:
+      213: -7901593516053168436
+    second: Fireball_HitVFX_72
+  - first:
+      213: -7713156872394499884
+    second: Fireball_HitVFX_73
+  - first:
+      213: 5356577099353529157
+    second: Fireball_HitVFX_74
+  - first:
+      213: 6817978422576497183
+    second: Fireball_HitVFX_75
+  - first:
+      213: -8188445597218849171
+    second: Fireball_HitVFX_76
+  - first:
+      213: -7085855036212760629
+    second: Fireball_HitVFX_77
+  - first:
+      213: 1552574557758803636
+    second: Fireball_HitVFX_78
+  - first:
+      213: 1897977871521351000
+    second: Fireball_HitVFX_79
+  - first:
+      213: 3513859050028243513
+    second: Fireball_HitVFX_80
+  - first:
+      213: 1588488751050805967
+    second: Fireball_HitVFX_81
+  - first:
+      213: 8941055385490235716
+    second: Fireball_HitVFX_82
+  - first:
+      213: 8630650916739154375
+    second: Fireball_HitVFX_83
+  - first:
+      213: 1567097083468695988
+    second: Fireball_HitVFX_84
+  - first:
+      213: 2698453882952193046
+    second: Fireball_HitVFX_85
+  - first:
+      213: -2344324347335965555
+    second: Fireball_HitVFX_86
+  - first:
+      213: -161891566877873015
+    second: Fireball_HitVFX_87
+  - first:
+      213: -2033266560775937722
+    second: Fireball_HitVFX_88
+  - first:
+      213: -8955069889184679719
+    second: Fireball_HitVFX_89
+  - first:
+      213: -376427367277849998
+    second: Fireball_HitVFX_90
+  - first:
+      213: 2137385695874875581
+    second: Fireball_HitVFX_91
+  - first:
+      213: -8413540431346230995
+    second: Fireball_HitVFX_92
+  - first:
+      213: -3734172586157932064
+    second: Fireball_HitVFX_93
+  - first:
+      213: -996961701870983904
+    second: Fireball_HitVFX_94
+  - first:
+      213: 6281431281428588858
+    second: Fireball_HitVFX_95
+  - first:
+      213: 340959740609771476
+    second: Fireball_HitVFX_96
+  - first:
+      213: 8228515183120829687
+    second: Fireball_HitVFX_97
+  - first:
+      213: -4815895735238205645
+    second: Fireball_HitVFX_98
+  - first:
+      213: -2471747003914392818
+    second: Fireball_HitVFX_99
+  - first:
+      213: -3375463917912790383
+    second: Fireball_HitVFX_100
+  - first:
+      213: -6373997783664777123
+    second: Fireball_HitVFX_101
+  - first:
+      213: 4866832108750068334
+    second: Fireball_HitVFX_102
+  - first:
+      213: -3515262719889203240
+    second: Fireball_HitVFX_103
+  - first:
+      213: -2963259581361442598
+    second: Fireball_HitVFX_104
+  - first:
+      213: 4440428866960278766
+    second: Fireball_HitVFX_105
+  - first:
+      213: 3834218452684948745
+    second: Fireball_HitVFX_106
+  - first:
+      213: -4017029087474768420
+    second: Fireball_HitVFX_107
+  - first:
+      213: -8143064356657697206
+    second: Fireball_HitVFX_108
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 1
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Fireball_HitVFX_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1366
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ce84a0ff082040c0800000000000000
+      internalID: -4593627570990969144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_HitVFX_1
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 1366
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ced17da0f66a4630800000000000000
+      internalID: 3912052410212802242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_HitVFX_2
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 1366
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a7eb0b8a7ef7fc10800000000000000
+      internalID: 2087416754581792674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_HitVFX_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 684
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 730f58f6511f88790800000000000000
+      internalID: -7527501702782128073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_HitVFX_4
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 684
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c65c2c60d3318c860800000000000000
+      internalID: 7550305928113997164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_HitVFX_5
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 684
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09e0afacc4219c310800000000000000
+      internalID: 1425690878071672464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_HitVFX_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19e4f6a1507857180800000000000000
+      internalID: -9118233414553612655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_HitVFX_7
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 2
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29ec1df5f26733ef0800000000000000
+      internalID: -129630018420486510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fireball_HitVFX_8
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 2
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fbd8ce02293db1a0800000000000000
+      internalID: -6792209844565124104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 3ce3b89ecaefcdc41a70a42f39d1e9dd
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":3.0,"y":3.0},"gridSpriteSize":{"x":682.0,"y":682.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Fireball_HitVFX_0: -4593627570990969144
+      Fireball_HitVFX_1: 3912052410212802242
+      Fireball_HitVFX_2: 2087416754581792674
+      Fireball_HitVFX_3: -7527501702782128073
+      Fireball_HitVFX_4: 7550305928113997164
+      Fireball_HitVFX_5: 1425690878071672464
+      Fireball_HitVFX_6: -9118233414553612655
+      Fireball_HitVFX_7: -129630018420486510
+      Fireball_HitVFX_8: -6792209844565124104
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

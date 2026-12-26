@@ -7,6 +7,18 @@ public class CombatFX : MonoBehaviour
     [SerializeField] private AudioSource statusSfxSource;
     [SerializeField] private float defaultVfxLifetime = 2f;
 
+    [Header("VFX Parent & Anchors (Canvas UI)")]
+    [Tooltip("Parent Transform for UI projectiles/VFX. If empty, the first Canvas in the scene is used.")]
+    [SerializeField] private Transform vfxParent;
+    [Tooltip("Visual UI Transform of the player (e.g. PlayerVisual).")]
+    [SerializeField] private Transform playerVisual;
+    [Tooltip("Position offset (in Canvas pixels) from PlayerVisual where projectiles/VFX spawn or hit.")]
+    [SerializeField] private Vector3 playerVfxOffset = new Vector3(0f, 120f, 0f);
+    [Tooltip("Visual UI Transform of the enemy (e.g. EnemyVisual).")]
+    [SerializeField] private Transform enemyVisual;
+    [Tooltip("Position offset (in Canvas pixels) from EnemyVisual where projectiles/VFX spawn or hit.")]
+    [SerializeField] private Vector3 enemyVfxOffset = new Vector3(0f, 120f, 0f);
+
     [Header("General Combat SFX")]
     [SerializeField] private AudioClip blockedSfx;
 
@@ -44,6 +56,15 @@ public class CombatFX : MonoBehaviour
         }
 
         statusBaseVolume = statusSfxSource.volume;
+
+        if (vfxParent == null)
+        {
+            Canvas canvas = FindFirstObjectByType<Canvas>();
+            if (canvas != null)
+            {
+                vfxParent = canvas.transform;
+            }
+        }
     }
 
     public void ConfigureStatusAudio(float applyDuration, float triggerDuration, float fadeOutDuration)
@@ -59,6 +80,41 @@ public class CombatFX : MonoBehaviour
         PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, ability.castSfx, maxDuration, fadeOutDuration);
     }
 
+    private Vector3 ResolveVisualPosition(Transform unitTransform)
+    {
+        if (unitTransform == null) return Vector3.zero;
+
+        if (unitTransform.name.Contains("Player") && playerVisual != null)
+            return playerVisual.position + playerVfxOffset;
+
+        if (unitTransform.name.Contains("Enemy") && enemyVisual != null)
+            return enemyVisual.position + enemyVfxOffset;
+
+        return unitTransform.position;
+    }
+
+    public IEnumerator PlayProjectileRoutine(AbilityDefinition ability, Transform from, Transform to)
+    {
+        if (ability == null || ability.projectilePrefab == null || from == null || to == null)
+            yield break;
+
+        Vector3 startPos = ResolveVisualPosition(from);
+        Vector3 endPos = ResolveVisualPosition(to);
+
+        bool hit = false;
+        ProjectileVFX instance = vfxParent != null
+            ? Instantiate(ability.projectilePrefab, vfxParent)
+            : Instantiate(ability.projectilePrefab, startPos, Quaternion.identity);
+
+        instance.transform.position = startPos;
+        instance.Launch(startPos, endPos, ability.projectileSpeed, ability.projectileArc, () => hit = true);
+
+        while (!hit)
+        {
+            yield return null;
+        }
+    }
+
     public void PlayHit(AbilityDefinition ability, Transform target, float maxDuration = 0f, float fadeOutDuration = 0f)
     {
         if (ability == null) return;
@@ -70,7 +126,12 @@ public class CombatFX : MonoBehaviour
 
         if (ability.hitVfxPrefab != null && target != null)
         {
-            GameObject vfx = Instantiate(ability.hitVfxPrefab, target.position, Quaternion.identity);
+            Vector3 hitPos = ResolveVisualPosition(target);
+            GameObject vfx = vfxParent != null
+                ? Instantiate(ability.hitVfxPrefab, vfxParent)
+                : Instantiate(ability.hitVfxPrefab, hitPos, Quaternion.identity);
+
+            vfx.transform.position = hitPos;
             Destroy(vfx, defaultVfxLifetime);
         }
     }
@@ -81,18 +142,39 @@ public class CombatFX : MonoBehaviour
         PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, blockedSfx, maxDuration, fadeOutDuration);
     }
 
-    public void PlayStatusApply(AudioClip clip)
+    public void PlayStatusApply(AudioClip clip, GameObject vfxPrefab = null, Transform target = null)
     {
-        if (clip == null || statusSfxSource == null) return;
-        PlayClip(statusSfxSource, ref activeStatusAudioRoutine, statusBaseVolume, clip, defaultStatusApplyDuration, defaultFadeOutDuration);
+        if (clip != null && statusSfxSource != null)
+        {
+            PlayClip(statusSfxSource, ref activeStatusAudioRoutine, statusBaseVolume, clip, defaultStatusApplyDuration, defaultFadeOutDuration);
+        }
+
+        SpawnStatusVfx(vfxPrefab, target);
     }
 
-    public void PlayStatusTrigger(AudioClip clip, float maxDuration = -1f, float fadeOutDuration = -1f)
+    public void PlayStatusTrigger(AudioClip clip, float maxDuration = -1f, float fadeOutDuration = -1f, GameObject vfxPrefab = null, Transform target = null)
     {
-        if (clip == null || statusSfxSource == null) return;
-        float duration = maxDuration >= 0f ? maxDuration : defaultStatusTriggerDuration;
-        float fade = fadeOutDuration >= 0f ? fadeOutDuration : defaultFadeOutDuration;
-        PlayClip(statusSfxSource, ref activeStatusAudioRoutine, statusBaseVolume, clip, duration, fade);
+        if (clip != null && statusSfxSource != null)
+        {
+            float duration = maxDuration >= 0f ? maxDuration : defaultStatusTriggerDuration;
+            float fade = fadeOutDuration >= 0f ? fadeOutDuration : defaultFadeOutDuration;
+            PlayClip(statusSfxSource, ref activeStatusAudioRoutine, statusBaseVolume, clip, duration, fade);
+        }
+
+        SpawnStatusVfx(vfxPrefab, target);
+    }
+
+    private void SpawnStatusVfx(GameObject vfxPrefab, Transform target)
+    {
+        if (vfxPrefab == null || target == null) return;
+
+        Vector3 pos = ResolveVisualPosition(target);
+        GameObject vfx = vfxParent != null
+            ? Instantiate(vfxPrefab, vfxParent)
+            : Instantiate(vfxPrefab, pos, Quaternion.identity);
+
+        vfx.transform.position = pos;
+        Destroy(vfx, defaultVfxLifetime);
     }
 
     private void PlayClip(

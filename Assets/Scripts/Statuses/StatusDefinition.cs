@@ -43,6 +43,8 @@ public class StatusDefinition : ScriptableObject
     [Header("Feedback")]
     public AudioClip applySfx;
     public AudioClip triggerSfx;
+    public GameObject applyVfxPrefab;
+    public GameObject triggerVfxPrefab;
 
     public string GetFormattedTooltip(int currentStacks = 0)
     {

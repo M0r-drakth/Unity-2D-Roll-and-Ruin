@@ -171,6 +171,14 @@ public class AbilityDefinition : ScriptableObject
     [Tooltip("VFX prefab spawned on the target on hit.")]
     public GameObject hitVfxPrefab;
 
+    [Header("Projectile VFX (Optional)")]
+    [Tooltip("Optional projectile prefab that flies from caster to target before hit VFX/damage.")]
+    public ProjectileVFX projectilePrefab;
+    [Tooltip("How fast the projectile travels.")]
+    public float projectileSpeed = 12f;
+    [Tooltip("Arc height of the projectile (0 = straight line).")]
+    public float projectileArc = 0.5f;
+
     public DiceRequirementType diceRequirement = DiceRequirementType.Any;
     public int minDieValue = 1;
     public int maxDieValue = 6;

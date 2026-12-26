@@ -24,6 +24,16 @@ public class AbilityDefinitionEditor : Editor
         EditorGUILayout.PropertyField(serializedObject.FindProperty("hitSfx"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("hitVfxPrefab"));
 
+        // Projectile VFX (Optional)
+        EditorGUILayout.Space(4f);
+        var projectileProp = serializedObject.FindProperty("projectilePrefab");
+        EditorGUILayout.PropertyField(projectileProp);
+        if (projectileProp.objectReferenceValue != null)
+        {
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("projectileSpeed"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("projectileArc"));
+        }
+
         EditorGUILayout.Space(8f);
 
         // Dice Requirements
@@ -702,6 +712,14 @@ public class AbilityDefinition : ScriptableObject
     [Tooltip("VFX prefab spawned on the target on hit.")]
     public GameObject hitVfxPrefab;
 
+    [Header("Projectile VFX (Optional)")]
+    [Tooltip("Optional projectile prefab that flies from caster to target before hit VFX/damage.")]
+    public ProjectileVFX projectilePrefab;
+    [Tooltip("How fast the projectile travels.")]
+    public float projectileSpeed = 12f;
+    [Tooltip("Arc height of the projectile (0 = straight line).")]
+    public float projectileArc = 0.5f;
+
     public DiceRequirementType diceRequirement = DiceRequirementType.Any;
     public int minDieValue = 1;
     public int maxDieValue = 6;
@@ -929,12 +947,41 @@ public static class AbilityExecutor
 
         if (caster == null || caster.IsDead) yield break;
 
+        // Lot pocisku od rzucajÄ…cego do celu przed zadaniem obraĹĽeĹ„ i efektem trafienia
+        if (fx != null && ability.projectilePrefab != null)
+        {
+            UnitCombat projectileTarget = GetPrimaryTarget(ability, caster, target);
+            if (projectileTarget != null)
+            {
+                yield return fx.PlayProjectileRoutine(ability, caster.transform, projectileTarget.transform);
+            }
+        }
+
+        if (caster == null || caster.IsDead) yield break;
+
         UnitCombat primaryHitTarget = ExecuteAllEffects(ability, caster, target, dieValue, calculatedPowerOverride, statusStacksOverride);
 
         if (fx != null)
         {
             fx.PlayHit(ability, primaryHitTarget != null ? primaryHitTarget.transform : caster.transform, hitDuration, fadeOutDuration);
         }
+    }
+
+    private static UnitCombat GetPrimaryTarget(AbilityDefinition ability, UnitCombat caster, UnitCombat target)
+    {
+        UnitCombat primaryHitTarget = null;
+
+        foreach (var effect in ability.effects)
+        {
+            if (effect == null) continue;
+            UnitCombat effectTarget = effect.applyToSelf ? caster : target;
+            if (primaryHitTarget == null || !effect.applyToSelf)
+            {
+                primaryHitTarget = effectTarget;
+            }
+        }
+
+        return primaryHitTarget != null ? primaryHitTarget : target;
     }
 
     private static void LogAbilityUse(AbilityDefinition ability, UnitCombat caster)
@@ -2029,6 +2076,18 @@ public class CombatFX : MonoBehaviour
     [SerializeField] private AudioSource statusSfxSource;
     [SerializeField] private float defaultVfxLifetime = 2f;
 
+    [Header("VFX Parent & Anchors (Canvas UI)")]
+    [Tooltip("Parent Transform for UI projectiles/VFX. If empty, the first Canvas in the scene is used.")]
+    [SerializeField] private Transform vfxParent;
+    [Tooltip("Visual UI Transform of the player (e.g. PlayerVisual).")]
+    [SerializeField] private Transform playerVisual;
+    [Tooltip("Position offset (in Canvas pixels) from PlayerVisual where projectiles/VFX spawn or hit.")]
+    [SerializeField] private Vector3 playerVfxOffset = new Vector3(0f, 120f, 0f);
+    [Tooltip("Visual UI Transform of the enemy (e.g. EnemyVisual).")]
+    [SerializeField] private Transform enemyVisual;
+    [Tooltip("Position offset (in Canvas pixels) from EnemyVisual where projectiles/VFX spawn or hit.")]
+    [SerializeField] private Vector3 enemyVfxOffset = new Vector3(0f, 120f, 0f);
+
     [Header("General Combat SFX")]
     [SerializeField] private AudioClip blockedSfx;
 
@@ -2066,6 +2125,15 @@ public class CombatFX : MonoBehaviour
         }
 
         statusBaseVolume = statusSfxSource.volume;
+
+        if (vfxParent == null)
+        {
+            Canvas canvas = FindFirstObjectByType<Canvas>();
+            if (canvas != null)
+            {
+                vfxParent = canvas.transform;
+            }
+        }
     }
 
     public void ConfigureStatusAudio(float applyDuration, float triggerDuration, float fadeOutDuration)
@@ -2081,6 +2149,41 @@ public class CombatFX : MonoBehaviour
         PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, ability.castSfx, maxDuration, fadeOutDuration);
     }
 
+    private Vector3 ResolveVisualPosition(Transform unitTransform)
+    {
+        if (unitTransform == null) return Vector3.zero;
+
+        if (unitTransform.name.Contains("Player") && playerVisual != null)
+            return playerVisual.position + playerVfxOffset;
+
+        if (unitTransform.name.Contains("Enemy") && enemyVisual != null)
+            return enemyVisual.position + enemyVfxOffset;
+
+        return unitTransform.position;
+    }
+
+    public IEnumerator PlayProjectileRoutine(AbilityDefinition ability, Transform from, Transform to)
+    {
+        if (ability == null || ability.projectilePrefab == null || from == null || to == null)
+            yield break;
+
+        Vector3 startPos = ResolveVisualPosition(from);
+        Vector3 endPos = ResolveVisualPosition(to);
+
+        bool hit = false;
+        ProjectileVFX instance = vfxParent != null
+            ? Instantiate(ability.projectilePrefab, vfxParent)
+            : Instantiate(ability.projectilePrefab, startPos, Quaternion.identity);
+
+        instance.transform.position = startPos;
+        instance.Launch(startPos, endPos, ability.projectileSpeed, ability.projectileArc, () => hit = true);
+
+        while (!hit)
+        {
+            yield return null;
+        }
+    }
+
     public void PlayHit(AbilityDefinition ability, Transform target, float maxDuration = 0f, float fadeOutDuration = 0f)
     {
         if (ability == null) return;
@@ -2092,7 +2195,12 @@ public class CombatFX : MonoBehaviour
 
         if (ability.hitVfxPrefab != null && target != null)
         {
-            GameObject vfx = Instantiate(ability.hitVfxPrefab, target.position, Quaternion.identity);
+            Vector3 hitPos = ResolveVisualPosition(target);
+            GameObject vfx = vfxParent != null
+                ? Instantiate(ability.hitVfxPrefab, vfxParent)
+                : Instantiate(ability.hitVfxPrefab, hitPos, Quaternion.identity);
+
+            vfx.transform.position = hitPos;
             Destroy(vfx, defaultVfxLifetime);
         }
     }
@@ -3185,6 +3293,53 @@ public class EnemyDefinition : ScriptableObject
     public List<ReactivePassive> reactivePassives = new List<ReactivePassive>();
 }
 
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\FX\ProjectileVFX.cs ===
+using System;
+using System.Collections;
+using UnityEngine;
+
+public class ProjectileVFX : MonoBehaviour
+{
+    public void Launch(Vector3 startPos, Vector3 targetPos, float speed, float arcHeight, Action onHit)
+    {
+        StartCoroutine(MoveRoutine(startPos, targetPos, speed, arcHeight, onHit));
+    }
+
+    private IEnumerator MoveRoutine(Vector3 start, Vector3 target, float speed, float arcHeight, Action onHit)
+    {
+        float distance = Vector3.Distance(start, target);
+        float duration = distance / Mathf.Max(speed, 0.1f);
+        float elapsed = 0f;
+
+        transform.position = start;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+
+            // Pozycja liniowa + lekki łuk w górę
+            Vector3 currentPos = Vector3.Lerp(start, target, t);
+            currentPos.y += Mathf.Sin(t * Mathf.PI) * arcHeight;
+
+            // Obracanie pocisku w stronę lotu (dla 2D)
+            Vector3 dir = currentPos - transform.position;
+            if (dir.sqrMagnitude > 0.0001f)
+            {
+                float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+                transform.rotation = Quaternion.Euler(0f, 0f, angle);
+            }
+
+            transform.position = currentPos;
+            yield return null;
+        }
+
+        transform.position = target;
+        onHit?.Invoke();
+        Destroy(gameObject);
+    }
+}
+
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Statuses\StatusController.cs ===
 using System;
 using System.Collections;
@@ -3714,6 +3869,7 @@ public class BattleHUD : MonoBehaviour
     [Header("Player UI")]
     [SerializeField] private TextMeshProUGUI playerStatsText;
     [SerializeField] private Slider playerHPBar;
+    [SerializeField] private DelayedHPBar playerDelayedHPBar;
     [SerializeField] private GameObject playerArmorBadge;
     [SerializeField] private TextMeshProUGUI playerArmorText;
 
@@ -3721,6 +3877,7 @@ public class BattleHUD : MonoBehaviour
     [SerializeField] private TextMeshProUGUI enemyStatsText;
     [SerializeField] private TextMeshProUGUI enemyIntentText;
     [SerializeField] private Slider enemyHPBar;
+    [SerializeField] private DelayedHPBar enemyDelayedHPBar;
     [SerializeField] private GameObject enemyArmorBadge;
     [SerializeField] private TextMeshProUGUI enemyArmorText;
 
@@ -3827,7 +3984,11 @@ public class BattleHUD : MonoBehaviour
             playerStatsText.text = $"{playerUnit.UnitName}\nHP: {playerUnit.CurrentHP}/{playerUnit.MaxHP}";
         }
 
-        if (playerHPBar != null)
+        if (playerDelayedHPBar != null)
+        {
+            playerDelayedHPBar.SetHP(playerUnit.CurrentHP, playerUnit.MaxHP);
+        }
+        else if (playerHPBar != null)
         {
             playerHPBar.maxValue = playerUnit.MaxHP;
             playerHPBar.value = playerUnit.CurrentHP;
@@ -3840,7 +4001,7 @@ public class BattleHUD : MonoBehaviour
 
         if (playerArmorText != null)
         {
-            playerArmorText.text = $"ARMOR: {playerUnit.CurrentArmor}";
+            playerArmorText.text = playerUnit.CurrentArmor.ToString();
         }
 
         RefreshStatusIcons(playerStatuses, playerStatusesContainer);
@@ -3855,7 +4016,11 @@ public class BattleHUD : MonoBehaviour
             enemyStatsText.text = $"{enemyUnit.UnitName}\nHP: {enemyUnit.CurrentHP}/{enemyUnit.MaxHP}";
         }
 
-        if (enemyHPBar != null)
+        if (enemyDelayedHPBar != null)
+        {
+            enemyDelayedHPBar.SetHP(enemyUnit.CurrentHP, enemyUnit.MaxHP);
+        }
+        else if (enemyHPBar != null)
         {
             enemyHPBar.maxValue = enemyUnit.MaxHP;
             enemyHPBar.value = enemyUnit.CurrentHP;
@@ -3868,7 +4033,7 @@ public class BattleHUD : MonoBehaviour
 
         if (enemyArmorText != null)
         {
-            enemyArmorText.text = $"ARMOR: {enemyUnit.CurrentArmor}";
+            enemyArmorText.text = enemyUnit.CurrentArmor.ToString();
         }
 
         RefreshStatusIcons(enemyStatuses, enemyStatusesContainer);
@@ -4062,6 +4227,75 @@ public class CombatLog : MonoBehaviour
         string dir = Path.Combine(Application.persistentDataPath, folderName);
         if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
         Application.OpenURL("file://" + dir);
+    }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\UI\DelayedHPBar.cs ===
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class DelayedHPBar : MonoBehaviour
+{
+    [SerializeField] private Slider mainSlider;
+    [SerializeField] private Image delayedFillImage;
+
+    [Header("Timing")]
+    [SerializeField] private float delayBeforeDrain = 0.35f;
+    [SerializeField] private float drainSpeed = 1.5f;
+
+    private Coroutine drainRoutine;
+    private float targetFill = 1f;
+
+    private void Awake()
+    {
+        if (mainSlider == null) mainSlider = GetComponent<Slider>();
+    }
+
+    public void SetHP(int currentHP, int maxHP, bool instant = false)
+    {
+        if (mainSlider == null) return;
+
+        mainSlider.maxValue = maxHP;
+        mainSlider.value = currentHP;
+
+        targetFill = maxHP > 0 ? Mathf.Clamp01((float)currentHP / maxHP) : 0f;
+
+        if (delayedFillImage == null) return;
+
+        // Przy resecie walki lub leczeniu biały pasek od razu dogania główny
+        if (instant || targetFill >= delayedFillImage.fillAmount)
+        {
+            if (drainRoutine != null)
+            {
+                StopCoroutine(drainRoutine);
+                drainRoutine = null;
+            }
+            delayedFillImage.fillAmount = targetFill;
+            return;
+        }
+
+        // Przy obrażeniach uruchamiamy opóźnione zjeżdżanie
+        if (drainRoutine != null) StopCoroutine(drainRoutine);
+        drainRoutine = StartCoroutine(DrainRoutine());
+    }
+
+    private IEnumerator DrainRoutine()
+    {
+        yield return new WaitForSeconds(delayBeforeDrain);
+
+        while (delayedFillImage.fillAmount > targetFill)
+        {
+            delayedFillImage.fillAmount = Mathf.MoveTowards(
+                delayedFillImage.fillAmount,
+                targetFill,
+                drainSpeed * Time.deltaTime
+            );
+            yield return null;
+        }
+
+        delayedFillImage.fillAmount = targetFill;
+        drainRoutine = null;
     }
 }
 

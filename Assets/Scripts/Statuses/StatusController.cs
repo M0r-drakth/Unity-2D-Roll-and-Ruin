@@ -57,11 +57,11 @@ public class StatusController : MonoBehaviour
         activeStatuses[def] = next;
 
         int applied = next - prev;
-        if (applied > 0 && def.applySfx != null)
+        if (applied > 0 && (def.applySfx != null || def.applyVfxPrefab != null))
         {
             if (cachedFX == null) cachedFX = FindFirstObjectByType<CombatFX>();
-            if (cachedFX != null) cachedFX.PlayStatusApply(def.applySfx);
-            else AudioManager.Instance?.PlaySFX(def.applySfx);
+            if (cachedFX != null) cachedFX.PlayStatusApply(def.applySfx, def.applyVfxPrefab, transform);
+            else if (def.applySfx != null) AudioManager.Instance?.PlaySFX(def.applySfx);
         }
 
         string colorHex = ColorUtility.ToHtmlStringRGB(def.displayColor);
@@ -236,11 +236,11 @@ public class StatusController : MonoBehaviour
         float maxDuration,
         float fadeOutDuration)
     {
-        if (def.triggerSfx != null)
+        if (def.triggerSfx != null || def.triggerVfxPrefab != null)
         {
             if (fx == null) fx = FindFirstObjectByType<CombatFX>();
-            if (fx != null) fx.PlayStatusTrigger(def.triggerSfx, maxDuration, fadeOutDuration);
-            else AudioManager.Instance?.PlaySFX(def.triggerSfx);
+            if (fx != null) fx.PlayStatusTrigger(def.triggerSfx, maxDuration, fadeOutDuration, def.triggerVfxPrefab, owner.transform);
+            else if (def.triggerSfx != null) AudioManager.Instance?.PlaySFX(def.triggerSfx);
         }
 
         if (def.clearAllOnTrigger)
