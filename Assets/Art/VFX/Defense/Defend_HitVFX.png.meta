@@ -1,0 +1,620 @@
+fileFormatVersion: 2
+guid: f082149f63ed8574ca42e0046a67b32c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 878936653045921501
+    second: Defense_HitVFX_0
+  - first:
+      213: -5778433494149679732
+    second: Defense_HitVFX_1
+  - first:
+      213: -1417819349116514102
+    second: Defense_HitVFX_2
+  - first:
+      213: -6960985699292938457
+    second: Defense_HitVFX_3
+  - first:
+      213: -7691093207499207018
+    second: Defense_HitVFX_4
+  - first:
+      213: -3974848871402644120
+    second: Defense_HitVFX_5
+  - first:
+      213: -127830867282185113
+    second: Defense_HitVFX_6
+  - first:
+      213: -1246649364268550653
+    second: Defense_HitVFX_7
+  - first:
+      213: -3327454424061619036
+    second: Defense_HitVFX_8
+  - first:
+      213: 7861135142742383479
+    second: Defense_HitVFX_9
+  - first:
+      213: -1275168809525086963
+    second: Defense_HitVFX_10
+  - first:
+      213: 7820205968376637126
+    second: Defense_HitVFX_11
+  - first:
+      213: -7312773934969885357
+    second: Defense_HitVFX_12
+  - first:
+      213: -5298010488482878808
+    second: Defense_HitVFX_13
+  - first:
+      213: 8598096110842242805
+    second: Defense_HitVFX_14
+  - first:
+      213: -5003674811315698156
+    second: Defense_HitVFX_15
+  - first:
+      213: -7579955670033269435
+    second: Defense_HitVFX_16
+  - first:
+      213: 3226427549478371060
+    second: Defense_HitVFX_17
+  - first:
+      213: 2159527995152278478
+    second: Defense_HitVFX_18
+  - first:
+      213: -417849012445242497
+    second: Defense_HitVFX_19
+  - first:
+      213: -2940880539489875776
+    second: Defense_HitVFX_20
+  - first:
+      213: -1204121363833780255
+    second: Defense_HitVFX_21
+  - first:
+      213: -8960598464386739015
+    second: Defense_HitVFX_22
+  - first:
+      213: 8895467780279261745
+    second: Defense_HitVFX_23
+  - first:
+      213: 3920039814030359351
+    second: Defense_HitVFX_24
+  - first:
+      213: -4429356078168416486
+    second: Defense_HitVFX_25
+  - first:
+      213: 363316683660343705
+    second: Defense_HitVFX_26
+  - first:
+      213: 9118380548546517295
+    second: Defense_HitVFX_27
+  - first:
+      213: -3733905537566862958
+    second: Defense_HitVFX_28
+  - first:
+      213: 163654668712314757
+    second: Defense_HitVFX_29
+  - first:
+      213: -4015026226074055821
+    second: Defense_HitVFX_30
+  - first:
+      213: 6037947338197184150
+    second: Defense_HitVFX_31
+  - first:
+      213: 5299200272901861042
+    second: Defense_HitVFX_32
+  - first:
+      213: 780385342995926920
+    second: Defense_HitVFX_33
+  - first:
+      213: 780434125095418209
+    second: Defense_HitVFX_34
+  - first:
+      213: -1063372996408507266
+    second: Defense_HitVFX_35
+  - first:
+      213: -6916384269551205489
+    second: Defense_HitVFX_36
+  - first:
+      213: -3635051697699331075
+    second: Defense_HitVFX_37
+  - first:
+      213: -3870428866806907642
+    second: Defense_HitVFX_38
+  - first:
+      213: 2653180011388060906
+    second: Defense_HitVFX_39
+  - first:
+      213: -4853892294418788534
+    second: Defense_HitVFX_40
+  - first:
+      213: 8446548392796072214
+    second: Defense_HitVFX_41
+  - first:
+      213: 8281142356748203559
+    second: Defense_HitVFX_42
+  - first:
+      213: -7894072654393814694
+    second: Defense_HitVFX_43
+  - first:
+      213: 2103174541707981014
+    second: Defense_HitVFX_44
+  - first:
+      213: 7614639100676342921
+    second: Defense_HitVFX_45
+  - first:
+      213: 8803458393867672829
+    second: Defense_HitVFX_46
+  - first:
+      213: -3154626066016231393
+    second: Defense_HitVFX_47
+  - first:
+      213: -976479753590761513
+    second: Defense_HitVFX_48
+  - first:
+      213: 9033369641345520694
+    second: Defense_HitVFX_49
+  - first:
+      213: 862896705804502717
+    second: Defense_HitVFX_50
+  - first:
+      213: 2580798191349154947
+    second: Defense_HitVFX_51
+  - first:
+      213: -8404778906529108838
+    second: Defense_HitVFX_52
+  - first:
+      213: -3217221542668023025
+    second: Defense_HitVFX_53
+  - first:
+      213: -5127909130971877656
+    second: Defense_HitVFX_54
+  - first:
+      213: -4620691914455633839
+    second: Defense_HitVFX_55
+  - first:
+      213: 2516647156720564349
+    second: Defense_HitVFX_56
+  - first:
+      213: -2188836009879019564
+    second: Defense_HitVFX_57
+  - first:
+      213: 7893137343261855512
+    second: Defense_HitVFX_58
+  - first:
+      213: 427041270985319375
+    second: Defense_HitVFX_59
+  - first:
+      213: -1105935344493526337
+    second: Defense_HitVFX_60
+  - first:
+      213: -5528922951991271139
+    second: Defense_HitVFX_61
+  - first:
+      213: 5176085408568028194
+    second: Defense_HitVFX_62
+  - first:
+      213: 3267257375622692806
+    second: Defense_HitVFX_63
+  - first:
+      213: 2090895785987560128
+    second: Defense_HitVFX_64
+  - first:
+      213: -3682652101332387676
+    second: Defense_HitVFX_65
+  - first:
+      213: -2219534166854438096
+    second: Defense_HitVFX_66
+  - first:
+      213: 5961765554656699246
+    second: Defense_HitVFX_67
+  - first:
+      213: -795776352406147840
+    second: Defense_HitVFX_68
+  - first:
+      213: 4762408460782548555
+    second: Defense_HitVFX_69
+  - first:
+      213: 459850348721411685
+    second: Defense_HitVFX_70
+  - first:
+      213: -4962613748331353795
+    second: Defense_HitVFX_71
+  - first:
+      213: -1498049267088169132
+    second: Defense_HitVFX_72
+  - first:
+      213: 8916335116595772249
+    second: Defense_HitVFX_73
+  - first:
+      213: 3075334404204026739
+    second: Defense_HitVFX_74
+  - first:
+      213: 7900996306920885814
+    second: Defense_HitVFX_75
+  - first:
+      213: -2533511144991599012
+    second: Defense_HitVFX_76
+  - first:
+      213: 8822891538773771649
+    second: Defense_HitVFX_77
+  - first:
+      213: 7732213413776991937
+    second: Defense_HitVFX_78
+  - first:
+      213: 2216678844674382634
+    second: Defense_HitVFX_79
+  - first:
+      213: -2199496191231672428
+    second: Defense_HitVFX_80
+  - first:
+      213: 6991469402301979383
+    second: Defense_HitVFX_81
+  - first:
+      213: 8598044107216133926
+    second: Defense_HitVFX_82
+  - first:
+      213: -2265002922029428575
+    second: Defense_HitVFX_83
+  - first:
+      213: -2977252253023719381
+    second: Defense_HitVFX_84
+  - first:
+      213: -2726984922520027762
+    second: Defense_HitVFX_85
+  - first:
+      213: 4191903123363192795
+    second: Defense_HitVFX_86
+  - first:
+      213: -2871694804677805517
+    second: Defense_HitVFX_87
+  - first:
+      213: -6407099803610160728
+    second: Defense_HitVFX_88
+  - first:
+      213: -1729772842245424456
+    second: Defense_HitVFX_89
+  - first:
+      213: 4054731192512958475
+    second: Defense_HitVFX_90
+  - first:
+      213: 2955951857910828444
+    second: Defense_HitVFX_91
+  - first:
+      213: 151758010896008539
+    second: Defense_HitVFX_92
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 1
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Defense_HitVFX_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1366
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd67fd8aa3c923c00800000000000000
+      internalID: 878936653045921501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Defense_HitVFX_1
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 1366
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c853dfe3a51eecfa0800000000000000
+      internalID: -5778433494149679732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Defense_HitVFX_2
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 1366
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac01c3c50d4e25ce0800000000000000
+      internalID: -1417819349116514102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Defense_HitVFX_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 684
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72ff11b236c956f90800000000000000
+      internalID: -6960985699292938457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Defense_HitVFX_4
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 684
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69e07981a7fb34590800000000000000
+      internalID: -7691093207499207018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Defense_HitVFX_5
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 684
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86dde28d20086d8c0800000000000000
+      internalID: -3974848871402644120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Defense_HitVFX_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 764b054e08ad93ef0800000000000000
+      internalID: -127830867282185113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Defense_HitVFX_7
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 2
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3067e4b120303bee0800000000000000
+      internalID: -1246649364268550653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Defense_HitVFX_8
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 2
+        width: 682
+        height: 682
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a45187b4d182d1d0800000000000000
+      internalID: -3327454424061619036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 1a1485275b14dd94b9b978ceeb4f93d7
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":3.0,"y":3.0},"gridSpriteSize":{"x":682.0,"y":682.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Defense_HitVFX_0: 878936653045921501
+      Defense_HitVFX_1: -5778433494149679732
+      Defense_HitVFX_2: -1417819349116514102
+      Defense_HitVFX_3: -6960985699292938457
+      Defense_HitVFX_4: -7691093207499207018
+      Defense_HitVFX_5: -3974848871402644120
+      Defense_HitVFX_6: -127830867282185113
+      Defense_HitVFX_7: -1246649364268550653
+      Defense_HitVFX_8: -3327454424061619036
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -163,15 +163,17 @@ public class AbilityDefinition : ScriptableObject
     public Color displayColor = Color.white;
     public Sprite icon;
 
-    [Header("Audio & VFX")]
+    [Header("SFX")]
     [Tooltip("Sound played when the ability is cast.")]
     public AudioClip castSfx;
     [Tooltip("Sound played on target hit (or when the effect is applied).")]
     public AudioClip hitSfx;
+
+    [Header("VFX")]
+    [Tooltip("Optional VFX prefab spawned on the caster when the ability is cast.")]
+    public GameObject castVfxPrefab;
     [Tooltip("VFX prefab spawned on the target on hit.")]
     public GameObject hitVfxPrefab;
-
-    [Header("Projectile VFX (Optional)")]
     [Tooltip("Optional projectile prefab that flies from caster to target before hit VFX/damage.")]
     public ProjectileVFX projectilePrefab;
     [Tooltip("How fast the projectile travels.")]

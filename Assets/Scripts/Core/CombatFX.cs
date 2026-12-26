@@ -74,10 +74,25 @@ public class CombatFX : MonoBehaviour
         defaultFadeOutDuration = fadeOutDuration;
     }
 
-    public void PlayCast(AbilityDefinition ability, float maxDuration = 0f, float fadeOutDuration = 0f)
+    public void PlayCast(AbilityDefinition ability, float maxDuration = 0f, float fadeOutDuration = 0f, Transform caster = null)
     {
-        if (ability == null || ability.castSfx == null || sfxSource == null) return;
-        PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, ability.castSfx, maxDuration, fadeOutDuration);
+        if (ability == null) return;
+
+        if (ability.castSfx != null && sfxSource != null)
+        {
+            PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, ability.castSfx, maxDuration, fadeOutDuration);
+        }
+
+        if (ability.castVfxPrefab != null && caster != null)
+        {
+            Vector3 castPos = ResolveVisualPosition(caster);
+            GameObject vfx = vfxParent != null
+                ? Instantiate(ability.castVfxPrefab, vfxParent)
+                : Instantiate(ability.castVfxPrefab, castPos, Quaternion.identity);
+
+            vfx.transform.position = castPos;
+            Destroy(vfx, defaultVfxLifetime);
+        }
     }
 
     private Vector3 ResolveVisualPosition(Transform unitTransform)

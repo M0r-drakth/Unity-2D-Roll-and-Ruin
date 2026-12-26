@@ -19,7 +19,10 @@ MonoBehaviour:
   icon: {fileID: -167618726923888762, guid: 5c007faa47d0411479fadfe32a2352f9, type: 3}
   castSfx: {fileID: 8300000, guid: 64b2eeb7c588d6f4aa0385c827cbd241, type: 3}
   hitSfx: {fileID: 8300000, guid: 4a716d80ea9207b45b0892649c5787b7, type: 3}
-  hitVfxPrefab: {fileID: 0}
+  hitVfxPrefab: {fileID: 6902542119776448198, guid: f2f895612b655ef4abc5aaf8bb4be3c2, type: 3}
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 12
+  projectileArc: 0.5
   diceRequirement: 0
   minDieValue: 1
   maxDieValue: 6

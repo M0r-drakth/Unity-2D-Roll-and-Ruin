@@ -18,13 +18,14 @@ public class AbilityDefinitionEditor : Editor
         EditorGUILayout.PropertyField(serializedObject.FindProperty("displayColor"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("icon"));
 
-        // Audio & VFX
+        // SFX
         EditorGUILayout.PropertyField(serializedObject.FindProperty("castSfx"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("hitSfx"));
+
+        // VFX
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("castVfxPrefab"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("hitVfxPrefab"));
 
-        // Projectile VFX (Optional)
-        EditorGUILayout.Space(4f);
         var projectileProp = serializedObject.FindProperty("projectilePrefab");
         EditorGUILayout.PropertyField(projectileProp);
         if (projectileProp.objectReferenceValue != null)

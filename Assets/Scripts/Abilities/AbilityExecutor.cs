@@ -16,7 +16,7 @@ public static class AbilityExecutor
         if (ability == null || caster == null || caster.IsDead || !ability.HasEffects) return;
 
         LogAbilityUse(ability, caster);
-        fx?.PlayCast(ability);
+        fx?.PlayCast(ability, 0f, 0f, caster.transform);
 
         UnitCombat primaryHitTarget = ExecuteAllEffects(ability, caster, target, dieValue, calculatedPowerOverride, statusStacksOverride);
 
@@ -40,18 +40,21 @@ public static class AbilityExecutor
 
         LogAbilityUse(ability, caster);
 
-        if (ability.castSfx != null && fx != null)
+        if ((ability.castSfx != null || ability.castVfxPrefab != null) && fx != null)
         {
-            fx.PlayCast(ability, castDuration, fadeOutDuration);
+            fx.PlayCast(ability, castDuration, fadeOutDuration, caster.transform);
 
-            float actualCastWait = castDuration > 0f
-                ? Mathf.Min(ability.castSfx.length, castDuration)
-                : ability.castSfx.length;
-
-            float totalWait = actualCastWait + Mathf.Max(0f, castToHitDelay);
-            if (totalWait > 0f)
+            if (ability.castSfx != null)
             {
-                yield return new WaitForSeconds(totalWait);
+                float actualCastWait = castDuration > 0f
+                    ? Mathf.Min(ability.castSfx.length, castDuration)
+                    : ability.castSfx.length;
+
+                float totalWait = actualCastWait + Mathf.Max(0f, castToHitDelay);
+                if (totalWait > 0f)
+                {
+                    yield return new WaitForSeconds(totalWait);
+                }
             }
         }
 
