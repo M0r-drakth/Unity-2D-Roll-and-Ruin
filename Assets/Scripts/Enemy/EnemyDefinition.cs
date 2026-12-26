@@ -70,6 +70,8 @@ public class EnemyDefinition : ScriptableObject
     public string enemyName = "Test Enemy";
     public int maxHP = 100;
     public Sprite portrait;
+    [Tooltip("Optional custom death SFX for this enemy. If empty, CombatFX's default Enemy Death Sfx is used.")]
+    public AudioClip deathSfx;
 
     [Header("Default Action Sequence")]
     public List<EnemyMoveSet> rotation = new List<EnemyMoveSet>();

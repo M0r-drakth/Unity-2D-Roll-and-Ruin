@@ -119,6 +119,7 @@ public class BattleManager : MonoBehaviour
         if (enemyAI != null && enemyAI.Definition != null)
         {
             enemyUnit.SetPassives(enemyAI.Definition.reactivePassives);
+            enemyUnit.SetCustomDeathSfx(enemyAI.Definition.deathSfx);
         }
 
         if (enemyAI != null)

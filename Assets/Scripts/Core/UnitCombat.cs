@@ -50,6 +50,7 @@ public class UnitCombat : MonoBehaviour
 
     private List<ReactivePassive> reactivePassives = new List<ReactivePassive>();
     private CombatFX cachedFX;
+    private AudioClip customDeathSfx;
 
     private void Awake()
     {
@@ -70,8 +71,14 @@ public class UnitCombat : MonoBehaviour
         }
 
         reactivePassives.Clear();
+        customDeathSfx = null;
 
         OnStatsChanged?.Invoke();
+    }
+
+    public void SetCustomDeathSfx(AudioClip clip)
+    {
+        customDeathSfx = clip;
     }
 
     public void SetPassives(List<ReactivePassive> passives)
@@ -318,7 +325,7 @@ public class UnitCombat : MonoBehaviour
         if (CurrentHP <= 0)
         {
             if (cachedFX == null) cachedFX = FindFirstObjectByType<CombatFX>();
-            cachedFX?.PlayDeath(isPlayer);
+            cachedFX?.PlayDeath(isPlayer, customDeathSfx);
 
             CombatLog.Add($"<b><color=#FFD166>{UnitName} was defeated!</color></b>");
             OnUnitDied?.Invoke(this);

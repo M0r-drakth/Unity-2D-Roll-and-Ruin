@@ -1,0 +1,730 @@
+fileFormatVersion: 2
+guid: a8504386f0386cc4eb4a739e8b364206
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5291192031524491692
+    second: Purify_CastVFX_0
+  - first:
+      213: 3802932515605480577
+    second: Purify_CastVFX_1
+  - first:
+      213: 6219808500642542673
+    second: Purify_CastVFX_2
+  - first:
+      213: 835955978580975122
+    second: Purify_CastVFX_3
+  - first:
+      213: -6323388981965153673
+    second: Purify_CastVFX_4
+  - first:
+      213: 5392619489334331875
+    second: Purify_CastVFX_5
+  - first:
+      213: -3790987555765078596
+    second: Purify_CastVFX_6
+  - first:
+      213: 4019939940975036050
+    second: Purify_CastVFX_7
+  - first:
+      213: 5906130271567480017
+    second: Purify_CastVFX_8
+  - first:
+      213: 5512306338943253778
+    second: Purify_CastVFX_9
+  - first:
+      213: -4408503012302238673
+    second: Purify_CastVFX_10
+  - first:
+      213: 8860574005770691977
+    second: Purify_CastVFX_11
+  - first:
+      213: 1806700164864261667
+    second: Purify_CastVFX_12
+  - first:
+      213: -6566815911792180801
+    second: Purify_CastVFX_13
+  - first:
+      213: -3197573061443584168
+    second: Purify_CastVFX_14
+  - first:
+      213: -3500524727302284756
+    second: Purify_CastVFX_15
+  - first:
+      213: 8525717673431118308
+    second: Purify_CastVFX_16
+  - first:
+      213: -5586597228687727913
+    second: Purify_CastVFX_17
+  - first:
+      213: -5850000498466817017
+    second: Purify_CastVFX_18
+  - first:
+      213: 7266220620223622500
+    second: Purify_CastVFX_19
+  - first:
+      213: -1209064890467728904
+    second: Purify_CastVFX_20
+  - first:
+      213: -7173513545661876497
+    second: Purify_CastVFX_21
+  - first:
+      213: -3712325043503899929
+    second: Purify_CastVFX_22
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Purify_CastVFX_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 202
+        width: 2129
+        height: 1310
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45eea9a91e8e196b0800000000000000
+      internalID: -5291192031524491692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_1
+      rect:
+        serializedVersion: 2
+        x: 1839
+        y: 1505
+        width: 46
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 184827169fab6c430800000000000000
+      internalID: 3802932515605480577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_2
+      rect:
+        serializedVersion: 2
+        x: 1890
+        y: 1505
+        width: 13
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 154f0cb90e2315650800000000000000
+      internalID: 6219808500642542673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_3
+      rect:
+        serializedVersion: 2
+        x: 1906
+        y: 1495
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21ede2f8889e99b00800000000000000
+      internalID: 835955978580975122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_4
+      rect:
+        serializedVersion: 2
+        x: 1956
+        y: 1475
+        width: 277
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77a1951493fce38a0800000000000000
+      internalID: -6323388981965153673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_5
+      rect:
+        serializedVersion: 2
+        x: 1888
+        y: 1487
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e90f9eaade66da40800000000000000
+      internalID: 5392619489334331875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_6
+      rect:
+        serializedVersion: 2
+        x: 1880
+        y: 1472
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb532be47e4b36bc0800000000000000
+      internalID: -3790987555765078596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_7
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 594
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 296c838e312b9c730800000000000000
+      internalID: 4019939940975036050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_8
+      rect:
+        serializedVersion: 2
+        x: 2202
+        y: 387
+        width: 374
+        height: 615
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d406f1a03ac6f150800000000000000
+      internalID: 5906130271567480017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_9
+      rect:
+        serializedVersion: 2
+        x: 2101
+        y: 574
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21db8d9e865af7c40800000000000000
+      internalID: 5512306338943253778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_10
+      rect:
+        serializedVersion: 2
+        x: 2102
+        y: 562
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2c4c781ed9d1d2c0800000000000000
+      internalID: -4408503012302238673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_11
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 489
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 985a508ec1517fa70800000000000000
+      internalID: 8860574005770691977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_12
+      rect:
+        serializedVersion: 2
+        x: 2346
+        y: 387
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32ebf564a30b21910800000000000000
+      internalID: 1806700164864261667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_13
+      rect:
+        serializedVersion: 2
+        x: 2364
+        y: 389
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb18e3088bbfdd4a0800000000000000
+      internalID: -6566815911792180801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_14
+      rect:
+        serializedVersion: 2
+        x: 1322
+        y: 254
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85ffb49fd30ff93d0800000000000000
+      internalID: -3197573061443584168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_15
+      rect:
+        serializedVersion: 2
+        x: 1368
+        y: 255
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2a1dad9e43ab6fc0800000000000000
+      internalID: -3500524727302284756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_16
+      rect:
+        serializedVersion: 2
+        x: 1368
+        y: 253
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e1b1248d0f615670800000000000000
+      internalID: 8525717673431118308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_17
+      rect:
+        serializedVersion: 2
+        x: 1370
+        y: 245
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d2e2e86b6b6872b0800000000000000
+      internalID: -5586597228687727913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_18
+      rect:
+        serializedVersion: 2
+        x: 1380
+        y: 248
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70cf6019a8f90dea0800000000000000
+      internalID: -5850000498466817017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_19
+      rect:
+        serializedVersion: 2
+        x: 1400
+        y: 252
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46d2c00f72dc6d460800000000000000
+      internalID: 7266220620223622500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_20
+      rect:
+        serializedVersion: 2
+        x: 1242
+        y: 239
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f1464553e9883fe0800000000000000
+      internalID: -1209064890467728904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_21
+      rect:
+        serializedVersion: 2
+        x: 1328
+        y: 238
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe6fe57ef6f827c90800000000000000
+      internalID: -7173513545661876497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Purify_CastVFX_22
+      rect:
+        serializedVersion: 2
+        x: 1360
+        y: 234
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ead92baa0c2b7cc0800000000000000
+      internalID: -3712325043503899929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Purify_CastVFX_0: -5291192031524491692
+      Purify_CastVFX_1: 3802932515605480577
+      Purify_CastVFX_10: -4408503012302238673
+      Purify_CastVFX_11: 8860574005770691977
+      Purify_CastVFX_12: 1806700164864261667
+      Purify_CastVFX_13: -6566815911792180801
+      Purify_CastVFX_14: -3197573061443584168
+      Purify_CastVFX_15: -3500524727302284756
+      Purify_CastVFX_16: 8525717673431118308
+      Purify_CastVFX_17: -5586597228687727913
+      Purify_CastVFX_18: -5850000498466817017
+      Purify_CastVFX_19: 7266220620223622500
+      Purify_CastVFX_2: 6219808500642542673
+      Purify_CastVFX_20: -1209064890467728904
+      Purify_CastVFX_21: -7173513545661876497
+      Purify_CastVFX_22: -3712325043503899929
+      Purify_CastVFX_3: 835955978580975122
+      Purify_CastVFX_4: -6323388981965153673
+      Purify_CastVFX_5: 5392619489334331875
+      Purify_CastVFX_6: -3790987555765078596
+      Purify_CastVFX_7: 4019939940975036050
+      Purify_CastVFX_8: 5906130271567480017
+      Purify_CastVFX_9: 5512306338943253778
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

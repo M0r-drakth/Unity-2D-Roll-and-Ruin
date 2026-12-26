@@ -24,25 +24,11 @@ public class CombatFX : MonoBehaviour
     [SerializeField] private AudioClip playerDeathSfx;
     [SerializeField] private AudioClip enemyDeathSfx;
 
-    private Coroutine activeAudioRoutine;
-    private Coroutine activeStatusAudioRoutine;
-    private float baseVolume = 1f;
-    private float statusBaseVolume = 1f;
-
-    private float defaultStatusApplyDuration = 0.4f;
-    private float defaultStatusTriggerDuration = 0.6f;
-    private float defaultFadeOutDuration = 0.05f;
-
     private void Awake()
     {
         if (sfxSource == null)
         {
             sfxSource = GetComponent<AudioSource>();
-        }
-
-        if (sfxSource != null)
-        {
-            baseVolume = sfxSource.volume;
         }
 
         if (statusSfxSource == null)
@@ -57,8 +43,6 @@ public class CombatFX : MonoBehaviour
             statusSfxSource.playOnAwake = false;
         }
 
-        statusBaseVolume = statusSfxSource.volume;
-
         if (vfxParent == null)
         {
             Canvas canvas = FindFirstObjectByType<Canvas>();
@@ -71,9 +55,7 @@ public class CombatFX : MonoBehaviour
 
     public void ConfigureStatusAudio(float applyDuration, float triggerDuration, float fadeOutDuration)
     {
-        defaultStatusApplyDuration = applyDuration;
-        defaultStatusTriggerDuration = triggerDuration;
-        defaultFadeOutDuration = fadeOutDuration;
+        // Kept for compatibility with BattleManager; sounds now play to completion without cutoff.
     }
 
     public void PlayCast(AbilityDefinition ability, float maxDuration = 0f, float fadeOutDuration = 0f, Transform caster = null)
@@ -82,7 +64,7 @@ public class CombatFX : MonoBehaviour
 
         if (ability.castSfx != null && sfxSource != null)
         {
-            PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, ability.castSfx, maxDuration, fadeOutDuration);
+            PlayClip(sfxSource, ability.castSfx);
         }
 
         if (ability.castVfxPrefab != null && caster != null)
@@ -138,7 +120,7 @@ public class CombatFX : MonoBehaviour
 
         if (ability.hitSfx != null && sfxSource != null)
         {
-            PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, ability.hitSfx, maxDuration, fadeOutDuration);
+            PlayClip(sfxSource, ability.hitSfx);
         }
 
         if (ability.hitVfxPrefab != null && target != null)
@@ -156,21 +138,24 @@ public class CombatFX : MonoBehaviour
     public void PlayBlocked(float maxDuration = 0f, float fadeOutDuration = 0f)
     {
         if (blockedSfx == null || sfxSource == null) return;
-        PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, blockedSfx, maxDuration, fadeOutDuration);
+        PlayClip(sfxSource, blockedSfx);
     }
 
-    public void PlayDeath(bool isPlayer, float maxDuration = 0f, float fadeOutDuration = 0f)
+    public void PlayDeath(bool isPlayer, AudioClip overrideClip = null)
     {
-        AudioClip clip = isPlayer ? playerDeathSfx : enemyDeathSfx;
+        AudioClip clip = overrideClip != null
+            ? overrideClip
+            : (isPlayer ? playerDeathSfx : enemyDeathSfx);
+
         if (clip == null || sfxSource == null) return;
-        PlayClip(sfxSource, ref activeAudioRoutine, baseVolume, clip, maxDuration, fadeOutDuration);
+        PlayClip(sfxSource, clip);
     }
 
     public void PlayStatusApply(AudioClip clip, GameObject vfxPrefab = null, Transform target = null)
     {
         if (clip != null && statusSfxSource != null)
         {
-            PlayClip(statusSfxSource, ref activeStatusAudioRoutine, statusBaseVolume, clip, defaultStatusApplyDuration, defaultFadeOutDuration);
+            PlayClip(statusSfxSource, clip);
         }
 
         SpawnStatusVfx(vfxPrefab, target);
@@ -180,9 +165,7 @@ public class CombatFX : MonoBehaviour
     {
         if (clip != null && statusSfxSource != null)
         {
-            float duration = maxDuration >= 0f ? maxDuration : defaultStatusTriggerDuration;
-            float fade = fadeOutDuration >= 0f ? fadeOutDuration : defaultFadeOutDuration;
-            PlayClip(statusSfxSource, ref activeStatusAudioRoutine, statusBaseVolume, clip, duration, fade);
+            PlayClip(statusSfxSource, clip);
         }
 
         SpawnStatusVfx(vfxPrefab, target);
@@ -201,60 +184,9 @@ public class CombatFX : MonoBehaviour
         Destroy(vfx, defaultVfxLifetime);
     }
 
-    private void PlayClip(
-        AudioSource source,
-        ref Coroutine activeRoutine,
-        float originalVolume,
-        AudioClip clip,
-        float maxDuration,
-        float fadeOutDuration)
+    private void PlayClip(AudioSource source, AudioClip clip)
     {
-        if (activeRoutine != null)
-        {
-            StopCoroutine(activeRoutine);
-            activeRoutine = null;
-        }
-
-        source.Stop();
-        source.volume = originalVolume;
-        source.clip = clip;
-        source.Play();
-
-        if (maxDuration > 0f && clip.length > maxDuration)
-        {
-            activeRoutine = StartCoroutine(StopWithFadeRoutine(source, originalVolume, maxDuration, fadeOutDuration));
-        }
-    }
-
-    private IEnumerator StopWithFadeRoutine(
-        AudioSource source,
-        float originalVolume,
-        float maxDuration,
-        float fadeOutDuration)
-    {
-        float clampedFade = Mathf.Clamp(fadeOutDuration, 0f, maxDuration);
-        float waitBeforeFade = maxDuration - clampedFade;
-
-        if (waitBeforeFade > 0f)
-        {
-            yield return new WaitForSeconds(waitBeforeFade);
-        }
-
-        if (clampedFade > 0f)
-        {
-            float elapsed = 0f;
-            while (elapsed < clampedFade)
-            {
-                elapsed += Time.deltaTime;
-                source.volume = Mathf.Lerp(originalVolume, 0f, elapsed / clampedFade);
-                yield return null;
-            }
-        }
-
-        source.Stop();
-        source.volume = originalVolume;
-
-        if (source == sfxSource) activeAudioRoutine = null;
-        else if (source == statusSfxSource) activeStatusAudioRoutine = null;
+        if (source == null || clip == null) return;
+        source.PlayOneShot(clip);
     }
 }

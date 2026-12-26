@@ -7,6 +7,7 @@ public class EnemyDefinitionEditor : Editor
     private SerializedProperty enemyNameProp;
     private SerializedProperty maxHPProp;
     private SerializedProperty portraitProp;
+    private SerializedProperty deathSfxProp;
     private SerializedProperty rotationProp;
     private SerializedProperty conditionalRulesProp;
     private SerializedProperty reactivePassivesProp;
@@ -16,6 +17,7 @@ public class EnemyDefinitionEditor : Editor
         enemyNameProp = serializedObject.FindProperty("enemyName");
         maxHPProp = serializedObject.FindProperty("maxHP");
         portraitProp = serializedObject.FindProperty("portrait");
+        deathSfxProp = serializedObject.FindProperty("deathSfx");
         rotationProp = serializedObject.FindProperty("rotation");
         conditionalRulesProp = serializedObject.FindProperty("conditionalRules");
         reactivePassivesProp = serializedObject.FindProperty("reactivePassives");
@@ -29,6 +31,7 @@ public class EnemyDefinitionEditor : Editor
         EditorGUILayout.PropertyField(enemyNameProp);
         EditorGUILayout.PropertyField(maxHPProp);
         EditorGUILayout.PropertyField(portraitProp);
+        EditorGUILayout.PropertyField(deathSfxProp);
 
         EditorGUILayout.Space();
 
