@@ -200,7 +200,7 @@ public class AbilityDefinition : ScriptableObject
     [Tooltip("All effects executed together by this ability.")]
     public List<AbilityEffectStep> effects = new List<AbilityEffectStep>();
 
-    [Tooltip("Placeholders: {name}, {dice}, {useType}, {statuses}, {combo}")]
+    [Tooltip("Placeholders: {name}, {dice}, {useType}, {powerMap}, {powerRange}, {statuses}, {combo}")]
     [TextArea(8, 20)]
     public string tooltipDescription;
 
@@ -297,6 +297,63 @@ public class AbilityDefinition : ScriptableObject
         return parts.Count > 0 ? "Combo: " + string.Join(", ", parts) + "." : string.Empty;
     }
 
+    private bool MappingOverlapsAllowedDice(DieValueMapping mapping)
+    {
+        if (mapping == null) return false;
+        if (!mapping.isRange) return CanAcceptDie(mapping.dieValue);
+
+        for (int d = mapping.dieValue; d <= mapping.maxDieValue; d++)
+        {
+            if (CanAcceptDie(d)) return true;
+        }
+        return false;
+    }
+
+    public string GetPowerMapText()
+    {
+        var primary = PrimaryEffect;
+        if (primary == null || primary.powerByDie == null || primary.powerByDie.Count == 0)
+            return string.Empty;
+
+        string suffix = primary.effectType == AbilityEffectType.Cleanse ? "%" : "";
+        List<string> parts = new List<string>();
+
+        for (int i = 0; i < primary.powerByDie.Count; i++)
+        {
+            var entry = primary.powerByDie[i];
+            if (!MappingOverlapsAllowedDice(entry)) continue;
+
+            parts.Add($"{entry.GetRangeText()}→<b>{entry.resultValue}{suffix}</b>");
+        }
+
+        return string.Join("  |  ", parts);
+    }
+
+    public string GetPowerRangeText()
+    {
+        var primary = PrimaryEffect;
+        if (primary == null || primary.powerByDie == null || primary.powerByDie.Count == 0)
+            return string.Empty;
+
+        string suffix = primary.effectType == AbilityEffectType.Cleanse ? "%" : "";
+        int min = int.MaxValue;
+        int max = int.MinValue;
+        bool found = false;
+
+        for (int i = 0; i < primary.powerByDie.Count; i++)
+        {
+            var entry = primary.powerByDie[i];
+            if (!MappingOverlapsAllowedDice(entry)) continue;
+
+            if (entry.resultValue < min) min = entry.resultValue;
+            if (entry.resultValue > max) max = entry.resultValue;
+            found = true;
+        }
+
+        if (!found) return string.Empty;
+        return min == max ? $"{min}{suffix}" : $"{min}{suffix}-{max}{suffix}";
+    }
+
     public string GetFormattedTooltip()
     {
         string colorHex = ColorUtility.ToHtmlStringRGB(displayColor);
@@ -305,6 +362,8 @@ public class AbilityDefinition : ScriptableObject
             ? "Single-use"
             : (maxDiceCount > 0 ? $"Multi-use (max {maxDiceCount})" : "Multi-use");
         string diceText = GetDiceRuleText();
+        string powerMapText = GetPowerMapText();
+        string powerRangeText = GetPowerRangeText();
         string comboText = GetComboSummary();
 
         StringBuilder statusesBuilder = new StringBuilder();
@@ -342,6 +401,8 @@ public class AbilityDefinition : ScriptableObject
             .Replace("{name}", coloredName)
             .Replace("{dice}", diceText)
             .Replace("{useType}", useType)
+            .Replace("{powerMap}", powerMapText)
+            .Replace("{powerRange}", powerRangeText)
             .Replace("{statuses}", statusesBlock)
             .Replace("{combo}", comboText)
             .Trim();

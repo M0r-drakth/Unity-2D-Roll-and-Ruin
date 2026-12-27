@@ -61,7 +61,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.76862746}
+  m_Color: {r: 0.22264141, g: 0.22264141, b: 0.22264141, a: 0.65882355}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -116,6 +116,14 @@ PrefabInstance:
       propertyPath: m_text
       value: Main Menu
       objectReference: {fileID: 0}
+    - target: {fileID: 999565490546749015, guid: 1613f53a3b0f0b94891d5079e08854fc, type: 3}
+      propertyPath: m_fontStyle
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2770487632783948567, guid: 1613f53a3b0f0b94891d5079e08854fc, type: 3}
+      propertyPath: m_TargetGraphic
+      value: 
+      objectReference: {fileID: 2518574233803672556}
     - target: {fileID: 3446885983722241463, guid: 1613f53a3b0f0b94891d5079e08854fc, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -205,6 +213,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1613f53a3b0f0b94891d5079e08854fc, type: 3}
+--- !u!114 &2518574233803672556 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3380759813267394462, guid: 1613f53a3b0f0b94891d5079e08854fc, type: 3}
+  m_PrefabInstance: {fileID: 871757452103238770}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!224 &2579672268214942149 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3446885983722241463, guid: 1613f53a3b0f0b94891d5079e08854fc, type: 3}
@@ -222,10 +241,14 @@ PrefabInstance:
       propertyPath: m_text
       value: Restart
       objectReference: {fileID: 0}
+    - target: {fileID: 999565490546749015, guid: 1613f53a3b0f0b94891d5079e08854fc, type: 3}
+      propertyPath: m_fontStyle
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2770487632783948567, guid: 1613f53a3b0f0b94891d5079e08854fc, type: 3}
       propertyPath: m_TargetGraphic
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 4113103348955866476}
     - target: {fileID: 2770487632783948567, guid: 1613f53a3b0f0b94891d5079e08854fc, type: 3}
       propertyPath: m_Colors.m_NormalColor.b
       value: 1
@@ -384,3 +407,14 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3446885983722241463, guid: 1613f53a3b0f0b94891d5079e08854fc, type: 3}
   m_PrefabInstance: {fileID: 1728945301873748722}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4113103348955866476 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3380759813267394462, guid: 1613f53a3b0f0b94891d5079e08854fc, type: 3}
+  m_PrefabInstance: {fileID: 1728945301873748722}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image

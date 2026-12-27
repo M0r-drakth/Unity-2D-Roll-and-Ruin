@@ -1,0 +1,429 @@
+fileFormatVersion: 2
+guid: d6497408b51187c48b7dd4678ce5daeb
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6226037289094727675
+    second: ST_Regeneration_TriggerVFX_0
+  - first:
+      213: 8300449124384308717
+    second: ST_Regeneration_TriggerVFX_1
+  - first:
+      213: -7295448421066879393
+    second: ST_Regeneration_TriggerVFX_2
+  - first:
+      213: 1135177316568230888
+    second: ST_Regeneration_TriggerVFX_3
+  - first:
+      213: 7546778640703064469
+    second: ST_Regeneration_TriggerVFX_4
+  - first:
+      213: -2588050656995880585
+    second: ST_Regeneration_TriggerVFX_5
+  - first:
+      213: 2184408469910128680
+    second: ST_Regeneration_TriggerVFX_6
+  - first:
+      213: 7931842165723859660
+    second: ST_Regeneration_TriggerVFX_7
+  - first:
+      213: 5032632806958440068
+    second: ST_Regeneration_TriggerVFX_8
+  - first:
+      213: -6685818440271451359
+    second: ST_Regeneration_TriggerVFX_9
+  - first:
+      213: -6549996897304974687
+    second: ST_Regeneration_TriggerVFX_10
+  - first:
+      213: -6489728602287707486
+    second: ST_Regeneration_TriggerVFX_11
+  - first:
+      213: 2169903674548012733
+    second: ST_Regeneration_TriggerVFX_12
+  - first:
+      213: 3970066422447235458
+    second: ST_Regeneration_TriggerVFX_13
+  - first:
+      213: 783328724109330337
+    second: ST_Regeneration_TriggerVFX_14
+  - first:
+      213: -145995471374329739
+    second: ST_Regeneration_TriggerVFX_15
+  - first:
+      213: 5571271272573566023
+    second: ST_Regeneration_TriggerVFX_16
+  - first:
+      213: 6553075110522783029
+    second: ST_Regeneration_TriggerVFX_17
+  - first:
+      213: 8638694103672302841
+    second: ST_Regeneration_TriggerVFX_18
+  - first:
+      213: -2461081783945159877
+    second: ST_Regeneration_TriggerVFX_19
+  - first:
+      213: -111614163908632966
+    second: ST_Regeneration_TriggerVFX_20
+  - first:
+      213: -5774237646583742352
+    second: ST_Regeneration_TriggerVFX_21
+  - first:
+      213: -2535986272705412873
+    second: ST_Regeneration_TriggerVFX_22
+  - first:
+      213: -1326768383566757721
+    second: ST_Regeneration_TriggerVFX_23
+  - first:
+      213: 7249627922740667792
+    second: ST_Regeneration_TriggerVFX_24
+  - first:
+      213: -6347690664202864907
+    second: ST_Regeneration_TriggerVFX_25
+  - first:
+      213: -5887965038561406940
+    second: ST_Regeneration_TriggerVFX_26
+  - first:
+      213: -4225590964572554884
+    second: ST_Regeneration_TriggerVFX_27
+  - first:
+      213: 4902257023187945151
+    second: ST_Regeneration_TriggerVFX_28
+  - first:
+      213: 5555320908818718910
+    second: ST_Regeneration_TriggerVFX_29
+  - first:
+      213: -4974114055497462983
+    second: ST_Regeneration_TriggerVFX_30
+  - first:
+      213: 6677920011342930101
+    second: ST_Regeneration_TriggerVFX_31
+  - first:
+      213: 6611319624394748939
+    second: ST_Regeneration_TriggerVFX_32
+  - first:
+      213: 3799564396327087149
+    second: ST_Regeneration_TriggerVFX_33
+  - first:
+      213: 7575589988213331660
+    second: ST_Regeneration_TriggerVFX_34
+  - first:
+      213: -2985085460096852484
+    second: ST_Regeneration_TriggerVFX_35
+  - first:
+      213: -5752805768178536301
+    second: ST_Regeneration_TriggerVFX_36
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 1
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ST_Regeneration_TriggerVFX_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 444
+        width: 443
+        height: 443
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5083c21921ca899a0800000000000000
+      internalID: -6226037289094727675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ST_Regeneration_TriggerVFX_1
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 444
+        width: 443
+        height: 443
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dedf02f308e113370800000000000000
+      internalID: 8300449124384308717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ST_Regeneration_TriggerVFX_2
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 444
+        width: 443
+        height: 443
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5ecf11605c51ca90800000000000000
+      internalID: -7295448421066879393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ST_Regeneration_TriggerVFX_3
+      rect:
+        serializedVersion: 2
+        x: 1329
+        y: 444
+        width: 443
+        height: 443
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8eb612741c5f0cf00800000000000000
+      internalID: 1135177316568230888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ST_Regeneration_TriggerVFX_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1
+        width: 443
+        height: 443
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5998c9d603b8bb860800000000000000
+      internalID: 7546778640703064469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ST_Regeneration_TriggerVFX_5
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 1
+        width: 443
+        height: 443
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7715b09b3a5651cd0800000000000000
+      internalID: -2588050656995880585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ST_Regeneration_TriggerVFX_6
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 1
+        width: 443
+        height: 443
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 828095d0ee3905e10800000000000000
+      internalID: 2184408469910128680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ST_Regeneration_TriggerVFX_7
+      rect:
+        serializedVersion: 2
+        x: 1329
+        y: 1
+        width: 443
+        height: 443
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cca8f6ecc60931e60800000000000000
+      internalID: 7931842165723859660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: cb33aebe395528343ad383eae64f5830
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":2.0},"gridSpriteSize":{"x":443.0,"y":443.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      ST_Regeneration_TriggerVFX_0: -6226037289094727675
+      ST_Regeneration_TriggerVFX_1: 8300449124384308717
+      ST_Regeneration_TriggerVFX_2: -7295448421066879393
+      ST_Regeneration_TriggerVFX_3: 1135177316568230888
+      ST_Regeneration_TriggerVFX_4: 7546778640703064469
+      ST_Regeneration_TriggerVFX_5: -2588050656995880585
+      ST_Regeneration_TriggerVFX_6: 2184408469910128680
+      ST_Regeneration_TriggerVFX_7: 7931842165723859660
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

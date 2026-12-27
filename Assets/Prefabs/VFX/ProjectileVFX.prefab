@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1030731331937728249}
   - component: {fileID: 4622570358955832316}
   - component: {fileID: -3759823703988036249}
+  - component: {fileID: -4639064995166558353}
   m_Layer: 5
   m_Name: ProjectileVFX
   m_TagString: Untagged
@@ -111,3 +112,16 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &-4639064995166558353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6902542119776448198}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffd351827e2c01348a7b15de816f78ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VfxOffset
+  offset: {x: 0, y: 0, z: 0}

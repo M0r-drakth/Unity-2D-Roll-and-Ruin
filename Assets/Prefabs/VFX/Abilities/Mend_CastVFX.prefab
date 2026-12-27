@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7402411028810953683}
   - component: {fileID: 1030731331937728249}
   - component: {fileID: -3759823703988036249}
+  - component: {fileID: -4832502595971606475}
   m_Layer: 5
   m_Name: Mend_CastVFX
   m_TagString: Untagged
@@ -36,7 +37,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 250, y: 250}
+  m_SizeDelta: {x: 300, y: 600}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7402411028810953683
 CanvasRenderer:
@@ -86,7 +87,7 @@ Animator:
   m_GameObject: {fileID: 6902542119776448198}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 82ddb1bab1fbc464b877182fc4d10154, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -98,3 +99,16 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &-4832502595971606475
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6902542119776448198}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffd351827e2c01348a7b15de816f78ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VfxOffset
+  offset: {x: 0, y: -200, z: 0}

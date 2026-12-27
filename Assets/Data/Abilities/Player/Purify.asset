@@ -19,7 +19,11 @@ MonoBehaviour:
   icon: {fileID: -7884812980935233439, guid: c35a16b57f883c4498d2ff9f889324de, type: 3}
   castSfx: {fileID: 8300000, guid: 2ebb9634d41c64d4c9f890336dbd79e8, type: 3}
   hitSfx: {fileID: 0}
+  castVfxPrefab: {fileID: 6902542119776448198, guid: b658b95be90c62e45933ff0c0e0fdecf, type: 3}
   hitVfxPrefab: {fileID: 0}
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 12
+  projectileArc: 0.5
   diceRequirement: 0
   minDieValue: 1
   maxDieValue: 6
@@ -38,27 +42,27 @@ MonoBehaviour:
     - isRange: 0
       dieValue: 1
       maxDieValue: 6
-      resultValue: 25
+      resultValue: 20
     - isRange: 0
       dieValue: 2
       maxDieValue: 6
-      resultValue: 30
+      resultValue: 25
     - isRange: 0
       dieValue: 3
       maxDieValue: 6
-      resultValue: 35
+      resultValue: 40
     - isRange: 0
       dieValue: 4
       maxDieValue: 6
-      resultValue: 40
+      resultValue: 60
     - isRange: 0
       dieValue: 5
       maxDieValue: 6
-      resultValue: 45
+      resultValue: 80
     - isRange: 0
       dieValue: 6
       maxDieValue: 6
-      resultValue: 60
+      resultValue: 100
     statusApplications:
     - status: {fileID: 11400000, guid: 02e4c7232e7fc11409ffcfd243e0d619, type: 2}
       stacks: 0
@@ -66,21 +70,19 @@ MonoBehaviour:
       - isRange: 1
         dieValue: 1
         maxDieValue: 2
-        resultValue: 1
+        resultValue: 2
       - isRange: 1
         dieValue: 3
         maxDieValue: 4
-        resultValue: 2
+        resultValue: 3
       - isRange: 1
         dieValue: 5
         maxDieValue: 6
-        resultValue: 3
-  tooltipDescription: 'Single-use (3-6).
+        resultValue: 4
+  tooltipDescription: '{useType} ({dice}).
 
-    Removes 25%-60% of all <color=#90E0EF><b>debuff stacks</b></color> based on the die value (3->35%, 4->40%, 5->45%, 6->60%), starting from highest priority.
+    Removes <color=#90E0EF><b>debuff stacks</b></color> based on die:
 
+    {powerMap}
 
-    {statuses}
-
-
-    <color=#A0A0A0><i>Washes the skill issue right off you.</i></color>'
+    {statuses}'

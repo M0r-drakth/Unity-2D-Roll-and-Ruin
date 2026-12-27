@@ -74,8 +74,8 @@ public class CombatFX : MonoBehaviour
                 ? Instantiate(ability.castVfxPrefab, vfxParent)
                 : Instantiate(ability.castVfxPrefab, castPos, Quaternion.identity);
 
-            vfx.transform.position = castPos;
-            Destroy(vfx, defaultVfxLifetime);
+            ApplyPrefabOffset(vfx, castPos);
+            DestroyAfterAnimation(vfx);
         }
     }
 
@@ -92,6 +92,35 @@ public class CombatFX : MonoBehaviour
         return unitTransform.position;
     }
 
+    private void ApplyPrefabOffset(GameObject vfxInstance, Vector3 basePos)
+    {
+        if (vfxInstance == null) return;
+
+        VfxOffset customOffset = vfxInstance.GetComponent<VfxOffset>();
+        vfxInstance.transform.position = customOffset != null
+            ? basePos + customOffset.offset
+            : basePos;
+    }
+
+    private void DestroyAfterAnimation(GameObject vfxInstance)
+    {
+        if (vfxInstance == null) return;
+
+        Animator animator = vfxInstance.GetComponentInChildren<Animator>();
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            animator.Update(0f);
+            AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+            if (stateInfo.length > 0f)
+            {
+                Destroy(vfxInstance, stateInfo.length);
+                return;
+            }
+        }
+
+        Destroy(vfxInstance, defaultVfxLifetime);
+    }
+
     public IEnumerator PlayProjectileRoutine(AbilityDefinition ability, Transform from, Transform to)
     {
         if (ability == null || ability.projectilePrefab == null || from == null || to == null)
@@ -105,8 +134,14 @@ public class CombatFX : MonoBehaviour
             ? Instantiate(ability.projectilePrefab, vfxParent)
             : Instantiate(ability.projectilePrefab, startPos, Quaternion.identity);
 
-        instance.transform.position = startPos;
-        instance.Launch(startPos, endPos, ability.projectileSpeed, ability.projectileArc, () => hit = true);
+        VfxOffset customOffset = instance.GetComponent<VfxOffset>();
+        Vector3 offset = customOffset != null ? customOffset.offset : Vector3.zero;
+
+        Vector3 finalStart = startPos + offset;
+        Vector3 finalEnd = endPos + offset;
+
+        instance.transform.position = finalStart;
+        instance.Launch(finalStart, finalEnd, ability.projectileSpeed, ability.projectileArc, () => hit = true);
 
         while (!hit)
         {
@@ -130,8 +165,8 @@ public class CombatFX : MonoBehaviour
                 ? Instantiate(ability.hitVfxPrefab, vfxParent)
                 : Instantiate(ability.hitVfxPrefab, hitPos, Quaternion.identity);
 
-            vfx.transform.position = hitPos;
-            Destroy(vfx, defaultVfxLifetime);
+            ApplyPrefabOffset(vfx, hitPos);
+            DestroyAfterAnimation(vfx);
         }
     }
 
@@ -180,8 +215,8 @@ public class CombatFX : MonoBehaviour
             ? Instantiate(vfxPrefab, vfxParent)
             : Instantiate(vfxPrefab, pos, Quaternion.identity);
 
-        vfx.transform.position = pos;
-        Destroy(vfx, defaultVfxLifetime);
+        ApplyPrefabOffset(vfx, pos);
+        DestroyAfterAnimation(vfx);
     }
 
     private void PlayClip(AudioSource source, AudioClip clip)

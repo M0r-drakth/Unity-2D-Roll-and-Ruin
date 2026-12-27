@@ -1,0 +1,648 @@
+fileFormatVersion: 2
+guid: c5f8dc9ca5a0a7749821fd29497da177
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7428641054699165488
+    second: Mend_CastVFX_0
+  - first:
+      213: -8907608102626913687
+    second: Mend_CastVFX_1
+  - first:
+      213: -9086481232000990052
+    second: Mend_CastVFX_2
+  - first:
+      213: -6104399991130997950
+    second: Mend_CastVFX_3
+  - first:
+      213: 459872196482373147
+    second: Mend_CastVFX_4
+  - first:
+      213: 4764283323286278877
+    second: Mend_CastVFX_5
+  - first:
+      213: -7782778378661949493
+    second: Mend_CastVFX_6
+  - first:
+      213: 5398024626584594986
+    second: Mend_CastVFX_7
+  - first:
+      213: -9112168823788133068
+    second: Mend_CastVFX_8
+  - first:
+      213: -8617875390152495780
+    second: Mend_CastVFX_9
+  - first:
+      213: 1955587579055936150
+    second: Mend_CastVFX_10
+  - first:
+      213: -3908622354633213330
+    second: Mend_CastVFX_11
+  - first:
+      213: 464816044352466754
+    second: Mend_CastVFX_12
+  - first:
+      213: 4600906461519520732
+    second: Mend_CastVFX_13
+  - first:
+      213: -4920094035273437815
+    second: Mend_CastVFX_14
+  - first:
+      213: 9117390720945595827
+    second: Mend_CastVFX_15
+  - first:
+      213: -740577050840490083
+    second: Mend_CastVFX_16
+  - first:
+      213: -4558021558750788550
+    second: Mend_CastVFX_17
+  - first:
+      213: -4102855415307112484
+    second: Mend_CastVFX_18
+  - first:
+      213: 1623666106482854373
+    second: Mend_CastVFX_19
+  - first:
+      213: -7658095478892020254
+    second: Mend_CastVFX_20
+  - first:
+      213: 1521064570229271525
+    second: Mend_CastVFX_21
+  - first:
+      213: 4731906192146901038
+    second: Mend_CastVFX_22
+  - first:
+      213: -7158649045506095839
+    second: Mend_CastVFX_23
+  - first:
+      213: -922567956647216005
+    second: Mend_CastVFX_24
+  - first:
+      213: -5769322372828583736
+    second: Mend_CastVFX_25
+  - first:
+      213: 7683857086136257789
+    second: Mend_CastVFX_26
+  - first:
+      213: -5147541623620493093
+    second: Mend_CastVFX_27
+  - first:
+      213: -3954867273738943416
+    second: Mend_CastVFX_28
+  - first:
+      213: 7545819486324400761
+    second: Mend_CastVFX_29
+  - first:
+      213: 1141908315751231578
+    second: Mend_CastVFX_30
+  - first:
+      213: -5755890649812092950
+    second: Mend_CastVFX_31
+  - first:
+      213: -137771017900615122
+    second: Mend_CastVFX_32
+  - first:
+      213: -8541556121650862064
+    second: Mend_CastVFX_33
+  - first:
+      213: 3720817559727204611
+    second: Mend_CastVFX_34
+  - first:
+      213: 6288753027168150536
+    second: Mend_CastVFX_35
+  - first:
+      213: 3979858084549783553
+    second: Mend_CastVFX_36
+  - first:
+      213: 3874522956359370493
+    second: Mend_CastVFX_37
+  - first:
+      213: 2644572112710001871
+    second: Mend_CastVFX_38
+  - first:
+      213: -8700125759048670373
+    second: Mend_CastVFX_39
+  - first:
+      213: 134976227034081372
+    second: Mend_CastVFX_40
+  - first:
+      213: 737979504955586532
+    second: Mend_CastVFX_41
+  - first:
+      213: -7073841062956684971
+    second: Mend_CastVFX_42
+  - first:
+      213: 7181733191294001393
+    second: Mend_CastVFX_43
+  - first:
+      213: -2671808752200056601
+    second: Mend_CastVFX_44
+  - first:
+      213: -1778571841466520326
+    second: Mend_CastVFX_45
+  - first:
+      213: -2658693654962770239
+    second: Mend_CastVFX_46
+  - first:
+      213: -249382328475984876
+    second: Mend_CastVFX_47
+  - first:
+      213: 7729346186180525452
+    second: Mend_CastVFX_48
+  - first:
+      213: -7146796872552218900
+    second: Mend_CastVFX_49
+  - first:
+      213: 7898687880800881306
+    second: Mend_CastVFX_50
+  - first:
+      213: 6771867674718396466
+    second: Mend_CastVFX_51
+  - first:
+      213: 7778560161297441042
+    second: Mend_CastVFX_52
+  - first:
+      213: -1878148190038438511
+    second: Mend_CastVFX_53
+  - first:
+      213: 7873781010211845292
+    second: Mend_CastVFX_54
+  - first:
+      213: -4070380182562527219
+    second: Mend_CastVFX_55
+  - first:
+      213: 8183204050766923015
+    second: Mend_CastVFX_56
+  - first:
+      213: -3600842530067967973
+    second: Mend_CastVFX_57
+  - first:
+      213: 234050001978104109
+    second: Mend_CastVFX_58
+  - first:
+      213: 7852306009497449181
+    second: Mend_CastVFX_59
+  - first:
+      213: 4265728229160097025
+    second: Mend_CastVFX_60
+  - first:
+      213: 2570607703015619636
+    second: Mend_CastVFX_61
+  - first:
+      213: -4883929259525031083
+    second: Mend_CastVFX_62
+  - first:
+      213: 3110077624367546287
+    second: Mend_CastVFX_63
+  - first:
+      213: -4416381785200560373
+    second: Mend_CastVFX_64
+  - first:
+      213: 8102494032304591581
+    second: Mend_CastVFX_65
+  - first:
+      213: -8204451945441301142
+    second: Mend_CastVFX_66
+  - first:
+      213: -3187890887581977494
+    second: Mend_CastVFX_67
+  - first:
+      213: 1212584341614797855
+    second: Mend_CastVFX_68
+  - first:
+      213: -7822793020350446171
+    second: Mend_CastVFX_69
+  - first:
+      213: 1149739277899458707
+    second: Mend_CastVFX_70
+  - first:
+      213: -3099377384230923407
+    second: Mend_CastVFX_71
+  - first:
+      213: -1627823290724443690
+    second: Mend_CastVFX_72
+  - first:
+      213: 1071043262604891237
+    second: Mend_CastVFX_73
+  - first:
+      213: -4638646312413795530
+    second: Mend_CastVFX_74
+  - first:
+      213: 2636855839035220569
+    second: Mend_CastVFX_75
+  - first:
+      213: 2807057790712759546
+    second: Mend_CastVFX_76
+  - first:
+      213: 3523707050662916577
+    second: Mend_CastVFX_77
+  - first:
+      213: -5914946823638936620
+    second: Mend_CastVFX_78
+  - first:
+      213: -5155429519348241483
+    second: Mend_CastVFX_79
+  - first:
+      213: 4430544022110926433
+    second: Mend_CastVFX_80
+  - first:
+      213: 596844740862570033
+    second: Mend_CastVFX_81
+  - first:
+      213: 11082891648154978
+    second: Mend_CastVFX_82
+  - first:
+      213: 4713556853598922234
+    second: Mend_CastVFX_83
+  - first:
+      213: 2588203082596048871
+    second: Mend_CastVFX_84
+  - first:
+      213: -8044346917659367368
+    second: Mend_CastVFX_85
+  - first:
+      213: -7552998736713581472
+    second: Mend_CastVFX_86
+  - first:
+      213: 7149294385698056017
+    second: Mend_CastVFX_87
+  - first:
+      213: -5302519208766953800
+    second: Mend_CastVFX_88
+  - first:
+      213: 4679766125977669552
+    second: Mend_CastVFX_89
+  - first:
+      213: 4140113876830257908
+    second: Mend_CastVFX_90
+  - first:
+      213: -6867549196542918515
+    second: Mend_CastVFX_91
+  - first:
+      213: 4831910106330447282
+    second: Mend_CastVFX_92
+  - first:
+      213: -1723683707277937355
+    second: Mend_CastVFX_93
+  - first:
+      213: -9141814276457191250
+    second: Mend_CastVFX_94
+  - first:
+      213: 6914041531706419401
+    second: Mend_CastVFX_95
+  - first:
+      213: -3012783136339927575
+    second: Mend_CastVFX_96
+  - first:
+      213: -3288765800585861023
+    second: Mend_CastVFX_97
+  - first:
+      213: 4247778099865839762
+    second: Mend_CastVFX_98
+  - first:
+      213: 995803449091005307
+    second: Mend_CastVFX_99
+  - first:
+      213: -766430963032575583
+    second: Mend_CastVFX_100
+  - first:
+      213: -1358253409023470714
+    second: Mend_CastVFX_101
+  - first:
+      213: -3461257337506142882
+    second: Mend_CastVFX_102
+  - first:
+      213: -1472017750244536510
+    second: Mend_CastVFX_103
+  - first:
+      213: -5236854435151820256
+    second: Mend_CastVFX_104
+  - first:
+      213: -4138380810188355326
+    second: Mend_CastVFX_105
+  - first:
+      213: 428868347467720889
+    second: Mend_CastVFX_106
+  - first:
+      213: -3255098412334662237
+    second: Mend_CastVFX_107
+  - first:
+      213: -5715676843496037746
+    second: Mend_CastVFX_108
+  - first:
+      213: -2365138247760835026
+    second: Mend_CastVFX_109
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 1
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Mend_CastVFX_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 384
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0371a3d3ea5d71760800000000000000
+      internalID: 7428641054699165488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mend_CastVFX_1
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 512
+        width: 384
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 962188c00a1d16480800000000000000
+      internalID: -8907608102626913687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mend_CastVFX_2
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 384
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c94c354367556e180800000000000000
+      internalID: -9086481232000990052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mend_CastVFX_3
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 512
+        width: 384
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24b3db1fc80d84ba0800000000000000
+      internalID: -6104399991130997950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mend_CastVFX_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 384
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b161961835bc16600800000000000000
+      internalID: 459872196482373147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mend_CastVFX_5
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 384
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd2dbc5b0722e1240800000000000000
+      internalID: 4764283323286278877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mend_CastVFX_6
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 384
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcf834eac440ef390800000000000000
+      internalID: -7782778378661949493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mend_CastVFX_7
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 384
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2aa2644cc2a9ea40800000000000000
+      internalID: 5398024626584594986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 3b38bf9d95d054941829d92c47bd4e39
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":2.0},"gridSpriteSize":{"x":384.0,"y":512.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Mend_CastVFX_0: 7428641054699165488
+      Mend_CastVFX_1: -8907608102626913687
+      Mend_CastVFX_2: -9086481232000990052
+      Mend_CastVFX_3: -6104399991130997950
+      Mend_CastVFX_4: 459872196482373147
+      Mend_CastVFX_5: 4764283323286278877
+      Mend_CastVFX_6: -7782778378661949493
+      Mend_CastVFX_7: 5398024626584594986
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -30,3 +30,5 @@ MonoBehaviour:
   incomingHealMultiplier: 1
   applySfx: {fileID: 0}
   triggerSfx: {fileID: 8300000, guid: a91193c86ab88a845817ae61e7ba276f, type: 3}
+  applyVfxPrefab: {fileID: 0}
+  triggerVfxPrefab: {fileID: 6902542119776448198, guid: a5b1a14bbeb4eea4faf30bbcc796efea, type: 3}

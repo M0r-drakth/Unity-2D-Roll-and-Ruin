@@ -17,9 +17,13 @@ MonoBehaviour:
   isSingleUse: 1
   displayColor: {r: 1, g: 1, b: 1, a: 1}
   icon: {fileID: 0}
-  castSfx: {fileID: 0}
-  hitSfx: {fileID: 0}
-  hitVfxPrefab: {fileID: 0}
+  castSfx: {fileID: 8300000, guid: 02076f801d85a9a429110b6ebce6b742, type: 3}
+  hitSfx: {fileID: 8300000, guid: 5ebe955b1b6559745a26762e24897638, type: 3}
+  castVfxPrefab: {fileID: 0}
+  hitVfxPrefab: {fileID: 6902542119776448198, guid: ae2f085281895214590ee898be0914d5, type: 3}
+  projectilePrefab: {fileID: 4622570358955832316, guid: a52ae04b80ce2af48b80c040f4262f14, type: 3}
+  projectileSpeed: 2500
+  projectileArc: 300
   diceRequirement: 0
   minDieValue: 1
   maxDieValue: 6
@@ -27,7 +31,7 @@ MonoBehaviour:
   maxDiceCount: 0
   multiDiceCalculation: 0
   comboBonuses: []
-  steps:
+  effects:
   - stepLabel: Blight
     effectType: 0
     damageType: 3
@@ -37,6 +41,6 @@ MonoBehaviour:
     powerByDie: []
     statusApplications:
     - status: {fileID: 11400000, guid: 8288c7ff61755394bb77cd3c3d704976, type: 2}
-      stacks: 4
+      stacks: 5
       stackByDie: []
   tooltipDescription: 
