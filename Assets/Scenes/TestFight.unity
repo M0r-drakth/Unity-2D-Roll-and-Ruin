@@ -4401,6 +4401,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RestartButton
       objectReference: {fileID: 0}
+    - target: {fileID: 2786664266826786238, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5206787417637157072, guid: cdc59182c98bbb144b1f829261f36a69, type: 3}
       propertyPath: m_text
       value: '@'
