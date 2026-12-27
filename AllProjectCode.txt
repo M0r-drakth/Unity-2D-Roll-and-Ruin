@@ -234,6 +234,7 @@ public class EnemyDefinitionEditor : Editor
     private SerializedProperty enemyNameProp;
     private SerializedProperty maxHPProp;
     private SerializedProperty portraitProp;
+    private SerializedProperty deathSfxProp;
     private SerializedProperty rotationProp;
     private SerializedProperty conditionalRulesProp;
     private SerializedProperty reactivePassivesProp;
@@ -243,6 +244,7 @@ public class EnemyDefinitionEditor : Editor
         enemyNameProp = serializedObject.FindProperty("enemyName");
         maxHPProp = serializedObject.FindProperty("maxHP");
         portraitProp = serializedObject.FindProperty("portrait");
+        deathSfxProp = serializedObject.FindProperty("deathSfx");
         rotationProp = serializedObject.FindProperty("rotation");
         conditionalRulesProp = serializedObject.FindProperty("conditionalRules");
         reactivePassivesProp = serializedObject.FindProperty("reactivePassives");
@@ -256,6 +258,7 @@ public class EnemyDefinitionEditor : Editor
         EditorGUILayout.PropertyField(enemyNameProp);
         EditorGUILayout.PropertyField(maxHPProp);
         EditorGUILayout.PropertyField(portraitProp);
+        EditorGUILayout.PropertyField(deathSfxProp);
 
         EditorGUILayout.Space();
 
@@ -742,7 +745,7 @@ public class AbilityDefinition : ScriptableObject
     [Tooltip("All effects executed together by this ability.")]
     public List<AbilityEffectStep> effects = new List<AbilityEffectStep>();
 
-    [Tooltip("Placeholders: {name}, {dice}, {useType}, {statuses}, {combo}")]
+    [Tooltip("Placeholders: {name}, {dice}, {useType}, {powerMap}, {powerRange}, {statuses}, {combo}")]
     [TextArea(8, 20)]
     public string tooltipDescription;
 
@@ -839,6 +842,63 @@ public class AbilityDefinition : ScriptableObject
         return parts.Count > 0 ? "Combo: " + string.Join(", ", parts) + "." : string.Empty;
     }
 
+    private bool MappingOverlapsAllowedDice(DieValueMapping mapping)
+    {
+        if (mapping == null) return false;
+        if (!mapping.isRange) return CanAcceptDie(mapping.dieValue);
+
+        for (int d = mapping.dieValue; d <= mapping.maxDieValue; d++)
+        {
+            if (CanAcceptDie(d)) return true;
+        }
+        return false;
+    }
+
+    public string GetPowerMapText()
+    {
+        var primary = PrimaryEffect;
+        if (primary == null || primary.powerByDie == null || primary.powerByDie.Count == 0)
+            return string.Empty;
+
+        string suffix = primary.effectType == AbilityEffectType.Cleanse ? "%" : "";
+        List<string> parts = new List<string>();
+
+        for (int i = 0; i < primary.powerByDie.Count; i++)
+        {
+            var entry = primary.powerByDie[i];
+            if (!MappingOverlapsAllowedDice(entry)) continue;
+
+            parts.Add($"{entry.GetRangeText()}â†’<b>{entry.resultValue}{suffix}</b>");
+        }
+
+        return string.Join("  |  ", parts);
+    }
+
+    public string GetPowerRangeText()
+    {
+        var primary = PrimaryEffect;
+        if (primary == null || primary.powerByDie == null || primary.powerByDie.Count == 0)
+            return string.Empty;
+
+        string suffix = primary.effectType == AbilityEffectType.Cleanse ? "%" : "";
+        int min = int.MaxValue;
+        int max = int.MinValue;
+        bool found = false;
+
+        for (int i = 0; i < primary.powerByDie.Count; i++)
+        {
+            var entry = primary.powerByDie[i];
+            if (!MappingOverlapsAllowedDice(entry)) continue;
+
+            if (entry.resultValue < min) min = entry.resultValue;
+            if (entry.resultValue > max) max = entry.resultValue;
+            found = true;
+        }
+
+        if (!found) return string.Empty;
+        return min == max ? $"{min}{suffix}" : $"{min}{suffix}-{max}{suffix}";
+    }
+
     public string GetFormattedTooltip()
     {
         string colorHex = ColorUtility.ToHtmlStringRGB(displayColor);
@@ -847,6 +907,8 @@ public class AbilityDefinition : ScriptableObject
             ? "Single-use"
             : (maxDiceCount > 0 ? $"Multi-use (max {maxDiceCount})" : "Multi-use");
         string diceText = GetDiceRuleText();
+        string powerMapText = GetPowerMapText();
+        string powerRangeText = GetPowerRangeText();
         string comboText = GetComboSummary();
 
         StringBuilder statusesBuilder = new StringBuilder();
@@ -884,6 +946,8 @@ public class AbilityDefinition : ScriptableObject
             .Replace("{name}", coloredName)
             .Replace("{dice}", diceText)
             .Replace("{useType}", useType)
+            .Replace("{powerMap}", powerMapText)
+            .Replace("{powerRange}", powerRangeText)
             .Replace("{statuses}", statusesBlock)
             .Replace("{combo}", comboText)
             .Trim();
@@ -1882,6 +1946,7 @@ public class BattleManager : MonoBehaviour
         if (enemyAI != null && enemyAI.Definition != null)
         {
             enemyUnit.SetPassives(enemyAI.Definition.reactivePassives);
+            enemyUnit.SetCustomDeathSfx(enemyAI.Definition.deathSfx);
         }
 
         if (enemyAI != null)
@@ -2100,19 +2165,11 @@ public class CombatFX : MonoBehaviour
     [SerializeField] private AudioClip playerDeathSfx;
     [SerializeField] private AudioClip enemyDeathSfx;
 
-    private float baseVolume = 1f;
-    private float statusBaseVolume = 1f;
-
     private void Awake()
     {
         if (sfxSource == null)
         {
             sfxSource = GetComponent<AudioSource>();
-        }
-
-        if (sfxSource != null)
-        {
-            baseVolume = sfxSource.volume;
         }
 
         if (statusSfxSource == null)
@@ -2126,8 +2183,6 @@ public class CombatFX : MonoBehaviour
             }
             statusSfxSource.playOnAwake = false;
         }
-
-        statusBaseVolume = statusSfxSource.volume;
 
         if (vfxParent == null)
         {
@@ -2160,8 +2215,8 @@ public class CombatFX : MonoBehaviour
                 ? Instantiate(ability.castVfxPrefab, vfxParent)
                 : Instantiate(ability.castVfxPrefab, castPos, Quaternion.identity);
 
-            vfx.transform.position = castPos;
-            Destroy(vfx, defaultVfxLifetime);
+            ApplyPrefabOffset(vfx, castPos);
+            DestroyAfterAnimation(vfx);
         }
     }
 
@@ -2178,6 +2233,35 @@ public class CombatFX : MonoBehaviour
         return unitTransform.position;
     }
 
+    private void ApplyPrefabOffset(GameObject vfxInstance, Vector3 basePos)
+    {
+        if (vfxInstance == null) return;
+
+        VfxOffset customOffset = vfxInstance.GetComponent<VfxOffset>();
+        vfxInstance.transform.position = customOffset != null
+            ? basePos + customOffset.offset
+            : basePos;
+    }
+
+    private void DestroyAfterAnimation(GameObject vfxInstance)
+    {
+        if (vfxInstance == null) return;
+
+        Animator animator = vfxInstance.GetComponentInChildren<Animator>();
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            animator.Update(0f);
+            AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+            if (stateInfo.length > 0f)
+            {
+                Destroy(vfxInstance, stateInfo.length);
+                return;
+            }
+        }
+
+        Destroy(vfxInstance, defaultVfxLifetime);
+    }
+
     public IEnumerator PlayProjectileRoutine(AbilityDefinition ability, Transform from, Transform to)
     {
         if (ability == null || ability.projectilePrefab == null || from == null || to == null)
@@ -2191,8 +2275,14 @@ public class CombatFX : MonoBehaviour
             ? Instantiate(ability.projectilePrefab, vfxParent)
             : Instantiate(ability.projectilePrefab, startPos, Quaternion.identity);
 
-        instance.transform.position = startPos;
-        instance.Launch(startPos, endPos, ability.projectileSpeed, ability.projectileArc, () => hit = true);
+        VfxOffset customOffset = instance.GetComponent<VfxOffset>();
+        Vector3 offset = customOffset != null ? customOffset.offset : Vector3.zero;
+
+        Vector3 finalStart = startPos + offset;
+        Vector3 finalEnd = endPos + offset;
+
+        instance.transform.position = finalStart;
+        instance.Launch(finalStart, finalEnd, ability.projectileSpeed, ability.projectileArc, () => hit = true);
 
         while (!hit)
         {
@@ -2216,8 +2306,8 @@ public class CombatFX : MonoBehaviour
                 ? Instantiate(ability.hitVfxPrefab, vfxParent)
                 : Instantiate(ability.hitVfxPrefab, hitPos, Quaternion.identity);
 
-            vfx.transform.position = hitPos;
-            Destroy(vfx, defaultVfxLifetime);
+            ApplyPrefabOffset(vfx, hitPos);
+            DestroyAfterAnimation(vfx);
         }
     }
 
@@ -2227,9 +2317,12 @@ public class CombatFX : MonoBehaviour
         PlayClip(sfxSource, blockedSfx);
     }
 
-    public void PlayDeath(bool isPlayer, float maxDuration = 0f, float fadeOutDuration = 0f)
+    public void PlayDeath(bool isPlayer, AudioClip overrideClip = null)
     {
-        AudioClip clip = isPlayer ? playerDeathSfx : enemyDeathSfx;
+        AudioClip clip = overrideClip != null
+            ? overrideClip
+            : (isPlayer ? playerDeathSfx : enemyDeathSfx);
+
         if (clip == null || sfxSource == null) return;
         PlayClip(sfxSource, clip);
     }
@@ -2263,8 +2356,8 @@ public class CombatFX : MonoBehaviour
             ? Instantiate(vfxPrefab, vfxParent)
             : Instantiate(vfxPrefab, pos, Quaternion.identity);
 
-        vfx.transform.position = pos;
-        Destroy(vfx, defaultVfxLifetime);
+        ApplyPrefabOffset(vfx, pos);
+        DestroyAfterAnimation(vfx);
     }
 
     private void PlayClip(AudioSource source, AudioClip clip)
@@ -2327,6 +2420,7 @@ public class UnitCombat : MonoBehaviour
 
     private List<ReactivePassive> reactivePassives = new List<ReactivePassive>();
     private CombatFX cachedFX;
+    private AudioClip customDeathSfx;
 
     private void Awake()
     {
@@ -2347,8 +2441,14 @@ public class UnitCombat : MonoBehaviour
         }
 
         reactivePassives.Clear();
+        customDeathSfx = null;
 
         OnStatsChanged?.Invoke();
+    }
+
+    public void SetCustomDeathSfx(AudioClip clip)
+    {
+        customDeathSfx = clip;
     }
 
     public void SetPassives(List<ReactivePassive> passives)
@@ -2595,7 +2695,7 @@ public class UnitCombat : MonoBehaviour
         if (CurrentHP <= 0)
         {
             if (cachedFX == null) cachedFX = FindFirstObjectByType<CombatFX>();
-            cachedFX?.PlayDeath(isPlayer);
+            cachedFX?.PlayDeath(isPlayer, customDeathSfx);
 
             CombatLog.Add($"<b><color=#FFD166>{UnitName} was defeated!</color></b>");
             OnUnitDied?.Invoke(this);
@@ -3273,6 +3373,8 @@ public class EnemyDefinition : ScriptableObject
     public string enemyName = "Test Enemy";
     public int maxHP = 100;
     public Sprite portrait;
+    [Tooltip("Optional custom death SFX for this enemy. If empty, CombatFX's default Enemy Death Sfx is used.")]
+    public AudioClip deathSfx;
 
     [Header("Default Action Sequence")]
     public List<EnemyMoveSet> rotation = new List<EnemyMoveSet>();
@@ -3331,6 +3433,15 @@ public class ProjectileVFX : MonoBehaviour
         onHit?.Invoke();
         Destroy(gameObject);
     }
+}
+
+=== PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\FX\VfxOffset.cs ===
+using UnityEngine;
+
+public class VfxOffset : MonoBehaviour
+{
+    [Tooltip("Przesunięcie (w pikselach Canvasa) dodawane do pozycji spawnu tego prefaba.")]
+    public Vector3 offset = Vector3.zero;
 }
 
 === PLIK: D:\Unity\projects\Unity-2D-Roll-and-Ruin\Assets\Scripts\Statuses\StatusController.cs ===
@@ -3863,6 +3974,7 @@ public class BattleHUD : MonoBehaviour
 
     [Header("Player UI")]
     [SerializeField] private TextMeshProUGUI playerStatsText;
+    [SerializeField] private TextMeshProUGUI playerHPText;
     [SerializeField] private Slider playerHPBar;
     [SerializeField] private DelayedHPBar playerDelayedHPBar;
     [SerializeField] private GameObject playerArmorBadge;
@@ -3870,6 +3982,7 @@ public class BattleHUD : MonoBehaviour
 
     [Header("Enemy UI")]
     [SerializeField] private TextMeshProUGUI enemyStatsText;
+    [SerializeField] private TextMeshProUGUI enemyHPText;
     [SerializeField] private TextMeshProUGUI enemyIntentText;
     [SerializeField] private Slider enemyHPBar;
     [SerializeField] private DelayedHPBar enemyDelayedHPBar;
@@ -3976,7 +4089,12 @@ public class BattleHUD : MonoBehaviour
 
         if (playerStatsText != null)
         {
-            playerStatsText.text = $"{playerUnit.UnitName}\nHP: {playerUnit.CurrentHP}/{playerUnit.MaxHP}";
+            playerStatsText.text = playerUnit.UnitName;
+        }
+
+        if (playerHPText != null)
+        {
+            playerHPText.text = $"{playerUnit.CurrentHP}/{playerUnit.MaxHP}";
         }
 
         if (playerDelayedHPBar != null)
@@ -4008,7 +4126,12 @@ public class BattleHUD : MonoBehaviour
 
         if (enemyStatsText != null)
         {
-            enemyStatsText.text = $"{enemyUnit.UnitName}\nHP: {enemyUnit.CurrentHP}/{enemyUnit.MaxHP}";
+            enemyStatsText.text = enemyUnit.UnitName;
+        }
+
+        if (enemyHPText != null)
+        {
+            enemyHPText.text = $"{enemyUnit.CurrentHP}/{enemyUnit.MaxHP}";
         }
 
         if (enemyDelayedHPBar != null)
