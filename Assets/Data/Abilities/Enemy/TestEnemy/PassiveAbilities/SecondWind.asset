@@ -19,7 +19,11 @@ MonoBehaviour:
   icon: {fileID: 0}
   castSfx: {fileID: 8300000, guid: b0addfa9a92bc0f4195fb6cd3bbe50f7, type: 3}
   hitSfx: {fileID: 0}
+  castVfxPrefab: {fileID: 6902542119776448198, guid: d4acdc98ebbe1624783e02deb6334ba5, type: 3}
   hitVfxPrefab: {fileID: 0}
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 12
+  projectileArc: 0.5
   diceRequirement: 0
   minDieValue: 1
   maxDieValue: 6
@@ -27,7 +31,7 @@ MonoBehaviour:
   maxDiceCount: 0
   multiDiceCalculation: 0
   comboBonuses: []
-  steps:
+  effects:
   - stepLabel: Heal
     effectType: 3
     damageType: 0

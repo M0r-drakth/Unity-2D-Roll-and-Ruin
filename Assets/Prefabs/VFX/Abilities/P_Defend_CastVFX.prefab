@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 1030731331937728249}
   - component: {fileID: -3759823703988036249}
   m_Layer: 5
-  m_Name: Defend_CastVFX
+  m_Name: P_Defend_CastVFX
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

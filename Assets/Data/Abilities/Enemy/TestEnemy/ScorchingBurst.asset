@@ -18,9 +18,9 @@ MonoBehaviour:
   displayColor: {r: 1, g: 1, b: 1, a: 1}
   icon: {fileID: 0}
   castSfx: {fileID: 8300000, guid: 1da7feb37ddbe094b8320e2ab4b6b951, type: 3}
-  hitSfx: {fileID: 0}
-  castVfxPrefab: {fileID: 0}
-  hitVfxPrefab: {fileID: 0}
+  hitSfx: {fileID: 8300000, guid: 1e92f8ecb0ca270418e160d12c78ede7, type: 3}
+  castVfxPrefab: {fileID: 6902542119776448198, guid: c68761790b4cc6e44a6e3587b2684670, type: 3}
+  hitVfxPrefab: {fileID: 6902542119776448198, guid: c68761790b4cc6e44a6e3587b2684670, type: 3}
   projectilePrefab: {fileID: 0}
   projectileSpeed: 12
   projectileArc: 0.5

@@ -17,9 +17,13 @@ MonoBehaviour:
   isSingleUse: 1
   displayColor: {r: 1, g: 1, b: 1, a: 1}
   icon: {fileID: 0}
-  castSfx: {fileID: 0}
+  castSfx: {fileID: 8300000, guid: 02076f801d85a9a429110b6ebce6b742, type: 3}
   hitSfx: {fileID: 8300000, guid: 28479cab9bf49aa449f641d326b0894f, type: 3}
-  hitVfxPrefab: {fileID: 0}
+  castVfxPrefab: {fileID: 0}
+  hitVfxPrefab: {fileID: 6902542119776448198, guid: f2f895612b655ef4abc5aaf8bb4be3c2, type: 3}
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 12
+  projectileArc: 0.5
   diceRequirement: 0
   minDieValue: 1
   maxDieValue: 6
@@ -27,7 +31,7 @@ MonoBehaviour:
   maxDiceCount: 0
   multiDiceCalculation: 0
   comboBonuses: []
-  steps:
+  effects:
   - stepLabel: Execute
     effectType: 0
     damageType: 1

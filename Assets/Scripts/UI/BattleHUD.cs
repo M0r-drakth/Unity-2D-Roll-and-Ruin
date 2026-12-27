@@ -19,6 +19,7 @@ public class BattleHUD : MonoBehaviour
 
     [Header("Player UI")]
     [SerializeField] private TextMeshProUGUI playerStatsText;
+    [SerializeField] private TextMeshProUGUI playerHPText;
     [SerializeField] private Slider playerHPBar;
     [SerializeField] private DelayedHPBar playerDelayedHPBar;
     [SerializeField] private GameObject playerArmorBadge;
@@ -26,6 +27,7 @@ public class BattleHUD : MonoBehaviour
 
     [Header("Enemy UI")]
     [SerializeField] private TextMeshProUGUI enemyStatsText;
+    [SerializeField] private TextMeshProUGUI enemyHPText;
     [SerializeField] private TextMeshProUGUI enemyIntentText;
     [SerializeField] private Slider enemyHPBar;
     [SerializeField] private DelayedHPBar enemyDelayedHPBar;
@@ -132,7 +134,12 @@ public class BattleHUD : MonoBehaviour
 
         if (playerStatsText != null)
         {
-            playerStatsText.text = $"{playerUnit.UnitName}\nHP: {playerUnit.CurrentHP}/{playerUnit.MaxHP}";
+            playerStatsText.text = playerUnit.UnitName;
+        }
+
+        if (playerHPText != null)
+        {
+            playerHPText.text = $"{playerUnit.CurrentHP}/{playerUnit.MaxHP}";
         }
 
         if (playerDelayedHPBar != null)
@@ -164,7 +171,12 @@ public class BattleHUD : MonoBehaviour
 
         if (enemyStatsText != null)
         {
-            enemyStatsText.text = $"{enemyUnit.UnitName}\nHP: {enemyUnit.CurrentHP}/{enemyUnit.MaxHP}";
+            enemyStatsText.text = enemyUnit.UnitName;
+        }
+
+        if (enemyHPText != null)
+        {
+            enemyHPText.text = $"{enemyUnit.CurrentHP}/{enemyUnit.MaxHP}";
         }
 
         if (enemyDelayedHPBar != null)
